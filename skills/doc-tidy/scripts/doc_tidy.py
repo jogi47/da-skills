@@ -697,9 +697,21 @@ def migrate(cfg: dict, scope: list[str] | None) -> list[str]:
         value, word = parse_status(text)
         if word not in STATUSES:
             continue
+        _, date, evidence = split_status_value(value)
+        if not date:  # an undated line keeps the date the doc last changed, never today's
+            date = last_changed(cfg, d["path"])
+            value = ", ".join(x for x in (word, date, evidence) if x)
         f.write_text(set_status(text, value), encoding="utf-8")
         changed.append(d["path"])
     return changed
+
+
+def last_changed(cfg: dict, path: str) -> str:
+    """The doc's last commit date in its own repo, or its file date when it is untracked."""
+    prefix, top = owner(cfg, path)
+    top = top if prefix else cfg["root"]
+    date = git_dates(top, [inside(prefix, path)]).get(inside(prefix, path))
+    return date or dt.date.fromtimestamp((cfg["root"] / path).stat().st_mtime).isoformat()
 
 
 def safe_path(cfg: dict, raw: str) -> Path:
@@ -779,7 +791,9 @@ def rewrite_links(cfg: dict, mapping: dict[Path, Path]) -> tuple[list[str], list
         f_prefix = owner(cfg, f_rel)[0] if not f_rel.startswith("/") else None
         for old, dest in mapping.items():
             for (o, scope), (n, _) in zip(path_forms(cfg, old), path_forms(cfg, dest)):
-                if scope and scope != f_prefix:
+                # An in-repo path ("docs/x.md" inside app-repo) is rewritten inside that repo, and in project-level files
+                # too unless the same path also exists at the project root, where it would be ambiguous.
+                if scope and scope != f_prefix and (f_prefix or (cfg["root"] / o).exists()):
                     continue
                 new = re.sub(rf"(?<![\w/.-]){re.escape(o)}(?![\w/-])", n.replace("\\", "\\\\"), new)
         if new != text:
@@ -809,7 +823,7 @@ def apply(cfg: dict, triage: Path) -> dict:
             report["refused"].append({**row, "why": "outside the project"})
             continue
         act = row["action"]
-        if act in {"flag", "keep", ""}:
+        if act in {"flag", "keep", "edit", ""}:  # edit rows are made by hand from the row's facts
             continue
         if not src.is_file():
             report["refused"].append({**row, "why": "file not found"})

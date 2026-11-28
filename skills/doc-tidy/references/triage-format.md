@@ -19,6 +19,8 @@
   - `move`: Value is the destination path.
   - `delete`: Value names the identical file it duplicates, or is empty for an empty file. Anything else is refused.
   - `flag`, `keep`: no change; a note for the person or for a by-hand edit.
+  - `edit`: a text change to an explainer, described in Value from checked facts. `apply` skips it; the agent makes it
+    by hand once the row is approved.
 - **Evidence**, **Confidence**: for the person deciding; `apply` ignores them.
 
 `apply` runs status rows first, then moves and archives, then deletes, so a status change and an archive of the same

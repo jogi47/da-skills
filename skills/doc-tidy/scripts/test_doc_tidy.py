@@ -292,6 +292,17 @@ class ApplyTests(unittest.TestCase):
         self.assertIn("`../implementation-plans/archive/x-plan.md`", audit.read_text())
         self.assertIn("`../../readme-docs/guide.md`", self.read("docs/implementation-plans/archive/x-plan.md"))
 
+    def test_a_workspace_doc_naming_a_repo_doc_by_its_in_repo_path_is_rewritten_unless_ambiguous(self):
+        self.p.write("app-repo/docs/implementation-plans/q-plan.md", "---\nstatus: done\n---\n# Q\n\nWords about q here.\n")
+        self.p.write("docs/implementation-plans/w-plan.md", "# W\n\nSee `docs/implementation-plans/y-plan.md` here, "
+                     "and the app's `docs/implementation-plans/q-plan.md` in the app repo.\n")
+        report = self.apply([("y", "app-repo/docs/implementation-plans/q-plan.md", "archive", ""),
+                             ("y", "app-repo/docs/readme-docs/arch.md", "edit", "by hand")])
+        w = self.read("docs/implementation-plans/w-plan.md")
+        self.assertIn("`docs/implementation-plans/archive/q-plan.md` in the app repo", w)
+        self.assertIn("`docs/implementation-plans/y-plan.md` here", w)  # a workspace file of that path: left alone
+        self.assertEqual([r for r in report["refused"] if r["action"] == "edit"], [])
+
     def test_a_folder_owned_by_another_tool_is_never_edited_but_its_reference_is_reported(self):
         self.p.config["link_exclude"] = ["docs/feature-map"]
         self.p.write_config()
@@ -325,6 +336,14 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(word, "superseded")
         self.assertIn('y-plan.md "v2"', value)
         self.assertEqual(doc_tidy.status_place(text), "frontmatter")
+
+    def test_migrate_dates_an_undated_line_from_the_file_not_today(self):
+        f = self.p.write("docs/implementation-plans/t-plan.md",
+                         "# T\n\nStatus: parked\n\nWords about t that make a body long enough.\n")
+        when = 1760000000  # 2025-10-09
+        os.utime(f, (when, when))
+        doc_tidy.migrate(doc_tidy.load_config(self.p.root), None)
+        self.assertTrue(f.read_text().startswith("---\nstatus: parked\nupdated: 2025-10-09\n---\n"), f.read_text())
 
     def test_a_body_status_line_is_a_check_problem_and_migrate_moves_it(self):
         self.p.write("docs/implementation-plans/v-plan.md",
