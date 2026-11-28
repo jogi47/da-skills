@@ -1,15 +1,30 @@
 # Statuses, archive triggers and evidence
 
-## The line
+## Where it lives: frontmatter
 
-`Status: <word>, <date>, <evidence>` within the first 30 lines, for example:
+YAML frontmatter at the very top of the doc, like a skill's `SKILL.md`, so an agent reads it from the first lines or
+greps `^status:`:
 
 ```
-Status: merged-dev, 27 Oct 2026, backend #103, portal #210
-Status: superseded, 4 Nov 2026, by clubmatch-new-flow-plan.md
+---
+status: merged-dev
+updated: 2026-10-27
+evidence: "backend #103, portal #210"
+---
+# The plan's title
 ```
 
-`**Status:**` and list-item forms are read too; `apply` writes the plain form.
+- `status`: one word from the set below.
+- `updated`: the date the status was last set, `YYYY-MM-DD`.
+- `evidence`: free text, always double-quoted (a bare `#` would start a YAML comment). A `superseded` doc names the
+  replacing file here, for example `"by clubmatch-new-flow-plan.md"`.
+
+Other frontmatter keys are kept when `apply` rewrites the block.
+
+The older form, a `Status: <word>, <date>, <evidence>` line in the first 30 lines of the body (also `**Status:**` and
+list items), is still read, so nothing breaks mid-migration, but `check` reports it. `doc_tidy.py migrate [scope]` moves
+every body line whose word is in the set into frontmatter; a word outside the set is left for a triage row. In a
+triage, a status value is still written `word, date, evidence`; `apply` turns it into the three keys.
 
 ## The set
 

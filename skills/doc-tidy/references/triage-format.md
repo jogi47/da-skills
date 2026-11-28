@@ -13,7 +13,8 @@
 - **ok**: `y` (or `yes`, `x`) approves the row. Anything else skips it.
 - **File**: project-relative path, as the scan wrote it.
 - **Action** and **Value**:
-  - `status`: Value is the new status text without `Status:`; its first word must be in the set.
+  - `status`: Value is `word, date, evidence` (for example `done, 26 Oct 2026, backend #78`); the word must be in the
+    set. `apply` writes it to the frontmatter as `status`, `updated` (ISO date) and quoted `evidence`.
   - `archive`: moves the file to `archive/` beside it.
   - `move`: Value is the destination path.
   - `delete`: Value names the identical file it duplicates, or is empty for an empty file. Anything else is refused.

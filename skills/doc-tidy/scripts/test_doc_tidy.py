@@ -285,6 +285,13 @@ class ApplyTests(unittest.TestCase):
         self.assertNotIn("archive/archive", note)
         self.assertEqual(report["blocked"], [])
 
+    def test_a_backticked_relative_path_is_rewritten_both_ways(self):
+        audit = self.p.write("docs/issues-info-docs/hunt.md", "Fixes in `../implementation-plans/x-plan.md`.\n")
+        self.p.write("docs/implementation-plans/x-plan.md", "# X\n\nSee `../readme-docs/guide.md`.\n")
+        self.apply([("y", "docs/implementation-plans/x-plan.md", "archive", "")])
+        self.assertIn("`../implementation-plans/archive/x-plan.md`", audit.read_text())
+        self.assertIn("`../../readme-docs/guide.md`", self.read("docs/implementation-plans/archive/x-plan.md"))
+
     def test_a_folder_owned_by_another_tool_is_never_edited_but_its_reference_is_reported(self):
         self.p.config["link_exclude"] = ["docs/feature-map"]
         self.p.write_config()
@@ -301,18 +308,45 @@ class ApplyTests(unittest.TestCase):
             ("", "docs/implementation-plans/x-plan.md", "archive", ""),
         ])
         z = self.read("docs/implementation-plans/z-plan.md")
-        self.assertIn("Status: approved, 23 Oct 2026\n", z)
-        self.assertNotIn("**Status:**", z)
+        self.assertTrue(z.startswith("---\nstatus: approved\nupdated: 2026-10-23\n---\n"), z)
+        self.assertNotIn("Status:", z)
         y = self.read("docs/implementation-plans/y-plan.md")
-        self.assertTrue(y.startswith("# Y\n\nStatus: built, 1 Nov 2026, app #12\n\nBuilt on"))
+        self.assertTrue(y.startswith('---\nstatus: built\nupdated: 2026-11-01\nevidence: "app #12"\n---\n# Y\n\nBuilt on'), y)
         self.assertTrue((self.p.root / "docs/implementation-plans/x-plan.md").exists())
+
+    def test_frontmatter_status_keeps_other_keys_and_is_read_back(self):
+        f = self.p.write("docs/implementation-plans/w-plan.md",
+                         "---\ntitle: W\nstatus: draft\n---\n# W\n\nWords about w that make a body long enough.\n")
+        self.apply([("y", "docs/implementation-plans/w-plan.md", "status", 'superseded, 2 Nov 2026, by y-plan.md "v2"')])
+        text = f.read_text()
+        self.assertTrue(text.startswith('---\ntitle: W\nstatus: superseded\nupdated: 2026-11-02\n'
+                                        'evidence: "by y-plan.md \\"v2\\""\n---\n# W\n'), text)
+        value, word = doc_tidy.parse_status(text)
+        self.assertEqual(word, "superseded")
+        self.assertIn('y-plan.md "v2"', value)
+        self.assertEqual(doc_tidy.status_place(text), "frontmatter")
+
+    def test_a_body_status_line_is_a_check_problem_and_migrate_moves_it(self):
+        self.p.write("docs/implementation-plans/v-plan.md",
+                     "# V\n\nStatus: done, 3 Nov 2026, backend #9\n\nWords about v that make a body long enough.\n")
+        self.p.write("docs/implementation-plans/u-plan.md",
+                     "# U\n\nStatus: half done\n\nWords about u that make a body long enough.\n")
+        cfg = doc_tidy.load_config(self.p.root)
+        probs = {p["path"]: p["problem"] for p in doc_tidy.check(cfg)}
+        self.assertIn("frontmatter", probs["docs/implementation-plans/v-plan.md"])
+        moved = doc_tidy.migrate(cfg, None)
+        self.assertIn("docs/implementation-plans/v-plan.md", moved)
+        self.assertNotIn("docs/implementation-plans/u-plan.md", moved)  # word not in the set: left for judgment
+        self.assertTrue(self.read("docs/implementation-plans/v-plan.md").startswith(
+            '---\nstatus: done\nupdated: 2026-11-03\nevidence: "backend #9"\n---\n# V\n\nWords about v'))
+        self.assertNotIn("docs/implementation-plans/v-plan.md", {p["path"] for p in doc_tidy.check(cfg)})
 
     def test_status_then_archive_of_one_file_in_one_run(self):
         self.apply([
             ("y", "docs/implementation-plans/z-plan.md", "status", "dropped, 28 Nov 2026"),
             ("y", "docs/implementation-plans/z-plan.md", "archive", ""),
         ])
-        self.assertIn("Status: dropped", self.read("docs/implementation-plans/archive/z-plan.md"))
+        self.assertIn("\nstatus: dropped\nupdated: 2026-11-28\n", self.read("docs/implementation-plans/archive/z-plan.md"))
 
     def test_move_puts_a_file_where_the_value_says(self):
         self.p.write("docs/STRAY.md", "# Stray\n\nWords.\n")

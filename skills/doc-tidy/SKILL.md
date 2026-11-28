@@ -18,7 +18,8 @@ The skill is project-neutral. Everything project-specific lives in the project's
 |---|---|
 | `init` | Write a starter config from the `docs/` folders and git repos under the root |
 | `scan [scope ...] [--git] [--gh] [--json] [--no-triage]` | Signals for every doc in scope; writes `<out_dir>/<date>-<scope>-scan.json` and a triage skeleton beside it |
-| `apply <triage.md>` | Carry out the rows marked `y`: status lines, archive and move (with link rewrites), delete. Prints what changed and how to undo it |
+| `apply <triage.md>` | Carry out the rows marked `y`: frontmatter statuses, archive and move (with link rewrites), delete. Prints what changed and how to undo it |
+| `migrate [scope]` | Move older body `Status:` lines whose word is in the set into frontmatter (`status`, `updated`, `evidence`). Mechanical, no triage |
 | `check [--strict]` | Status rules for live plans and audits; exit 1 only when the config enforces them or `--strict` |
 | `links <path>` | Every inbound reference to a file, across the link roots |
 

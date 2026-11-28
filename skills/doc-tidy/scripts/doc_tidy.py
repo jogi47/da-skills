@@ -17,6 +17,7 @@ Commands:
   apply <triage.md>         carry out the rows marked `y` in the first column
   check [--strict]          status rules for live plans and audits; exit 1 when enforced and broken
   links <path>              every inbound reference to a file
+  migrate [scope ...]       move body `Status:` lines with a word from the set into frontmatter
 """
 from __future__ import annotations
 
@@ -58,6 +59,8 @@ LEGACY = [
 STATUS_LINE = re.compile(r"^[ \t]*(?:[-*][ \t]+)?\*{0,2}status\*{0,2}[ \t]*:\*{0,2}[ \t]*(.*?)[ \t]*$", re.I | re.M)
 STATUS_SEARCH_LINES = 30
 MD_LINK = re.compile(r"\]\(([^)\s#]+)(#[^)\s]*)?\)")
+# A backticked path that starts with ./ or ../, such as `../implementation-plans/x-plan.md`.
+REL_TICK = re.compile(r"`(\.\.?/[^`\s]+)`")
 BACKTICK = re.compile(r"`([^`\n]+)`")
 PR_REF = re.compile(r"(?:\b([A-Za-z][\w-]*)\s?)?#(\d{1,5})\b|\bPR\s?#?(\d{1,5})\b|/pull/(\d{1,5})\b")
 SHA_REF = re.compile(r"`([0-9a-f]{7,40})`")
@@ -164,9 +167,86 @@ def git_dates(top: Path, paths: list[str]) -> dict[str, str]:
 
 # ----------------------------------------------------------------------------------------------------- status
 
+# The status lives in YAML frontmatter at the top of the doc, like a skill's SKILL.md:
+#   ---
+#   status: merged-dev
+#   updated: 2026-10-27
+#   evidence: "backend #103, portal #210"
+#   ---
+# A `Status:` line in the body is the older form: still read, reported by `check`, converted by `migrate`.
+FRONTMATTER = re.compile(r"\A---[ \t]*\n(.*?\n)?---[ \t]*(?:\n|\Z)", re.S)
+FM_KEY = re.compile(r"^([A-Za-z_][\w-]*)[ \t]*:[ \t]?(.*)$")
+DATE_FORMATS = ("%d %b %Y", "%d %B %Y", "%Y-%m-%d", "%b %d %Y", "%B %d %Y")
+
+
+def frontmatter(text: str) -> tuple[list[tuple[str, str]], str]:
+    """(key, raw value) pairs of the leading frontmatter block, in order, and the text after it."""
+    m = FRONTMATTER.match(text)
+    if not m:
+        return [], text
+    pairs = []
+    for ln in (m.group(1) or "").splitlines():
+        km = FM_KEY.match(ln)
+        if km:
+            pairs.append((km.group(1), km.group(2).strip()))
+        elif pairs:  # a continuation line: keep it with the key above so nothing is lost on rewrite
+            k, v = pairs[-1]
+            pairs[-1] = (k, v + "\n" + ln)
+    return pairs, text[m.end():]
+
+
+def fm_unquote(raw: str) -> str:
+    if len(raw) >= 2 and raw[0] == raw[-1] == '"':
+        return re.sub(r'\\(["\\])', r"\1", raw[1:-1])
+    if len(raw) >= 2 and raw[0] == raw[-1] == "'":
+        return raw[1:-1].replace("''", "'")
+    return re.sub(r"[ \t]+#.*$", "", raw)  # an unquoted YAML value ends at a comment
+
+
+def fm_quote(value: str) -> str:
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def iso_date(raw: str) -> str | None:
+    raw = raw.strip().rstrip(".")
+    for fmt in DATE_FORMATS:
+        try:
+            return dt.datetime.strptime(raw, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+def split_status_value(value: str) -> tuple[str, str | None, str]:
+    """`word, date, evidence` (the triage and legacy form) -> (word, ISO date or None, evidence)."""
+    parts = [p.strip() for p in value.split(",")]
+    head = parts[0].split(None, 1)
+    word = head[0].lower().strip("`*_.") if head else ""
+    rest = ([head[1]] if len(head) > 1 else []) + parts[1:]
+    date = iso_date(rest[0]) if rest else None
+    if date:
+        rest = rest[1:]
+    return word, date, ", ".join(r for r in rest if r)
+
+
+def body_status(text: str) -> re.Match | None:
+    return STATUS_LINE.search("\n".join(frontmatter(text)[1].splitlines()[:STATUS_SEARCH_LINES]))
+
+
+def status_place(text: str) -> str | None:
+    """Where the doc's status lives: `frontmatter`, `body` (the older form), or None."""
+    if any(k == "status" for k, _ in frontmatter(text)[0]):
+        return "frontmatter"
+    return "body" if body_status(text) else None
+
+
 def parse_status(text: str) -> tuple[str | None, str | None]:
-    head = "\n".join(text.splitlines()[:STATUS_SEARCH_LINES])
-    m = STATUS_LINE.search(head)
+    fm = {k: fm_unquote(v) for k, v in frontmatter(text)[0]}
+    if "status" in fm:
+        word = fm["status"].strip().lower()
+        value = ", ".join(x for x in (word, fm.get("updated", "").strip(), fm.get("evidence", "").strip()) if x)
+        return value, word
+    m = body_status(text)
     if not m:
         return None, None
     value = m.group(1).strip().strip("*").strip()
@@ -339,7 +419,8 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
         d["suggested_status"] = None
         sig = d["signals"].append
 
-        body = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#") and not STATUS_LINE.match(ln))
+        body = "\n".join(ln for ln in frontmatter(text)[1].splitlines()
+                         if not ln.lstrip().startswith("#") and not STATUS_LINE.match(ln))
         if len(re.sub(r"\s+", "", body)) < EMPTY_CHARS:
             sig({"type": "empty", "detail": f"{len(body.strip())} characters of body"})
 
@@ -569,18 +650,56 @@ def parse_triage(text: str) -> list[dict]:
 # ----------------------------------------------------------------------------------------------------- apply
 
 def set_status(text: str, value: str) -> str:
-    lines = text.splitlines(keepends=True)
+    """Write `word, date, evidence` into the frontmatter (keeping its other keys) and drop any body Status line."""
+    word, date, evidence = split_status_value(value)
+    pairs, body = frontmatter(text)
+    lines = body.splitlines(keepends=True)
     for i, ln in enumerate(lines[:STATUS_SEARCH_LINES]):
         if STATUS_LINE.match(ln.rstrip("\n")):
-            lines[i] = f"Status: {value}\n"
-            return "".join(lines)
-    for i, ln in enumerate(lines):
-        if ln.startswith("# "):
-            rest = lines[i + 1:]
-            while rest and not rest[0].strip():
-                rest = rest[1:]
-            return "".join(lines[:i + 1]) + f"\nStatus: {value}\n\n" + "".join(rest)
-    return f"Status: {value}\n\n" + text
+            if not date and not evidence:  # keep a legacy line's date and evidence when the new value has none
+                _, date, evidence = split_status_value(STATUS_LINE.match(ln.rstrip("\n")).group(1).strip("* "))
+            before, after = lines[:i], lines[i + 1:]
+            if before and not before[-1].strip() and after and not after[0].strip():
+                after = after[1:]
+            lines = before + after
+            break
+    new = {"status": word, "updated": date or today().isoformat()}
+    if evidence:
+        new["evidence"] = fm_quote(evidence)
+    out, seen = [], set()
+    for k, v in pairs:
+        if k in new:
+            out.append((k, new[k]))
+            seen.add(k)
+        elif k != "evidence":
+            out.append((k, v))
+    out += [(k, v) for k, v in new.items() if k not in seen]
+    head = "".join(f"{k}: {v}\n" for k, v in out)
+    return f"---\n{head}---\n" + "".join(lines)
+
+
+def migrate(cfg: dict, scope: list[str] | None) -> list[str]:
+    """Move every body `Status:` line whose word is in the set into frontmatter. Mechanical: other words are left for
+    the agent to judge. Returns the project-relative paths changed."""
+    changed = []
+    wanted = [s.rstrip("/") for s in scope or []]
+    for d in collect_docs(cfg):
+        if wanted and not any(d["path"] == w or d["path"].startswith(w + "/") for w in wanted):
+            continue
+        if d["kind"] not in STATUS_KINDS:
+            continue
+        f = cfg["root"] / d["path"]
+        if excluded(cfg, f):
+            continue
+        text = f.read_text(encoding="utf-8")
+        if status_place(text) != "body":
+            continue
+        value, word = parse_status(text)
+        if word not in STATUSES:
+            continue
+        f.write_text(set_status(text, value), encoding="utf-8")
+        changed.append(d["path"])
+    return changed
 
 
 def safe_path(cfg: dict, raw: str) -> Path:
@@ -645,7 +764,17 @@ def rewrite_links(cfg: dict, mapping: dict[Path, Path]) -> tuple[list[str], list
                 return f"]({os.path.relpath(dest, new_dir)}{anchor})"
             return m.group(0)
 
+        def fix_tick(m: re.Match) -> str:
+            target = m.group(1)
+            dest = Path(os.path.normpath(old_dir / target))
+            if dest in mapping:
+                return f"`{os.path.relpath(mapping[dest], new_dir)}`"
+            if f in reverse and dest.exists():
+                return f"`{os.path.relpath(dest, new_dir)}`"
+            return m.group(0)
+
         new = MD_LINK.sub(fix_link, text)
+        new = REL_TICK.sub(fix_tick, new)
         f_rel = rel(cfg, f)
         f_prefix = owner(cfg, f_rel)[0] if not f_rel.startswith("/") else None
         for old, dest in mapping.items():
@@ -664,7 +793,8 @@ def rewrite_links(cfg: dict, mapping: dict[Path, Path]) -> tuple[list[str], list
 
 
 def is_empty_doc(text: str) -> bool:
-    body = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#") and not STATUS_LINE.match(ln))
+    body = "\n".join(ln for ln in frontmatter(text)[1].splitlines()
+                     if not ln.lstrip().startswith("#") and not STATUS_LINE.match(ln))
     return len(re.sub(r"\s+", "", body)) < EMPTY_CHARS
 
 
@@ -742,13 +872,17 @@ def check(cfg: dict) -> list[dict]:
     for d in collect_docs(cfg):
         if d["kind"] not in STATUS_KINDS:
             continue
-        value, word = parse_status((cfg["root"] / d["path"]).read_text(encoding="utf-8", errors="replace"))
+        text = (cfg["root"] / d["path"]).read_text(encoding="utf-8", errors="replace")
+        value, word = parse_status(text)
         if value is None:
-            problems.append({"path": d["path"], "problem": "no Status: line"})
+            problems.append({"path": d["path"], "problem": "no status in frontmatter"})
         elif word not in STATUSES:
             problems.append({"path": d["path"], "problem": f"status '{word}' is not in the set"})
         elif word == "superseded" and not any(n in names for n in MD_NAME.findall(value) if n != Path(d["path"]).name):
             problems.append({"path": d["path"], "problem": "superseded names no replacing doc that exists"})
+        elif status_place(text) == "body":
+            problems.append({"path": d["path"], "problem": "status is a body Status: line; move it to frontmatter "
+                                                           "(`doc_tidy.py migrate`)"})
     return problems
 
 
@@ -805,7 +939,7 @@ def free_path(p: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="doc_tidy.py", description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=["init", "scan", "apply", "check", "links"])
+    ap.add_argument("command", choices=["init", "scan", "apply", "check", "links", "migrate"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--root", default=".")
     ap.add_argument("--json", action="store_true")
@@ -858,6 +992,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  could not write {b['file']} ({b['error']}): apply these replacements by hand: {b['replace']}")
             print("Undo: move files back (git mv dest src), then rerun `apply` with the reverse rows, or restore from git.")
         return 1 if report["blocked"] else 0
+
+    if a.command == "migrate":
+        changed = migrate(cfg, a.args)
+        for p in changed:
+            print(f"  status moved to frontmatter: {p}")
+        print(f"{len(changed)} doc(s) changed. Undo: restore from git.")
+        return 0
 
     if a.command == "check":
         problems = check(cfg)

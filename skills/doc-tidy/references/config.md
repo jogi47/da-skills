@@ -26,7 +26,7 @@ with `~` or `/`.
 
 ## Kinds
 
-- `plan`, `audit`: need a `Status:` line from the set; checked for archive and staleness; not held to today's tree.
+- `plan`, `audit`: need a frontmatter `status` from the set (see `statuses.md`); checked for archive and staleness; not held to today's tree.
 - `explainer`: checked for broken links and paths, code newer than the doc, index membership, duplicates and drift.
 - `links-only`: checked for broken links and paths; content is owned by another tool.
 - `stray`: assigned by `stray_root`; proposed for a move into `readme-docs/`.
