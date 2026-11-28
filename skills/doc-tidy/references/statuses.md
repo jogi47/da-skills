@@ -26,6 +26,14 @@ list items), is still read, so nothing breaks mid-migration, but `check` reports
 every body line whose word is in the set into frontmatter; a word outside the set is left for a triage row. In a
 triage, a status value is still written `word, date, evidence`; `apply` turns it into the three keys.
 
+When `apply` or `migrate` writes the frontmatter, it retires the body line. A one-line status is removed. One that
+wraps onto the next line usually holds the approval record, so it stays in the body relabelled `Approval note:` rather
+than losing its first line and leaving the rest dangling.
+
+Quiet days are counted from the doc's last content change. A commit that only sets or retires a status (frontmatter
+`status`, `updated` and `evidence`, a body `Status:` line, its `Approval note:` relabel) does not count, so recording
+a status does not restart the clock for archiving or staleness.
+
 ## The set
 
 | Word | Meaning | Scan proposes |

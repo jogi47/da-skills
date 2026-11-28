@@ -137,6 +137,26 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(self.p.signals(r, "docs/implementation-plans/old-parked-plan.md"), set())
         self.assertIn("stale-status", self.p.signals(r, "docs/implementation-plans/old-draft-plan.md"))
 
+    def test_a_status_only_commit_does_not_reset_the_quiet_days(self):
+        f = self.p.write("docs/implementation-plans/old-plan.md",
+                         "# P\n\nStatus: approved 1 Sep 2026. Built the same day.\n\nWords about p that make a body long enough.\n")
+        self.p.commit(OLD)
+        f.write_text(doc_tidy.set_status(f.read_text(), "done, 28 Nov 2026, app #7"))
+        self.p.commit(RECENT)
+        r = self.p.scan()
+        d = self.p.doc(r, "docs/implementation-plans/old-plan.md")
+        self.assertEqual(d["last_edit"], OLD[:10])
+        self.assertIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/old-plan.md"))
+
+    def test_a_content_commit_after_the_status_still_counts(self):
+        f = self.p.write("docs/implementation-plans/old-plan.md",
+                         "---\nstatus: done\nupdated: 2026-09-01\n---\n# P\n\nWords about p that make a body long enough.\n")
+        self.p.commit(OLD)
+        f.write_text(f.read_text() + "\nA review line added later.\n")
+        self.p.commit(RECENT)
+        r = self.p.scan()
+        self.assertEqual(self.p.doc(r, "docs/implementation-plans/old-plan.md")["last_edit"], RECENT[:10])
+
     def test_a_held_doc_is_never_proposed_for_archive(self):
         self.p.write("docs/implementation-plans/held-plan.md", "# P\n\nStatus: done, 12 Oct 2026\n")
         (self.p.memory / "MEMORY.md").write_text("## Live holds\n- [Held](held-note.md) - keep it\n\n## Other\n- [x](x.md)\n")
@@ -359,6 +379,22 @@ class ApplyTests(unittest.TestCase):
         self.assertTrue(self.read("docs/implementation-plans/v-plan.md").startswith(
             '---\nstatus: done\nupdated: 2026-11-03\nevidence: "backend #9"\n---\n# V\n\nWords about v'))
         self.assertNotIn("docs/implementation-plans/v-plan.md", {p["path"] for p in doc_tidy.check(cfg)})
+
+    def test_a_wrapped_status_paragraph_is_kept_as_an_approval_note(self):
+        self.p.write("docs/implementation-plans/w-plan.md",
+                     "# W\n\n**Status:** approved by the owner on 2 Nov 2026, with the default answers. Built the\n"
+                     "same day; see the Review section.\n**Ticket:** 123\n\nWords about w.\n")
+        self.p.write("docs/implementation-plans/s-plan.md",
+                     "# S\n\n**Status:** approved 2 Nov 2026.\n**Ticket:** 124\n\nWords about s.\n")
+        self.apply([("y", "docs/implementation-plans/w-plan.md", "status", "done, 28 Nov 2026, app #12"),
+                    ("y", "docs/implementation-plans/s-plan.md", "status", "done, 28 Nov 2026, app #13")])
+        w = self.read("docs/implementation-plans/w-plan.md")
+        self.assertIn("\n**Approval note:** approved by the owner on 2 Nov 2026, with the default answers. Built the\n"
+                      "same day; see the Review section.\n**Ticket:** 123\n", w)
+        self.assertNotIn("Status:", w)
+        s = self.read("docs/implementation-plans/s-plan.md")
+        self.assertIn("# S\n\n**Ticket:** 124\n", s)  # a one-line status is removed as before
+        self.assertNotIn("Approval note", s)
 
     def test_status_then_archive_of_one_file_in_one_run(self):
         self.apply([

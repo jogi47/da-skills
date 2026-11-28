@@ -150,19 +150,53 @@ def inside(prefix: str, path: str) -> str:
     return path[len(prefix) + 1:] if prefix else path
 
 
-def git_dates(top: Path, paths: list[str]) -> dict[str, str]:
-    """Last commit date (YYYY-MM-DD) of each path under one git top, from one `git log` call."""
-    if not paths or not (top / ".git").exists():
+def git_dates(top: Path, paths: list[str], content_only: bool = False) -> dict[str, str]:
+    """Last commit date (YYYY-MM-DD) of each path under one git top, from one `git log` call.
+
+    With `content_only`, a commit that changed nothing in a file but its status (frontmatter status keys, a body
+    `Status:` line, its `Approval note:` relabel, blank lines) does not count for that file, so setting a status
+    does not restart the quiet days that archiving and staleness are measured by."""
+    if not paths or not ((top / ".git").exists()):
         return {}
-    out = git(top, "log", "--format=@%cs", "--name-only", "--no-renames", "--", *paths)
-    dates: dict[str, str] = {}
-    cur = None
+    if not content_only:
+        out = git(top, "log", "--format=@%cs", "--name-only", "--no-renames", "--", *paths)
+        dates: dict[str, str] = {}
+        cur = None
+        for ln in out.splitlines():
+            if ln.startswith("@"):
+                cur = ln[1:]
+            elif ln.strip() and cur:
+                dates.setdefault(ln.strip(), cur)
+        return dates
+    out = git(top, "log", "--format=@%cs", "-p", "-U0", "--no-renames", "--no-color", "--", *paths)
+    content: dict[str, str] = {}
+    anyc: dict[str, str] = {}
+    cur = path = None
+    in_hunk = False
     for ln in out.splitlines():
-        if ln.startswith("@"):
-            cur = ln[1:]
-        elif ln.strip() and cur:
-            dates.setdefault(ln.strip(), cur)
-    return dates
+        if ln.startswith("@") and not ln.startswith("@@"):
+            cur, path, in_hunk = ln[1:], None, False
+        elif ln.startswith("diff --git "):
+            path, in_hunk = ln.rsplit(" b/", 1)[-1], False
+            if cur:
+                anyc.setdefault(path, cur)
+        elif ln.startswith("@@"):
+            in_hunk = True
+        elif in_hunk and path and cur and ln[:1] in "+-" and path not in content:
+            if not status_only_line(ln[1:]):
+                content[path] = cur
+    return {p: content.get(p, d) for p, d in anyc.items()}
+
+
+FM_STATUS_KEY = re.compile(r"^(?:status|updated|evidence)[ \t]*:", re.I)
+APPROVAL_LINE = re.compile(r"^[ \t]*\*{0,2}approval note\*{0,2}[ \t]*:", re.I)
+
+
+def status_only_line(text: str) -> bool:
+    """A diff line that only sets or retires a status, so it does not make the doc's content newer."""
+    s = text.strip()
+    return (not s or s == "---" or bool(FM_STATUS_KEY.match(s)) or bool(STATUS_LINE.match(text))
+            or bool(APPROVAL_LINE.match(text)))
 
 
 # ----------------------------------------------------------------------------------------------------- status
@@ -395,7 +429,7 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
         by_top.setdefault(owner(cfg, d["path"])[0], []).append(d)
     for prefix, group in by_top.items():
         top = owner(cfg, group[0]["path"])[1] if prefix else root
-        dates = git_dates(top, sorted({inside(prefix, d["area"]) for d in group}))
+        dates = git_dates(top, sorted({inside(prefix, d["area"]) for d in group}), content_only=True)
         for d in group:
             d["last_edit"] = dates.get(inside(prefix, d["path"]))
             if not d["last_edit"]:
@@ -649,8 +683,17 @@ def parse_triage(text: str) -> list[dict]:
 
 # ----------------------------------------------------------------------------------------------------- apply
 
+# A line that starts a new block rather than continuing a wrapped paragraph: a heading, table row, list item,
+# fence, rule, or a `**Field:**` / `Field:` label.
+NEW_BLOCK = re.compile(r"^[ \t]*(?:#|\||[-*+][ \t]|\d+\.[ \t]|```|---|\*\*[^*\n]+:\*\*|[A-Z][\w ]{0,40}:[ \t])")
+APPROVAL_LABEL = "Approval note"
+
+
 def set_status(text: str, value: str) -> str:
-    """Write `word, date, evidence` into the frontmatter (keeping its other keys) and drop any body Status line."""
+    """Write `word, date, evidence` into the frontmatter (keeping its other keys) and retire the body Status line.
+
+    A one-line body status is removed. One that wraps onto the next line usually holds the approval record, and
+    removing only its first line would leave the rest dangling, so it is kept and relabelled `Approval note:`."""
     word, date, evidence = split_status_value(value)
     pairs, body = frontmatter(text)
     lines = body.splitlines(keepends=True)
@@ -659,6 +702,9 @@ def set_status(text: str, value: str) -> str:
             if not date and not evidence:  # keep a legacy line's date and evidence when the new value has none
                 _, date, evidence = split_status_value(STATUS_LINE.match(ln.rstrip("\n")).group(1).strip("* "))
             before, after = lines[:i], lines[i + 1:]
+            if after and after[0].strip() and not NEW_BLOCK.match(after[0]):
+                lines = before + [re.sub(r"(?i)status", APPROVAL_LABEL, ln, count=1)] + after
+                break
             if before and not before[-1].strip() and after and not after[0].strip():
                 after = after[1:]
             lines = before + after
