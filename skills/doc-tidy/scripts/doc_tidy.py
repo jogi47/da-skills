@@ -112,7 +112,7 @@ def load_config(start: Path) -> dict:
             cfg.setdefault("holds", [])
             cfg.setdefault("archive_after_days", 14)
             cfg.setdefault("stale_after_days", 30)
-            cfg.setdefault("out_dir", "tmp/doc-tidy")
+            cfg.setdefault("out_dir", "tmp/skills/doc-tidy")
             cfg.setdefault("name_prefix", "")
             cfg.setdefault("enforce_status", False)
             return cfg
@@ -1156,7 +1156,7 @@ def init(root: Path) -> Path:
     cfg = {"areas": areas_in(root), "stray_root": "docs", "repos": repos,
            "index_files": [], "link_roots": ["docs"], "repo_link_roots": ["docs", "README.md"],
            "memory_index": "", "hold_section": "Live holds", "holds": [], "name_prefix": "",
-           "archive_after_days": 14, "stale_after_days": 30, "out_dir": "tmp/doc-tidy", "enforce_status": False}
+           "archive_after_days": 14, "stale_after_days": 30, "out_dir": "tmp/skills/doc-tidy", "enforce_status": False}
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     return f

@@ -21,7 +21,7 @@ with `~` or `/`.
 | `archive_after_days` | int | Quiet days before a finished doc becomes an archive candidate (default 14). Counted from the last content change; a status-only commit does not count |
 | `stale_after_days` | int | Quiet days before an unfinished status is flagged (default 30), counted the same way |
 | `ignore_path_prefixes` | list | Backticked paths never checked (default `tmp/`) |
-| `out_dir` | string | Where scans and triages are written (default `tmp/doc-tidy`, keep it gitignored) |
+| `out_dir` | string | Where scans and triages are written (default `tmp/skills/doc-tidy`, keep it gitignored) |
 | `enforce_status` | bool | Whether `check` (and any project test reading this key) fails on status problems |
 
 ## Decisions: `docs/doc-tidy/decisions.json`

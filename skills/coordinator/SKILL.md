@@ -69,11 +69,11 @@ skill, a request to edit it, or anything else answerable without the list. Step 
 
 You will be compacted; keep what matters where it survives.
 
-- **State ledger:** one short file per coordinator, `tmp/coordinator/<prefix>-<id>.md` at the workspace
+- **State ledger:** one short file per coordinator, `tmp/skills/coordinator/<prefix>-<id>.md` at the workspace
   root (not the scratchpad). The host file gives the prefix and where the id comes from. Update it on
   every change: children you started (id, title, repo, task, state), branches and PRs, open decisions,
   holds, what waits on the user. After a compaction, read your own ledger first, found by that id.
-- **Agents only:** before the first write, confirm with `git check-ignore tmp/coordinator/x.md` that
+- **Agents only:** before the first write, confirm with `git check-ignore tmp/skills/coordinator/x.md` that
   the folder is gitignored; if it is not, ask the user where it should go instead of creating it. Never
   link a ledger from a doc, a plan or a page, and never stage or commit one.
 - **Start fresh.** A new coordinator creates its own empty ledger and never reads another
@@ -83,13 +83,13 @@ You will be compacted; keep what matters where it survives.
 - **Cleanup, at every opening move, before writing your own ledger.** Given the live ids from the
   listing in section 3 step 1, run these steps as one shell script that prints only counts and file
   names, never ledger contents:
-  1. Every other file with your host's prefix directly in `tmp/coordinator/` belongs to an earlier
-     coordinator on this host. Move each one, unread, into `tmp/coordinator/archive/` when its id is
+  1. Every other file with your host's prefix directly in `tmp/skills/coordinator/` belongs to an earlier
+     coordinator on this host. Move each one, unread, into `tmp/skills/coordinator/archive/` when its id is
      archived or missing from the full listing (every page read; an id on an unread page is not
      missing), or the file has not changed for 3 days. Leave it in place otherwise: that coordinator may
      still be running. Leave files with any other prefix alone: they belong to coordinators on another
      host, whose ids are not in this listing.
-  2. Delete files in `tmp/coordinator/archive/` older than 14 days. The user approved this deletion
+  2. Delete files in `tmp/skills/coordinator/archive/` older than 14 days. The user approved this deletion
      on 19 Nov 2026 for these ledger files only; it covers nothing else in `tmp/`.
   3. Report in one line: how many ledgers were archived, how many deleted, how many left as live.
 - **Closing.** When the user says the coordinator's work is done, or asks to archive this session, add

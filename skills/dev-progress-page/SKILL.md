@@ -75,8 +75,8 @@ python3 render.py page.json > page.html
 | `items[]` | `id`, `label`, `title`, optional `strip_title`, `state` (`done`, `part`, `wait`, `todo`), `chips[]` (`text`, `kind`: `pass`, `warn`, `plain`), `changed[]`, optional `extra_html`, `cases[]` (`step`, `expect`, `status`, `how`), optional `case_prefix`, `shots` (`layout`, `items[]`: `file`, `caption`, `alt`, `label`), `tickets[]` (`no`, `title`) |
 | `about.paragraphs[]` | The closed footer |
 
-Keep the JSON beside the page (for example `tmp/sprint-17-progress.json`) and the screenshots in their
-own folder (`tmp/sprint-17-shots/`). Save screenshots straight into that folder: a scratchpad can be
+Keep the JSON beside the page (for example `tmp/tasks/sprint-17/progress.json`) and the screenshots in
+their own folder (`tmp/tasks/sprint-17/shots/`). Save screenshots straight into that folder: a scratchpad can be
 wiped mid-session.
 
 ## Adding a ticket to an existing page

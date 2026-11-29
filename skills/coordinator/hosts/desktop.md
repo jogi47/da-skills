@@ -30,7 +30,7 @@ reply by its `local_…` id.
 
 ## Ledger
 
-`tmp/coordinator/desktop-<id>.md`, with the id from the environment as above. It survives compaction
+`tmp/skills/coordinator/desktop-<id>.md`, with the id from the environment as above. It survives compaction
 because it comes from the environment. Cleanup touches only other `desktop-*` files; `t3-*` files belong
 to coordinators in T3 Code.
 

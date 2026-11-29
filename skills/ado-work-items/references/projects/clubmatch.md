@@ -59,16 +59,16 @@ Pull requests are on GitHub: `gh pr view <number> -R Clubmatch-LTD/<repo> --json
 Screenshots are `AttachedFile` relations (the file name is `attributes.name`, the id is the last part
 of the relation `url`), and may also be inline `<img src=".../_apis/wit/attachments/<guid>...">` tags
 in a description or comment. Before summarising a ticket, check both. Download each into its own new
-folder under the workspace's gitignored `tmp/scratch/` and look at it with the Read tool:
+folder under the workspace's gitignored `tmp/skills/ado-work-items/` and look at it with the Read tool:
 
 ```sh
 az devops invoke --org https://dev.azure.com/Tappable --area wit --resource attachments \
   --route-parameters project=Clubmatch id=<guid> --query-parameters download=true \
-  --api-version 7.1 --accept-media-type application/octet-stream --out-file tmp/scratch/att-<id>/<guid>.png
+  --api-version 7.1 --accept-media-type application/octet-stream --out-file tmp/skills/ado-work-items/att-<id>/<guid>.png
 ```
 
 Download was checked on Clubmatch on 19 Nov 2026. Uploading an image was not tried; do not promise a
-screenshot on a comment. Screenshots may show member data: keep them in `tmp/scratch/`, never in a
+screenshot on a comment. Screenshots may show member data: keep them in `tmp/skills/ado-work-items/`, never in a
 repo, a plan or a page, and delete them when done.
 
 ## Posting a comment, only when asked

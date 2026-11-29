@@ -45,6 +45,7 @@ Codebase health (manual):
 - [trap-hunt](skills/trap-hunt/SKILL.md): find and fix traps (drifted copies, magic codes, docs that contradict code, silent failures, soft CI gates, misleading names, dead config) across every repo of a project. Standard-library scanner with a ratchet baseline and a `diff` mode for branches; each project keeps only `docs/traps/config.json`, `register.json` and `baseline.json`.
 - [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md): scan for deepening opportunities, present them as an HTML report, then work through the one you pick.
 - [doc-tidy](skills/doc-tidy/SKILL.md): keep a project's Markdown plans, audits and explainers in order, each with a status from a fixed set.
+- [tidy-tmp](skills/tidy-tmp/SKILL.md): one fixed layout for a project's gitignored `tmp/` folder (worktrees, tasks, skills, run, keep), and a report-ask-apply cleanup of finished worktrees and old scratch files. Model can load it, so agents also use it to decide where a scratch file goes.
 
 Verification suites (manual):
 
