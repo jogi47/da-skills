@@ -12,8 +12,8 @@ Status values:
 - **Archived**: moved to `skills/archive/`. Every archived skill is also retired.
 
 "Model can load" shows whether an agent may load the skill without being asked. "No (manual)" means
-the skill has `disable-model-invocation: true` and runs only when someone types `/<name>`. The column
-matters only for installed skills.
+the skill has `disable-model-invocation: true` and runs only when someone types `/<name>`. Every
+retired and archived skill is manual, so none can load by itself if it is ever linked again.
 
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`
 lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
@@ -60,39 +60,40 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 
 ## Retired (9)
 
-| Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` |
-| --- | --- | --- | --- | --- |
-| `chief-engineer-delegator` | Retired | no | no | no |
-| `figma-implementation-contract` | Retired | no | no | no |
-| `manual-qa-checklist` | Retired | no | no | no |
-| `qmd` | Retired | no | no | no |
-| `query-data-sq` | Retired | no | no | no |
-| `search-markdown-qmd` | Retired | no | no | no |
-| `self-contained-execution-plans` | Retired | no | no | no |
-| `sketchnote-artwork` | Retired | no | no | no |
-| `sq` | Retired | no | no | no |
+| Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
+| --- | --- | --- | --- | --- | --- |
+| `chief-engineer-delegator` | Retired | no | no | no | no (manual) |
+| `figma-implementation-contract` | Retired | no | no | no | no (manual) |
+| `manual-qa-checklist` | Retired | no | no | no | no (manual) |
+| `qmd` | Retired | no | no | no | no (manual) |
+| `query-data-sq` | Retired | no | no | no | no (manual) |
+| `search-markdown-qmd` | Retired | no | no | no | no (manual) |
+| `self-contained-execution-plans` | Retired | no | no | no | no (manual) |
+| `sketchnote-artwork` | Retired | no | no | no | no (manual) |
+| `sq` | Retired | no | no | no | no (manual) |
 
 ## Archived (15)
 
-All archived skills are retired: none is linked from `~/.claude/skills` or `~/.agents/skills`.
+All archived skills are retired: none is linked from `~/.claude/skills` or `~/.agents/skills`, and
+all are manual.
 
-| Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` |
-| --- | --- | --- | --- | --- |
-| `architect-post-writer` | Archived | no | no | no |
-| `call-rest-apis-restish` | Archived | no | no | no |
-| `chrome-ui-verification` | Archived | no | no | no |
-| `design-spec-advocate` | Archived | no | no | no |
-| `embedded-browser-verification` | Archived | no | no | no |
-| `execplans` | Archived | no | no | no |
-| `git-commit` | Archived | no | no | no |
-| `git-commit-no-verify` | Archived | no | no | no |
-| `git-commit-on-new-branch` | Archived | no | no | no |
-| `git-create-pr` | Archived | no | no | no |
-| `inspect-teacher-trace` | Archived | no | no | no |
-| `linkedin-post-writer` | Archived | no | no | no |
-| `medium-blog-writer` | Archived | no | no | no |
-| `task-group-executor` | Archived | no | no | no |
-| `task-group-planner` | Archived | no | no | no |
+| Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
+| --- | --- | --- | --- | --- | --- |
+| `architect-post-writer` | Archived | no | no | no | no (manual) |
+| `call-rest-apis-restish` | Archived | no | no | no | no (manual) |
+| `chrome-ui-verification` | Archived | no | no | no | no (manual) |
+| `design-spec-advocate` | Archived | no | no | no | no (manual) |
+| `embedded-browser-verification` | Archived | no | no | no | no (manual) |
+| `execplans` | Archived | no | no | no | no (manual) |
+| `git-commit` | Archived | no | no | no | no (manual) |
+| `git-commit-no-verify` | Archived | no | no | no | no (manual) |
+| `git-commit-on-new-branch` | Archived | no | no | no | no (manual) |
+| `git-create-pr` | Archived | no | no | no | no (manual) |
+| `inspect-teacher-trace` | Archived | no | no | no | no (manual) |
+| `linkedin-post-writer` | Archived | no | no | no | no (manual) |
+| `medium-blog-writer` | Archived | no | no | no | no (manual) |
+| `task-group-executor` | Archived | no | no | no | no (manual) |
+| `task-group-planner` | Archived | no | no | no | no (manual) |
 
 ## Other global skills
 
