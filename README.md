@@ -57,6 +57,8 @@ Skills from [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/
 - [correct](skills/correct/SKILL.md): turn a repeated agent mistake into a structural guard (architecture, types, lint, test) instead of another rule.
 - [reflect](skills/reflect/SKILL.md): mine a session for lasting lessons and propose edits to the skills it used.
 - [bro](skills/bro/SKILL.md): restate the last message in plain language, with no jargon.
+- [ketchup](skills/ketchup/SKILL.md): catch the user up on what changed since their last message, with small visuals and every call waiting on them. Uses `bro`'s voice.
+- [ketchup-video](skills/ketchup-video/SKILL.md): the same catch-up as a short subtitled video of slides, with the waiting calls as text. Builds on `ketchup`.
 - [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md), [maintain-formal-verification-skill](skills/maintain-formal-verification-skill/SKILL.md) and [statechart](skills/statechart/SKILL.md): model-check concurrency and state rules with TLA+ and keep the model true to the code. `statechart` installs TLC with `mise` on first run (or set `TLA2TOOLS` and `JAVA`).
 
 Tools and diagnostics (manual):
