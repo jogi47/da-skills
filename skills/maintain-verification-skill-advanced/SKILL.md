@@ -93,7 +93,11 @@ product bug written by an earlier author is a claim until you reproduce it: say 
    scenario) is carried into step 4.
 3. **Backend skill.** Three separate things happen here; do not confuse them.
    - **The full gate runs once, first.** The CLI's full check in a fresh throwaway world serves the tool gap report (step 2),
-     this step's `clean` bar and the map's backend half (step 4): run it once, early, keep its report and reuse it. Run it
+     this step's `clean` bar and the map's backend half (step 4). Seed that world with the base profile the kept scenarios
+     assume (the seed tool's `conventions` name it; for example `ci`), adding the modules and provider fakes that let the
+     declared scenarios run. Never use a bigger profile as the base: its extra modules can change shared records the
+     scenarios rely on, and the resulting failures are artefacts, not defects. Run it once, early, keep its report and
+     reuse it. Run it
      again at the end only if the pass changed something it reads. When it fails, compare with the known-failing set the
      manifest's `conventions` or the last pass recorded; bring up a baseline world (the same profile without your change)
      only when a failure is outside that set. Only a difference is yours.
@@ -105,9 +109,10 @@ product bug written by an earlier author is a claim until you reproduce it: say 
      scenario the CLI's impact command names (impact on non-test files; the map's plan command over-matches on test files).
      With none, take the newest merged change to the backend repo (`git log -1 --merges origin/<base>`, then impact over
      `<merge>^1..<merge>`); if impact names no scenario (a docs, test or tools-only merge), take the most recently added
-     scenario file (`git log --diff-filter=A -1 -- <scenarios folder>`). Bring up a throwaway world with the smallest seed
-     profile that holds every module the scenario's `seedModules` lists (the seed tool's module list says which profiles
-     hold each). Then: start the world, health-check it (see the hard rules), replay the scenario with cleanup (the
+     scenario file (`git log --diff-filter=A -1 -- <scenarios folder>`). Bring up a throwaway world on the base profile the kept
+     scenarios assume (as for the full gate), plus every module the scenario's `seedModules` lists and every fake its
+     `fakes` names. A scenario names only the modules beyond that base, so a smaller profile can lack logins it needs
+     without saying so. Then: start the world, health-check it (see the hard rules), replay the scenario with cleanup (the
      scenario's own database steps are its stored-effect check; a separate database read needs a session started first),
      tear the world down. Exploring, exporting and the full gate belong to a change under development and to the gate
      above, not here. A scenario refused for its profile is drift in the skill's profile advice, not a failure to skip. A
