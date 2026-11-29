@@ -196,17 +196,12 @@ def attribute(rules, command):
     if not parts:
         return ['(plumbing only)']
     effects = [(part_effect(rules, p)[0], s) for p, s in parts]
+    # Read-only git counts like any other uncovered command: in auto mode it waits on the classifier too.
     for wanted in (('deny', 'ask'), ('none',), ('builtin',)):
-        hit = [s for e, s in effects if e in wanted and not (e == 'none' and is_read_only(s))]
+        hit = [s for e, s in effects if e in wanted]
         if hit:
             return list(dict.fromkeys(hit))
-    hit = [s for e, s in effects if e == 'none']
-    return list(dict.fromkeys(hit)) or [parts[0][1]]
-
-
-def is_read_only(sig):
-    words = sig.split()
-    return len(words) > 1 and words[0] == 'git' and words[-1] in READ_ONLY_GIT
+    return [parts[0][1]]
 
 
 def classify(pd):
