@@ -46,7 +46,6 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `jigar-artifact-writing` | Installed (both) | yes | yes | yes | yes |
 | `ketchup` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup-video` | Installed (both) | yes | yes | yes | no (manual) |
-| `loosen-permissions` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-cli-tools` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-formal-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
@@ -62,6 +61,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `teach` | Installed (both) | yes | yes | yes | no (manual) |
 | `tidy-tmp` | Installed (both) | yes | yes | yes | yes |
 | `trap-hunt` | Installed (both) | yes | yes | yes | no (manual) |
+| `tune-permissions` | Installed (both) | yes | yes | yes | no (manual) |
 | `tutor` | Installed (both) | yes | yes | yes | no (manual) |
 | `unslop` | Installed (both) | yes | yes | yes | no (manual) |
 | `video-context-transcriber` | Installed (both) | yes | yes | yes | no (manual) |
