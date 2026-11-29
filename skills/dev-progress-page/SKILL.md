@@ -1,6 +1,5 @@
 ---
 name: dev-progress-page
-disable-model-invocation: true
 description: Build and keep a development progress page as a standalone HTML page or published document, one closed panel per ticket (what changed, how to test with Passed/Partly tested/Not tested/Failed per case, screenshots with a full-screen viewer, ticket links), in Jigar's uncluttered layout - title only, a strip with one square per ticket, sections that fold to a one-line count, and all deploy history in a closed footer. render.py builds the page or a single panel from JSON and lists every panel's status chips for the check after a merge. Use when starting a sprint or release progress page, adding a finished ticket to one, restyling a cluttered one, or re-checking its statuses after a merge, deploy or build.
 ---
 
