@@ -76,7 +76,7 @@ Tools and diagnostics (manual):
 - [defuddle](skills/defuddle/SKILL.md): extract clean Markdown from web pages with the Defuddle CLI.
 - [video-context-transcriber](skills/video-context-transcriber/SKILL.md): turn local video or audio into transcript and frame context bundles.
 - [wizard](skills/wizard/SKILL.md): generate an interactive bash wizard for steps only a human can do.
-- [tutor](skills/tutor/SKILL.md): teach the user a new topic over several sessions, keeping a mission, short HTML lessons, reference sheets and learning records in the current folder. From [mattpocock/skills](https://github.com/mattpocock/skills) (`teach`), renamed because `teach` here explains code changes. MIT licence kept in the skill folder.
+- [tutor](skills/tutor/SKILL.md): teach the user a new topic over several sessions, keeping a mission, short HTML lessons, reference sheets and learning records in `tmp/keep/tutor/<topic>/` of the current repository (ignored through `.git/info/exclude` if needed), or `~/tutor/<topic>/` outside one. From [mattpocock/skills](https://github.com/mattpocock/skills) (`teach`), renamed because `teach` here explains code changes. MIT licence kept in the skill folder.
 
 ## Link a skill on this machine
 

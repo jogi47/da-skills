@@ -1,6 +1,6 @@
 ---
 name: tutor
-description: Tutor the user through a new skill or concept over several sessions, keeping a mission, lessons, references and learning records in the current folder as a course workspace.
+description: Tutor the user through a new skill or concept over several sessions, keeping a mission, lessons, references and learning records in a course workspace under the repository's gitignored tmp/keep/tutor/ folder (or ~/tutor/ outside a repository).
 disable-model-invocation: true
 argument-hint: "What would you like to learn about?"
 ---
@@ -9,7 +9,21 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/tutor` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+### Where the workspace lives
+
+Never write the workspace into the folder `/tutor` was run from: inside a code repository that would put lesson files among the project's own files. Find the workspace folder like this, before writing anything:
+
+1. Pick a short dash-case `<topic>` for the subject (for example `postgres-indexes`). If a workspace for this subject already exists (see step 3), reuse its name.
+2. Inside a git repository (`git rev-parse --show-toplevel` succeeds), the workspace is `<repo root>/tmp/keep/tutor/<topic>/`. This follows the `tmp/` layout of the `tidy-tmp` skill; `keep/` is never cleaned automatically, so lessons and learning records survive between sessions. Then make sure `tmp/` is ignored: if `git check-ignore -q tmp/` fails, append the line `tmp/` to `<repo root>/.git/info/exclude`. That file is local to this clone and never committed, so the repository's own `.gitignore` stays untouched. Tell the user you did it.
+3. Outside a git repository, the workspace is `~/tutor/<topic>/`.
+4. If `/tutor` was run with no topic, list the folders already in the workspace parent (`tmp/keep/tutor/` or `~/tutor/`) and ask which one to continue, or what new topic to start.
+5. Never use the system temp folder (`/tmp`): it is wiped on restart, and the learning state must last across sessions.
+
+Tell the user the workspace path at the start of each session.
+
+### What the workspace holds
+
+Workspace paths (`./lessons/` and the rest) resolve from the workspace folder chosen above; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in that folder in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
