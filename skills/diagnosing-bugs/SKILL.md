@@ -104,8 +104,9 @@ Each probe must map to a specific prediction from Phase 3. **Change one variable
 Tool preference:
 
 1. **Debugger / REPL inspection** if the env supports it. One breakpoint beats ten logs.
-2. **Targeted logs** at the boundaries that distinguish hypotheses.
-3. Never "log everything and grep".
+2. **Runtime trace** when the bug crosses a request, database, browser or mobile boundary and the app runs in an agent-test session (ClubMatch, Cinetopia, ISS, InspectionWorx). It records HTTP and database spans, browser network and console, and Flutter HTTP and errors, joined by request IDs. Already in an untraced session: `agent-test retrace --env <id> --agent <you>` stops it and starts it again traced, on the same code, uncommitted edits included. Then reproduce and read the evidence (`test-session` skill, `tasks/tracing.md`).
+3. **Targeted logs** at the boundaries that distinguish hypotheses.
+4. Never "log everything and grep".
 
 **Tag every debug log** with a unique prefix, e.g. `[DEBUG-a4f2]`. Cleanup at the end becomes a single grep. Untagged logs survive; tagged logs die.
 
