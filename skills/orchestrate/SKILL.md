@@ -128,7 +128,9 @@ Before using one:
   changed, and the worker edits the real tree while believing it is isolated. Never do that.
 - A new worktree has no gitignored files: no local rule file, no `.env`, no `node_modules`. The brief
   must give the worker the repo's rules in full and say how to set up (copy `.env` without committing
-  it, install dependencies).
+  it, install dependencies). For a project `agent-test` supports, dependencies come from
+  `agent-test install --project <project> --checkout <key>=<worktree>`, run once outside the sandbox:
+  it clones the main tree's `node_modules` when the lock files match. Never symlink `node_modules`.
 - The work comes back only through git (commit, then merge or cherry-pick). Each of those waits for the
   user's instruction.
 
