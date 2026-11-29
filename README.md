@@ -2,129 +2,108 @@
 
 Personal, agent-neutral skills. Workflows use available capabilities rather than provider-specific tool names or installation paths. Service-specific requirements (such as Chrome, Figma or Cloudflare) remain part of each skill's purpose.
 
-Recently added reusable workflows:
+This repository is the single source for these skills. On this machine every installed skill is a symlink from both `~/.claude/skills/<name>` and `~/.agents/skills/<name>` to its folder here, so an edit here reaches every agent at once. [skills-status.md](skills-status.md) lists every skill as installed, retired or archived.
 
-- [chrome-ui-verification](skills/chrome-ui-verification/SKILL.md): manual checks in the user's Chrome.
+Skills that only one project uses live in that project's workspace, not here (for example `onesignal-email-templates` in clubmatch-workspace and `app-insights-kql` in inspection-worx-space).
+
+## Skill states
+
+- **Installed**: linked from both global skill folders.
+- **Retired**: still in `skills/` but not linked anywhere, on purpose. Do not link a retired skill again without deciding to bring it back.
+- **Archived**: moved to `skills/archive/`. Archived skills are also retired.
+
+Skills marked "manual" below have `disable-model-invocation: true`: agents never see their description and they run only when someone types `/<name>`. The others can be loaded by the model when the task matches.
+
+## Installed skills
+
+Principles and code design (model can load):
+
+- [agent-proof-architecture](skills/agent-proof-architecture/SKILL.md): repo rules so a contributor with a narrow view (an agent or a new starter) makes the globally correct change, and unsafe shortcuts fail with an error that names the right path. Includes a per-stack static baseline checklist (strict compiler, type-aware lint, CI gates). Reuses the `codebase-design` vocabulary. Based on the Dune framework's agent-friendly architecture rules (Lauren Tan).
+- [codebase-design](skills/codebase-design/SKILL.md): shared vocabulary for designing deep modules, seams and testable interfaces.
+- [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md): diagnosis loop for hard bugs and performance regressions.
+- [tdd](skills/tdd/SKILL.md): red-green-refactor test-driven development. From [mattpocock/skills](https://github.com/mattpocock/skills), MIT licence kept in the skill folder.
+- [principle-prove-it-works](skills/principle-prove-it-works/SKILL.md): check the real artifact before saying done.
+- [principle-fix-root-causes](skills/principle-fix-root-causes/SKILL.md): trace a symptom to the first wrong state and fix it there.
+- [principle-test-behavior-not-implementation](skills/principle-test-behavior-not-implementation/SKILL.md): assert what users of the code can observe.
+
+Writing, tickets and progress pages (model can load):
+
 - [jigar-artifact-writing](skills/jigar-artifact-writing/SKILL.md): personal writing rules and checker.
 - [dev-progress-page](skills/dev-progress-page/SKILL.md): HTML progress pages; also install `jigar-artifact-writing`.
-- [slack-digest](skills/slack-digest/SKILL.md): read channel history with an existing token; private user maps stay outside the repo.
-- [handoff-new-session](skills/handoff-new-session/SKILL.md): explicitly requested handoffs through available session tools, with a file fallback.
-- [git-commit-on-new-branch](skills/git-commit-on-new-branch/SKILL.md): branch and commit only already-staged changes.
-- [git-create-pr](skills/git-create-pr/SKILL.md): GitHub or Azure DevOps PRs from the current or a named source branch.
-- [manual-qa-checklist](skills/manual-qa-checklist/SKILL.md): short manual checks with expected visible results.
-- [embedded-browser-verification](skills/embedded-browser-verification/SKILL.md): checks in the selected browser pane and its existing session.
 - [ado-work-items](skills/ado-work-items/SKILL.md): Azure DevOps ticket reads, humble question drafts and explicitly requested updates.
-- [orchestrate](skills/orchestrate/SKILL.md): Claude Code only. An Opus main agent splits work, briefs Sonnet subagents and checks every result; manual use through `/orchestrate`. Copy its `agents/*.md` into `~/.claude/agents/` (the skill offers to).
-- [coordinator](skills/coordinator/SKILL.md): Claude desktop app (Code tab) or T3 Code. A long-lived session that never does the work itself: it sends each task, fix round and review to a child, checks the results and reports back. Scoped to its own workspace. It detects the host from its tools and reads `hosts/desktop.md` (Claude Code sessions on Sonnet) or `hosts/t3.md` (T3 `delegate_task` children on whatever model T3 picks, product-repo worktrees made by hand), with a brief template per host in `briefs/`. Manual use through `/coordinator`; distinct from `/orchestrate`.
-- [handoff](skills/handoff/SKILL.md): write a self-contained handoff to a file and stop; starts no session. Manual use through `/handoff`.
-- [agent-proof-architecture](skills/agent-proof-architecture/SKILL.md): repo rules so a contributor with a narrow view (an agent or a new starter) makes the globally correct change, and unsafe shortcuts fail with an error that names the right path. Includes a per-stack static baseline checklist (strict compiler, type-aware lint, CI gates). Model-invocable; reuses the `codebase-design` vocabulary. Based on the Dune framework's agent-friendly architecture rules (Lauren Tan).
-- [trap-hunt](skills/trap-hunt/SKILL.md): find and fix traps (drifted copies, magic codes, docs that contradict code, silent failures, soft CI gates, misleading names, dead config) across every repo of a project. Standard-library scanner with a ratchet baseline and a `diff` mode for branches; each project keeps only `docs/traps/config.json`, `register.json` and `baseline.json`. Manual use through `/trap-hunt`.
-- [tdd](skills/tdd/SKILL.md): red-green-refactor test-driven development. From [mattpocock/skills](https://github.com/mattpocock/skills), MIT licence kept in the skill folder.
-- Skills from [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack/skills), MIT licence kept in each skill folder. All are manual, slash-command only. `correct` and `reflect` are adapted (no commits unless asked; real skill paths instead of Cursor paths); `create-formal-verification-skill` has an added note on where files go.
-  - [correct](skills/correct/SKILL.md): turn a repeated agent mistake into a structural guard (architecture, types, lint, test) instead of another rule.
-  - [reflect](skills/reflect/SKILL.md): mine a session for lasting lessons and propose edits to the skills it used.
-  - [principle-prove-it-works](skills/principle-prove-it-works/SKILL.md): check the real artifact before saying done.
-  - [principle-fix-root-causes](skills/principle-fix-root-causes/SKILL.md): trace a symptom to the first wrong state and fix it there.
-  - [principle-test-behavior-not-implementation](skills/principle-test-behavior-not-implementation/SKILL.md): assert what users of the code can observe.
-  - [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md), [maintain-formal-verification-skill](skills/maintain-formal-verification-skill/SKILL.md) and [statechart](skills/statechart/SKILL.md): model-check concurrency and state rules with TLA+ and keep the model true to the code. `statechart` installs TLC with `mise` on first run (or set `TLA2TOOLS` and `JAVA`).
 
-## Install
+Agent coordination and handoffs (manual):
 
-Install all skills globally for your chosen agent. Set `AGENT` to its installer ID first:
+- [orchestrate](skills/orchestrate/SKILL.md): Claude Code only. An Opus main agent splits work, briefs Sonnet subagents and checks every result. Copy its `agents/*.md` into `~/.claude/agents/` (the skill offers to).
+- [coordinator](skills/coordinator/SKILL.md): Claude desktop app (Code tab) or T3 Code. A long-lived session that never does the work itself: it sends each task, fix round and review to a child, checks the results and reports back. Scoped to its own workspace. It detects the host from its tools and reads `hosts/desktop.md` (Claude Code sessions on Sonnet) or `hosts/t3.md` (T3 `delegate_task` children on whatever model T3 picks, product-repo worktrees made by hand), with a brief template per host in `briefs/`. Distinct from `/orchestrate`.
+- [handoff](skills/handoff/SKILL.md): write a self-contained handoff to a file and stop; starts no session.
+- [handoff-new-session](skills/handoff-new-session/SKILL.md): explicitly requested handoffs through available session tools, with a file fallback.
+- [grilling](skills/grilling/SKILL.md): stress-test a plan, decision or idea by questioning it hard.
+
+Codebase health (manual):
+
+- [trap-hunt](skills/trap-hunt/SKILL.md): find and fix traps (drifted copies, magic codes, docs that contradict code, silent failures, soft CI gates, misleading names, dead config) across every repo of a project. Standard-library scanner with a ratchet baseline and a `diff` mode for branches; each project keeps only `docs/traps/config.json`, `register.json` and `baseline.json`.
+- [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md): scan for deepening opportunities, present them as an HTML report, then work through the one you pick.
+- [doc-tidy](skills/doc-tidy/SKILL.md): keep a project's Markdown plans, audits and explainers in order, each with a status from a fixed set.
+
+Verification suites (manual):
+
+- [create-verification-skill](skills/create-verification-skill/SKILL.md) and [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md): generate and keep a project-local skill that drives the app the way a user does.
+- [create-verification-skill-advanced](skills/create-verification-skill-advanced/SKILL.md) and [maintain-verification-skill-advanced](skills/maintain-verification-skill-advanced/SKILL.md): the layered suite (feature map, seed tool, backend end-to-end skill, run decision skill).
+- [maintain-cli-tools](skills/maintain-cli-tools/SKILL.md): keep a project's seed and verification tools, and the skills that document them, covering the product as it is now.
+
+Skills from [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack/skills), MIT licence kept in each skill folder (manual). `correct` and `reflect` are adapted (no commits unless asked; real skill paths instead of Cursor paths); `create-formal-verification-skill` has an added note on where files go. The three `principle-*` skills above also come from pstack.
+
+- [correct](skills/correct/SKILL.md): turn a repeated agent mistake into a structural guard (architecture, types, lint, test) instead of another rule.
+- [reflect](skills/reflect/SKILL.md): mine a session for lasting lessons and propose edits to the skills it used.
+- [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md), [maintain-formal-verification-skill](skills/maintain-formal-verification-skill/SKILL.md) and [statechart](skills/statechart/SKILL.md): model-check concurrency and state rules with TLA+ and keep the model true to the code. `statechart` installs TLC with `mise` on first run (or set `TLA2TOOLS` and `JAVA`).
+
+Tools and diagnostics (manual):
+
+- [client-page](skills/client-page/SKILL.md): host an HTML page on your own Cloudflare site at a private link, with optional anonymous saved answers.
+- [slack-digest](skills/slack-digest/SKILL.md): read channel history with an existing token; private user maps stay outside the repo.
+- [inspect-backend-trace](skills/inspect-backend-trace/SKILL.md): read backend tracer run directories (iwx-tracer, clubmatch-tracer and forks).
+- [inspect-slidetrace](skills/inspect-slidetrace/SKILL.md): read SlideTrace browser recording folders.
+- [defuddle](skills/defuddle/SKILL.md): extract clean Markdown from web pages with the Defuddle CLI.
+- [video-context-transcriber](skills/video-context-transcriber/SKILL.md): turn local video or audio into transcript and frame context bundles.
+- [wizard](skills/wizard/SKILL.md): generate an interactive bash wizard for steps only a human can do.
+
+## Link a skill on this machine
+
+Link a skill from both global folders (replace `<name>`):
 
 ```sh
-npx skills add jogi47/da-skills --skill '*' --agent "$AGENT" --global --yes
+ln -s ~/playgrounds/da-skills/skills/<name> ~/.claude/skills/<name>
+ln -s ~/playgrounds/da-skills/skills/<name> ~/.agents/skills/<name>
+```
+
+To retire a skill, remove both symlinks and update [skills-status.md](skills-status.md). Restart your agent afterwards.
+
+## Install with the skills CLI
+
+On another machine, install named skills with the `skills` CLI. Set `AGENT` to its installer ID first. Name the skills you want: `--skill '*'` would also install retired skills.
+
+```sh
+npx skills add jogi47/da-skills --skill tdd --agent "$AGENT" --global --yes
 ```
 
 Install into the current project instead:
 
 ```sh
-npx skills add jogi47/da-skills --skill '*' --agent "$AGENT" --yes
+npx skills add jogi47/da-skills --skill tdd --agent "$AGENT" --yes
 ```
 
-Restart your agent after installing.
-
-## Update
-
-Update one global skill by name:
-
-```sh
-npx skills update video-context-transcriber --global --yes
-```
-
-Update one project skill by name:
-
-```sh
-npx skills update video-context-transcriber --project --yes
-```
-
-Update all global skills from this repo:
-
-```sh
-npx skills update --global --yes \
-  task-group-planner \
-  git-commit-no-verify \
-  design-spec-advocate \
-  search-markdown-qmd \
-  call-rest-apis-restish \
-  self-contained-execution-plans \
-  figma-implementation-contract \
-  video-context-transcriber \
-  task-group-executor \
-  query-data-sq \
-  git-commit \
-  chief-engineer-delegator \
-  client-page
-```
-
-Update all project skills from this repo:
-
-```sh
-npx skills update --project --yes \
-  task-group-planner \
-  git-commit-no-verify \
-  design-spec-advocate \
-  search-markdown-qmd \
-  call-rest-apis-restish \
-  self-contained-execution-plans \
-  figma-implementation-contract \
-  video-context-transcriber \
-  task-group-executor \
-  query-data-sq \
-  git-commit \
-  chief-engineer-delegator \
-  client-page
-```
-
-Restart your agent after updating.
-
-## Install One Skill
-
-Install `video-context-transcriber` globally:
-
-```sh
-npx skills add jogi47/da-skills --skill video-context-transcriber --agent "$AGENT" --global --yes
-```
-
-Install `video-context-transcriber` into the current project:
-
-```sh
-npx skills add jogi47/da-skills --skill video-context-transcriber --agent "$AGENT" --yes
-```
-
-Example with another skill:
-
-```sh
-npx skills add jogi47/da-skills --skill git-commit --agent "$AGENT" --global --yes
-```
-
-## List Available Skills
+List the skills in this repo:
 
 ```sh
 npx skills add jogi47/da-skills --list
 ```
 
-## Verify
+Update one global skill:
+
+```sh
+npx skills update tdd --global --yes
+```
 
 List installed skills:
 
@@ -132,10 +111,10 @@ List installed skills:
 npx skills list
 ```
 
-## Remove
-
 Remove one skill:
 
 ```sh
-npx skills remove git-commit --agent "$AGENT" --global --yes
+npx skills remove tdd --agent "$AGENT" --global --yes
 ```
+
+Restart your agent after installing, updating or removing.
