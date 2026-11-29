@@ -73,6 +73,20 @@ az repos pr list --org https://tappable.visualstudio.com --project "Inspection W
 az repos pr show --org https://tappable.visualstudio.com --id <pr id> -o json
 ```
 
+`az boards work-item show` takes one `--id` per call; run it once per ticket.
+
+Opening a pull request (only when the task's go-ahead covers it). Harness pull request tools that speak
+GitHub, such as T3 Code's `pull_request_create`, do not reach Azure DevOps; use `az repos pr create`, with the
+description read from a file in `tmp/tasks/<topic>/`. In T3 Code, `link_pull_request` then takes the browser
+URL the command's `repository.webUrl` and `pullRequestId` give
+(`https://tappable.visualstudio.com/Inspection%20Worx/_git/<repo>/pullrequest/<id>`):
+
+```sh
+az repos pr create --org https://tappable.visualstudio.com --project "Inspection Worx" \
+  --repository <repo> --source-branch <branch> --target-branch dev --title "<title>" \
+  --description "$(cat <body file>)"
+```
+
 Field names go through `fields."System.X"` in `--query`; custom fields are `fields."Custom.X"`. Run one
 `--expand all` first to see what a ticket type actually carries.
 
