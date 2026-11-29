@@ -1,5 +1,6 @@
 ---
 name: inspect-backend-trace
+disable-model-invocation: true
 description: Inspect and diagnose backend tracer run directories written by the iwx-tracer family (iwx-tracer for the .NET InspectionWorx API, clubmatch-tracer for the Node/Fastify ClubMatch API, and any fork sharing their artifact contract) — per-request journeys, backend log records, OpenTelemetry spans, runtime samples and the coverage trust artifact. Use when a user provides a local tracer run path (runs/<ISO-timestamp>/) and asks what the backend did, why a request failed, or for evidence-backed diagnosis. For the Flutter app use inspect-iwx-mobile-trace; for browser SlideTrace folders use inspect-slidetrace; for teacher-helper runs use inspect-teacher-trace.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: sketchnote-artwork
+disable-model-invocation: true
 description: |
   Create detailed infographic artwork prompts in hand-drawn sketchnote/whiteboard style.
   Use this skill when asked to: (1) Create an infographic prompt, (2) Generate artwork for a technical topic,

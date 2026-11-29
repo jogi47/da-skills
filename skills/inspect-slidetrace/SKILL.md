@@ -1,5 +1,6 @@
 ---
 name: inspect-slidetrace
+disable-model-invocation: true
 description: Inspect and diagnose SlideTrace recording folders from any recorded website — session metadata, per-origin screenshots, interaction/timeline JSONL with stable locators, browser console logs and expanded objects, captured Fetch/XHR traffic with call-site initiators and trace/request-id correlation, performance chunks, postMessage evidence, redaction metadata and optional storage snapshots. Use when a user provides a local SlideTrace folder path and asks what happened, why UI behaviour occurred, which click caused a request, how to join a request to the backend's own account of it, whether a fix was active, or for evidence-backed debugging. For backend tracer runs use inspect-backend-trace; for Flutter app runs use inspect-iwx-mobile-trace.
 ---
 

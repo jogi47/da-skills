@@ -1,5 +1,6 @@
 ---
 name: chief-engineer-delegator
+disable-model-invocation: true
 description: Orchestrate multi-thread coding work as a chief engineer. Use when the user explicitly asks to act as chief engineer, delegate implementation to worker threads, coordinate/reuse worker threads, approve worker plans, review worker output, unblock paused workers, or keep this thread as planning/status while implementation happens elsewhere. Do not use for simple single-thread implementation, ordinary code review, diagnostics, or Q&A unless the user asks for delegation/thread coordination.
 ---
 

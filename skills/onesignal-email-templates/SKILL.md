@@ -1,5 +1,6 @@
 ---
 name: onesignal-email-templates
+disable-model-invocation: true
 description: Read, back up, edit and update OneSignal email templates with a dry-run diff, live-change checks and rollback backups. Use when the user asks to inspect or change template HTML, resolve template references, or restore a prior template body. Discover project configuration and environment sharing instead of assuming a particular application.
 ---
 

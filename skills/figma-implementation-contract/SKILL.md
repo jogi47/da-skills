@@ -1,5 +1,6 @@
 ---
 name: figma-implementation-contract
+disable-model-invocation: true
 description: Create a separate Figma Implementation Contract markdown file from an existing implementation plan for UI/design work. Use when the user asks to generate, add, or update a Figma contract from an implementation plan, especially when they require Figma MCP discovery, component-map mapping, token mapping, measurements, visual-test decisions, conflicts/gaps, and no coding yet.
 ---
 
