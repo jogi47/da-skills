@@ -1,5 +1,6 @@
 ---
 name: design-spec-advocate
+disable-model-invocation: true
 description: Become a design-spec advocate for an explicitly provided requirement scope. Use when the user asks the agent to answer questions from design specs, verify requirements, review implementation plans or code output against product/design specifications, audit spec compliance, identify out-of-scope behaviour, or act as the authoritative expert for a named spec folder, feature spec, Figma-backed spec, PR plan, or requirement package.
 ---
 

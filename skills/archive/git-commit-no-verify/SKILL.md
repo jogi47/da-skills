@@ -1,5 +1,6 @@
 ---
 name: git-commit-no-verify
+disable-model-invocation: true
 description: Commit already staged Git changes with `--no-verify` using a conventional commit message. Use when the user explicitly wants to skip commit hooks but still commit only the current index without auto-staging files.
 ---
 

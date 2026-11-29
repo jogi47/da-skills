@@ -1,5 +1,6 @@
 ---
 name: search-markdown-qmd
+disable-model-invocation: true
 description: Search local Markdown knowledge bases, documentation, and notes with QMD lexical, semantic, and hybrid retrieval. Use when the user asks to find information across Markdown files, search notes, query docs, retrieve a document by path/id, or set up QMD/MCP access for a Markdown corpus.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: embedded-browser-verification
+disable-model-invocation: true
 description: Test a web flow in the user's embedded browser pane using available browser-control tools. Use when the user explicitly selects the in-app browser or browser pane for verification. Reuse its signed-in tab and keep it distinct from the user's external Chrome session.
 ---
 

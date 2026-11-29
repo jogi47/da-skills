@@ -1,5 +1,6 @@
 ---
 name: task-group-planner
+disable-model-invocation: true
 description: "Create design-spec-verified task-group planning artifacts from a deliverable, requirement, PR plan, implementation brief, or project task document. Requires a designSpecAdvocateThreadId from an agent using the design-spec-advocate skill before starting; stop if it is missing. Use when the user wants a plan file, progress file, and scratchpad file with indexed vertical-slice tasks, dependency-aware groups, verification gates, and required design-spec advocate approval."
 ---
 

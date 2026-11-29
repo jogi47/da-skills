@@ -1,5 +1,6 @@
 ---
 name: git-commit-on-new-branch
+disable-model-invocation: true
 description: Create a new branch from the current base branch and commit only already-staged changes. Use when the user explicitly asks to branch and commit the existing index without staging other files or pushing.
 ---
 

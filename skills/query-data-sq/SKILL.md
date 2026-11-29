@@ -1,5 +1,6 @@
 ---
 name: query-data-sq
+disable-model-invocation: true
 description: Query, inspect, join, convert, and export databases and data files with the sq CLI. Use when the user asks to work with PostgreSQL, MySQL, SQLite, SQL Server, ClickHouse, CSV, TSV, JSON, JSONL, or Excel data from the terminal, including schema inspection, native SQL, cross-source joins, and format conversion.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: manual-qa-checklist
+disable-model-invocation: true
 description: Produce short, plain-English steps for a person to manually verify a change or fix. Use when the user asks what to test, what to manually check, or for a manual QA checklist. Focus on visible behaviour and expected results rather than server setup, commands or implementation details.
 ---
 

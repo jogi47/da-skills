@@ -1,5 +1,6 @@
 ---
 name: inspect-teacher-trace
+disable-model-invocation: true
 description: Inspect and diagnose teacher-helper telemetry run folders containing logs, spans, outbound interactions, inbound API exchanges, runtime samples, coverage, indexes, and journeys. Use for evidence-backed application behavior, request/span correlation, timing, warnings or errors, payload completeness, process attribution, partial-run health, or comparison with another run.
 ---
 

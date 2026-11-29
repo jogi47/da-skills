@@ -1,5 +1,6 @@
 ---
 name: task-group-executor
+disable-model-invocation: true
 description: "Execute, resume, review, or orchestrate work from existing task-group artifacts: plan, progress, and scratchpad Markdown files. Use when the user provides task-group artifact paths or asks to start, continue, resume, claim, coordinate, review completed work, or orchestrate a task-group plan by spawning Worker, Reviewer, and Resume subagents until the full task group is done or blocked."
 ---
 

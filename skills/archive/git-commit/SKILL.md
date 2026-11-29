@@ -1,5 +1,6 @@
 ---
 name: git-commit
+disable-model-invocation: true
 description: Commit already staged Git changes using a conventional commit message. Use when the user explicitly wants to create a commit from the current index only, without auto-staging files.
 ---
 

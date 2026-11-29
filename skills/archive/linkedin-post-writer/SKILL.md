@@ -1,5 +1,6 @@
 ---
 name: linkedin-post-writer
+disable-model-invocation: true
 description: |
   Write LinkedIn and social media posts in Jigar Patel's distinctive voice.
   Use this skill when asked to: (1) Write a LinkedIn post, (2) Create social media content,

@@ -1,5 +1,6 @@
 ---
 name: call-rest-apis-restish
+disable-model-invocation: true
 description: Configure and call REST APIs with the restish CLI, including OpenAPI discovery, auth profiles, endpoint testing, output conversion, and response filtering. Use when the user asks to call an API, inspect or configure a REST endpoint, use an OpenAPI spec from a service, test authenticated requests, or transform REST responses from the terminal.
 ---
 

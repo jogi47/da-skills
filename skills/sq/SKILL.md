@@ -1,5 +1,6 @@
 ---
 name: sq
+disable-model-invocation: true
 description: "Swiss-army knife for querying databases (PostgreSQL, MySQL, SQLite, SQL Server, ClickHouse) and files (CSV, JSON, Excel). Use when: (1) Querying databases with sq's jq-like syntax or native SQL, (2) Working with multiple data sources simultaneously, (3) Converting between data formats (JSON, CSV, Excel, etc.), (4) Joining data across different databases or files, (5) Inspecting database schemas and table metadata."
 ---
 

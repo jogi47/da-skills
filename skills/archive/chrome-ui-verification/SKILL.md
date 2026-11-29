@@ -1,5 +1,6 @@
 ---
 name: chrome-ui-verification
+disable-model-invocation: true
 description: Verify routes, UI fixes, navigation, interactions, visual behavior, browser console output, and network activity in the user's Chrome browser through available browser-control tools, directly or with at most one reusable verification subagent when delegation is supported and authorised. Use for frontend inspection, reproduction, debugging, and acceptance checks. Do not use this workflow for repository-owned automated test suites.
 ---
 

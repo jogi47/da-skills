@@ -1,5 +1,6 @@
 ---
 name: medium-blog-writer
+disable-model-invocation: true
 description: |
   Write long-form technical blog posts (15-20 min read) in Jigar Patel's distinctive Medium writing style.
   Use this skill when asked to: (1) Write a Medium blog post, (2) Create a long-form technical article,

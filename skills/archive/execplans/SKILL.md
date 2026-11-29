@@ -1,5 +1,6 @@
 ---
 name: execplans
+disable-model-invocation: true
 description: Create, revise, review, or execute self-contained execution plans (ExecPlans) for coding work. Use when the user asks for an ExecPlan, execution plan, implementation plan, PLANS.md-style plan, living plan, milestone plan, or asks to update/maintain a plan so another stateless agent or novice can complete the work from the plan alone.
 ---
 

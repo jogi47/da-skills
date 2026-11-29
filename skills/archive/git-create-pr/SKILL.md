@@ -1,5 +1,6 @@
 ---
 name: git-create-pr
+disable-model-invocation: true
 description: Prepare and create a GitHub or Azure DevOps pull request from the current branch or an explicitly named remote source branch into a destination branch. Use when the user asks to raise a PR, including between long-lived branches, without staging, committing, pushing, merging or changing the working tree.
 ---
 

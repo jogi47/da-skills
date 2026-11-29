@@ -1,5 +1,6 @@
 ---
 name: architect-post-writer
+disable-model-invocation: true
 description: |
   Write tutorial-style technical architect posts combining educational content with hand-drawn infographic prompts.
   Use this skill when asked to: (1) Write an architect/system design post, (2) Create technical tutorial content with infographics,
