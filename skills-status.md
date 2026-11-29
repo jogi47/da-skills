@@ -18,7 +18,7 @@ retired and archived skill is manual, so none can load by itself if it is ever l
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`
 lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 
-## Installed (38)
+## Installed (42)
 
 | Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `grilling` | Installed (both) | yes | yes | yes | no (manual) |
 | `handoff` | Installed (both) | yes | yes | yes | no (manual) |
 | `handoff-new-session` | Installed (both) | yes | yes | yes | no (manual) |
+| `how` | Installed (both) | yes | yes | yes | no (manual) |
 | `improve-codebase-architecture` | Installed (both) | yes | yes | yes | no (manual) |
 | `inspect-backend-trace` | Installed (both) | yes | yes | yes | no (manual) |
 | `inspect-slidetrace` | Installed (both) | yes | yes | yes | no (manual) |
@@ -57,8 +58,11 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `slack-digest` | Installed (both) | yes | yes | yes | no (manual) |
 | `statechart` | Installed (both) | yes | yes | yes | no (manual) |
 | `tdd` | Installed (both) | yes | yes | yes | yes |
+| `teach` | Installed (both) | yes | yes | yes | no (manual) |
 | `trap-hunt` | Installed (both) | yes | yes | yes | no (manual) |
+| `unslop` | Installed (both) | yes | yes | yes | no (manual) |
 | `video-context-transcriber` | Installed (both) | yes | yes | yes | no (manual) |
+| `why` | Installed (both) | yes | yes | yes | no (manual) |
 | `wizard` | Installed (both) | yes | yes | yes | no (manual) |
 
 ## Retired (9)

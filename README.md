@@ -59,6 +59,10 @@ Skills from [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/
 - [bro](skills/bro/SKILL.md): restate the last message in plain language, with no jargon.
 - [ketchup](skills/ketchup/SKILL.md): catch the user up on what changed since their last message, with small visuals and every call waiting on them. Uses `bro`'s voice.
 - [ketchup-video](skills/ketchup-video/SKILL.md): the same catch-up as a short subtitled video of slides, with the waiting calls as text. Builds on `ketchup`.
+- [teach](skills/teach/SKILL.md): explain a change or subsystem plainly so a person understands it. Runs `how` and `why` and writes through `unslop`.
+- [how](skills/how/SKILL.md): explain how a part of the codebase works, through one read-only subagent. Its wording names Cursor's subagent type.
+- [why](skills/why/SKILL.md): explain why something is built the way it is, from commits and pull request discussions, with inferences marked.
+- [unslop](skills/unslop/SKILL.md): remove AI writing patterns from text, by numbered rule.
 - [create-formal-verification-skill](skills/create-formal-verification-skill/SKILL.md), [maintain-formal-verification-skill](skills/maintain-formal-verification-skill/SKILL.md) and [statechart](skills/statechart/SKILL.md): model-check concurrency and state rules with TLA+ and keep the model true to the code. `statechart` installs TLC with `mise` on first run (or set `TLA2TOOLS` and `JAVA`).
 
 Tools and diagnostics (manual):
