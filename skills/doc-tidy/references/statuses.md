@@ -31,8 +31,26 @@ wraps onto the next line usually holds the approval record, so it stays in the b
 than losing its first line and leaving the rest dangling.
 
 Quiet days are counted from the doc's last content change. A commit that only sets or retires a status (frontmatter
-`status`, `updated` and `evidence`, a body `Status:` line, its `Approval note:` relabel) does not count, so recording
-a status does not restart the clock for archiving or staleness.
+`status`, `updated` and `evidence`, a body `Status:` line, its `Approval note:` relabel) or records a review
+(`reviewed`) does not count, so recording a status does not restart the clock for archiving or staleness.
+
+`migrate` moves a body line only when it is safe to do mechanically. It leaves and lists a held doc, a first word
+outside the set, and a line whose later words name a different state, for example
+`Approved 2 Nov 2026. Built the same day`, which reads as `approved` by its first word but says `built`. `scan` flags
+that last case as `mixed-status`. Run `migrate --dry-run` first.
+
+## Explainers: `reviewed`
+
+An explainer has no status. When someone reads it against the code and finds it still right, a `reviewed` triage row
+writes `reviewed: YYYY-MM-DD` to its frontmatter, and `subject-changed` then fires only for code changed after that
+date.
+
+## Docs named outside the link roots
+
+Before proposing an archive, `scan` searches every git top for files outside the link roots that name the doc by
+filename: code comments, test files, hook test baselines, scripts, and folders in `link_exclude`. A hit turns the
+archive row into a `named in code` flag, because moving the doc would break those files. `apply` repeats the search
+after a move and lists anything still naming the old path.
 
 ## The set
 

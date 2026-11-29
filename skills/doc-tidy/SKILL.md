@@ -18,8 +18,8 @@ The skill is project-neutral. Everything project-specific lives in the project's
 |---|---|
 | `init` | Write a starter config from the `docs/` folders and git repos under the root |
 | `scan [scope ...] [--git] [--gh] [--json] [--no-triage]` | Signals for every doc in scope; writes `<out_dir>/<date>-<scope>-scan.json` and a triage skeleton beside it |
-| `apply <triage.md>` | Carry out the rows marked `y`: frontmatter statuses, archive and move (with link rewrites), delete. Prints what changed and how to undo it |
-| `migrate [scope]` | Move older body `Status:` lines whose word is in the set into frontmatter (`status`, `updated`, `evidence`). Mechanical, no triage |
+| `apply <triage.md>` | Carry out the rows marked `y`: frontmatter statuses, `reviewed` dates, archive and move (with link rewrites), delete. Records rows marked `n` in `docs/doc-tidy/decisions.json` so they are not proposed again until the doc changes. Prints what changed, rows left undecided, files outside the link roots that still name a moved doc, and how to undo it |
+| `migrate [scope] [--dry-run]` | Move older body `Status:` lines whose word is in the set into frontmatter (`status`, `updated`, `evidence`). Mechanical, so it leaves and lists held docs, words outside the set and lines that name a second state ("Approved 2 Nov. Built the same day"); run `--dry-run` first |
 | `check [--strict]` | Status rules for live plans and audits; exit 1 only when the config enforces them or `--strict` |
 | `links <path>` | Every inbound reference to a file, across the link roots |
 
@@ -31,13 +31,15 @@ The script never runs a git write. Moves are plain file moves; whoever lands the
 2. **Judge.** Open the triage skeleton. For each row, read what the signal needs before keeping it:
    - a status row: open the plan, check its evidence (cited PRs and SHAs first, then the scan's commits and branches, then `gh pr view`), and write the status as `<word>, <date>, <evidence>`. Set Confidence honestly; when the evidence is thin, leave a `flag` row with the question rather than a guess.
    - an archive row: confirm the work really is finished, superseded or dropped, and that nothing live depends on the doc.
-   - an explainer flag (`subject-changed`, `broken-path`): read the doc against the code. Fix plain facts (a renamed path, a moved script) as an edit row you will make by hand; a requirement that looks changed is flagged with evidence, never rewritten unasked.
+   - a `named in code` flag: code, tests, scripts or tool data outside the link roots name the doc, so moving it breaks them (a hook test baseline, a test file's comment). Either fix those references in the same change and turn the row into `archive`, or keep the doc and decline the row (`n`).
+   - a `mixed-status` flag: the old status line names two states; read the plan and write one status row.
+   - an explainer flag (`subject-changed`, `broken-path`): read the doc against the code. Fix plain facts (a renamed path, a moved script) as an edit row you will make by hand; a requirement that looks changed is flagged with evidence, never rewritten unasked. When the doc is still right, add a `reviewed` row: its date silences `subject-changed` for code changes before it.
    - `stray-root`, `duplicate`, `empty`, `copy-drift`: follow the project's rules on where docs live and whether repos may share files.
    Drop rows that are noise. Add rows the scan could not see.
-3. **Ask once.** Give the person a short summary (counts per action, anything surprising) and the triage path. They approve rows by putting `y` in the first column, or tell you which to approve and you mark them.
+3. **Ask once.** Give the person a short summary (counts per action, anything surprising) and the triage path. They approve rows by putting `y` in the first column, or tell you which to approve and you mark them. Every row should end `y` or `n`: when they approve "high confidence only", put the medium and low rows to them as one short list, a line each with your recommendation, and mark their answer. A declined row is remembered; a blank one comes back on every run.
 4. **Apply** the approved rows. Then make the by-hand edits the triage lists (index entries for moved explainers, fixed facts).
 5. **Land** the change the way the project's rules say. Typically: a docs-only workspace change is left in the working tree with a suggested commit message; a product repo change goes on a task branch, committed and pushed, then one bundled question for a draft PR.
-6. **Prove.** Rerun `scan` on the scope: applied rows are gone, no new broken link appeared, the project's doc tests pass. If `apply` reported files it could not write (a sandboxed folder, a read-only memory folder), apply those replacements by hand.
+6. **Prove.** Rerun `scan` on the scope: applied rows are gone, no new broken link appeared, the project's doc tests pass. If `apply` reported files it could not write (a sandboxed folder, a read-only memory folder) or files outside the link roots that name a moved doc, fix those by hand and run the tests that read them.
 
 ## Rules
 

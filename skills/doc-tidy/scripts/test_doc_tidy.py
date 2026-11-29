@@ -44,6 +44,7 @@ class Project:
         git(self.repo, "init", "-q")
         (self.root / ".git" / "info").mkdir(parents=True, exist_ok=True)
         (self.root / ".git" / "info" / "exclude").write_text("app-repo/\n")
+        (self.root / ".gitignore").write_text("tmp/\n")  # scratch, as in a real project
         self.config = {
             "areas": [
                 {"path": "docs/implementation-plans", "kind": "plan"},
@@ -362,7 +363,7 @@ class ApplyTests(unittest.TestCase):
                          "# T\n\nStatus: parked\n\nWords about t that make a body long enough.\n")
         when = 1760000000  # 2025-10-09
         os.utime(f, (when, when))
-        doc_tidy.migrate(doc_tidy.load_config(self.p.root), None)
+        doc_tidy.migrate(doc_tidy.load_config(self.p.root), None)["changed"]
         self.assertTrue(f.read_text().startswith("---\nstatus: parked\nupdated: 2025-10-09\n---\n"), f.read_text())
 
     def test_a_body_status_line_is_a_check_problem_and_migrate_moves_it(self):
@@ -373,7 +374,7 @@ class ApplyTests(unittest.TestCase):
         cfg = doc_tidy.load_config(self.p.root)
         probs = {p["path"]: p["problem"] for p in doc_tidy.check(cfg)}
         self.assertIn("frontmatter", probs["docs/implementation-plans/v-plan.md"])
-        moved = doc_tidy.migrate(cfg, None)
+        moved = doc_tidy.migrate(cfg, None)["changed"]
         self.assertIn("docs/implementation-plans/v-plan.md", moved)
         self.assertNotIn("docs/implementation-plans/u-plan.md", moved)  # word not in the set: left for judgment
         self.assertTrue(self.read("docs/implementation-plans/v-plan.md").startswith(
@@ -445,6 +446,157 @@ class CheckAndTriageTests(unittest.TestCase):
         self.assertRegex(text, r"\|\s*\|\s*\d+\s*\| docs/implementation-plans/old-done-plan.md \| archive \|")
         self.assertIn("| status | dropped, not pursued (30 Sep 2026) |", text)
         self.assertNotIn("legacy-plan.md", text)
+
+
+class MigrateSafetyTests(unittest.TestCase):
+    """migrate is mechanical, so it must skip anything that needs judgment: held docs and mixed statuses."""
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.tmp.cleanup)
+
+    def test_migrate_leaves_a_held_doc_alone_and_says_so(self):
+        f = self.p.write("docs/implementation-plans/held-plan.md",
+                         "# H\n\nStatus: parked, 1 Oct 2026, waiting on the client\n\nWords about h here.\n")
+        before = f.read_text()
+        self.p.config["holds"] = ["held-plan.md"]
+        self.p.write_config()
+        out = doc_tidy.migrate(doc_tidy.load_config(self.p.root), None)
+        self.assertEqual(f.read_text(), before)
+        self.assertEqual(out["changed"], [])
+        self.assertIn("held", out["skipped"]["docs/implementation-plans/held-plan.md"])
+
+    def test_migrate_skips_a_status_that_names_a_later_state(self):
+        mixed = self.p.write("docs/implementation-plans/m-plan.md",
+                             "# M\n\nStatus: Approved 2 Nov 2026 with the default answers. Built the same day.\n\nWords.\n")
+        same = self.p.write("docs/implementation-plans/s-plan.md",
+                            "# S\n\nStatus: merged-dev, 27 Oct 2026, merged as backend #103\n\nWords about s.\n")
+        before = mixed.read_text()
+        out = doc_tidy.migrate(doc_tidy.load_config(self.p.root), None)
+        self.assertEqual(mixed.read_text(), before)
+        self.assertIn("built", out["skipped"]["docs/implementation-plans/m-plan.md"])
+        self.assertEqual(out["changed"], ["docs/implementation-plans/s-plan.md"])  # merged agrees with merged-dev
+        self.assertTrue(same.read_text().startswith("---\nstatus: merged-dev\n"))
+
+    def test_migrate_dry_run_writes_nothing(self):
+        f = self.p.write("docs/implementation-plans/v-plan.md", "# V\n\nStatus: done, 3 Nov 2026\n\nWords about v.\n")
+        before = f.read_text()
+        out = doc_tidy.migrate(doc_tidy.load_config(self.p.root), None, dry_run=True)
+        self.assertEqual(out["changed"], ["docs/implementation-plans/v-plan.md"])
+        self.assertEqual(f.read_text(), before)
+
+    def test_scan_flags_a_mixed_body_status_for_judgment(self):
+        self.p.write("docs/implementation-plans/m-plan.md",
+                     "# M\n\nStatus: approved 2 Nov 2026. Built the same day.\n\nWords about m here.\n")
+        self.p.commit(RECENT)
+        r = self.p.scan()
+        self.assertIn("mixed-status", self.p.signals(r, "docs/implementation-plans/m-plan.md"))
+        self.assertIn("| flag | status names more than one state", doc_tidy.triage_markdown(r, "plans"))
+
+    def test_check_does_not_hold_a_held_doc_to_frontmatter(self):
+        self.p.write("docs/implementation-plans/held-plan.md", "# H\n\nStatus: parked, 1 Oct 2026\n\nWords about h.\n")
+        self.p.config["holds"] = ["held-plan.md"]
+        self.p.write_config()
+        self.assertEqual(doc_tidy.check(doc_tidy.load_config(self.p.root)), [])
+
+
+class ReviewedDateTests(unittest.TestCase):
+    """An explainer someone checked against the code says so with `reviewed:`; older code changes stop flagging it."""
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.tmp.cleanup)
+        self.p.write("docs/readme-docs/README.md", "# Index\n\n- guide.md\n")
+
+    def test_a_review_after_the_code_change_silences_subject_changed(self):
+        self.p.write("src/app.js", "1\n")
+        g = self.p.write("docs/readme-docs/guide.md", "# G\n\nThe app lives in `src/app.js`, read it first.\n")
+        self.p.commit(OLD)
+        self.p.write("src/app.js", "2\n")
+        self.p.commit(RECENT)
+        self.assertIn("subject-changed", self.p.signals(self.p.scan(), "docs/readme-docs/guide.md"))
+        g.write_text("---\nreviewed: 2026-11-27\n---\n" + g.read_text())
+        self.assertNotIn("subject-changed", self.p.signals(self.p.scan(), "docs/readme-docs/guide.md"))
+        g.write_text(g.read_text().replace("2026-11-27", "2026-11-01"))  # reviewed before the change: still flagged
+        self.assertIn("subject-changed", self.p.signals(self.p.scan(), "docs/readme-docs/guide.md"))
+
+    def test_a_reviewed_row_writes_the_date_and_keeps_other_keys(self):
+        g = self.p.write("docs/readme-docs/guide.md", "---\ntitle: G\n---\n# G\n\nWords enough for a real doc.\n")
+        self.p.write("tmp/t.md", "| ok | # | File | Action | Value | Evidence | Confidence |\n|---|---|---|---|---|---|---|\n"
+                     "| y | 1 | docs/readme-docs/guide.md | reviewed |  | read against src | high |\n")
+        os.environ["DOC_TIDY_TODAY"] = TODAY
+        report = doc_tidy.apply(doc_tidy.load_config(self.p.root), self.p.root / "tmp/t.md")
+        self.assertEqual(report["reviewed"], ["docs/readme-docs/guide.md"])
+        self.assertTrue(g.read_text().startswith(f"---\ntitle: G\nreviewed: {TODAY}\n---\n# G\n"), g.read_text())
+
+    def test_a_reviewed_only_commit_is_not_a_content_change(self):
+        self.assertTrue(doc_tidy.status_only_line("reviewed: 2026-11-27"))
+
+
+class CodeReferenceTests(unittest.TestCase):
+    """A doc named by code, tests or tool files outside the link roots breaks those files when it moves."""
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.tmp.cleanup)
+        self.p.write("docs/implementation-plans/old-done-plan.md", "---\nstatus: done\nupdated: 2026-09-01\n---\n# P\n\nWords.\n")
+        self.p.write("docs/implementation-plans/free-done-plan.md", "---\nstatus: done\nupdated: 2026-09-01\n---\n# F\n\nWords.\n")
+
+    def test_an_archive_candidate_named_in_code_is_flagged_not_proposed(self):
+        self.p.write("scripts/check.sh", "grep -q x docs/implementation-plans/old-done-plan.md\n")
+        self.p.write("app-repo/src/a.test.js", "// see docs/implementation-plans/old-done-plan.md\n")
+        self.p.commit(OLD)
+        self.p.commit(OLD, self.p.repo)
+        r = self.p.scan()
+        sig = {s["type"]: s for s in self.p.doc(r, "docs/implementation-plans/old-done-plan.md")["signals"]}
+        self.assertIn("named-in-code", sig)
+        self.assertIn("scripts/check.sh", sig["named-in-code"]["detail"])
+        self.assertIn("app-repo/src/a.test.js", sig["named-in-code"]["detail"])
+        self.assertNotIn("named-in-code", self.p.signals(r, "docs/implementation-plans/free-done-plan.md"))
+        text = doc_tidy.triage_markdown(r, "plans")
+        self.assertNotRegex(text, r"old-done-plan.md \| archive \|")
+        self.assertRegex(text, r"old-done-plan.md \| flag \| named in code")
+        self.assertRegex(text, r"free-done-plan.md \| archive \|")
+
+    def test_apply_reports_code_that_still_names_a_moved_doc(self):
+        self.p.write("scripts/check.sh", "cat docs/implementation-plans/old-done-plan.md\n")
+        self.p.commit(OLD)
+        self.p.write("tmp/t.md", "| ok | # | File | Action | Value | Evidence | Confidence |\n|---|---|---|---|---|---|---|\n"
+                     "| y | 1 | docs/implementation-plans/old-done-plan.md | archive |  | e | high |\n")
+        report = doc_tidy.apply(doc_tidy.load_config(self.p.root), self.p.root / "tmp/t.md")
+        self.assertEqual(len(report["code_refs"]), 1)
+        self.assertIn("scripts/check.sh", report["code_refs"][0])
+
+
+class DecisionTests(unittest.TestCase):
+    """A row the person declined (`n`) is remembered, so the next scan does not propose it again."""
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.tmp.cleanup)
+        self.p.write("docs/implementation-plans/old-done-plan.md", "---\nstatus: done\nupdated: 2026-09-01\n---\n# P\n\nWords.\n")
+        self.p.commit(OLD)
+
+    def triage(self, ok: str) -> Path:
+        return self.p.write("tmp/t.md", "| ok | # | File | Action | Value | Evidence | Confidence |\n|---|---|---|---|---|---|---|\n"
+                            f"| {ok} | 1 | docs/implementation-plans/old-done-plan.md | archive |  | e | medium |\n")
+
+    def test_a_declined_row_is_recorded_and_not_proposed_again_until_the_doc_changes(self):
+        os.environ["DOC_TIDY_TODAY"] = TODAY
+        report = doc_tidy.apply(doc_tidy.load_config(self.p.root), self.triage("n"))
+        self.assertEqual(report["declined"], ["docs/implementation-plans/old-done-plan.md archive"])
+        self.assertTrue((self.p.root / "docs/implementation-plans/old-done-plan.md").exists())
+        self.assertTrue((self.p.root / "docs/doc-tidy/decisions.json").is_file())
+        self.assertNotIn("old-done-plan.md | archive", doc_tidy.triage_markdown(self.p.scan(), "plans"))
+        f = self.p.root / "docs/implementation-plans/old-done-plan.md"
+        f.write_text(f.read_text() + "\nA new paragraph.\n")
+        self.p.commit("2026-10-01T09:00:00")  # changed since the decision, and still quiet long enough to archive
+        self.assertIn("old-done-plan.md | archive", doc_tidy.triage_markdown(self.p.scan(), "plans"))
+
+    def test_apply_counts_rows_left_undecided(self):
+        os.environ["DOC_TIDY_TODAY"] = TODAY
+        report = doc_tidy.apply(doc_tidy.load_config(self.p.root), self.triage(""))
+        self.assertEqual(report["undecided"], 1)
 
 
 if __name__ == "__main__":

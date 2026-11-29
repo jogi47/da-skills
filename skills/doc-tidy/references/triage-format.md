@@ -10,7 +10,9 @@
 |   | 3 | docs/readme-docs/guide.md | flag | subject-changed | src/app.js changed 20 Nov | - |
 ```
 
-- **ok**: `y` (or `yes`, `x`) approves the row. Anything else skips it.
+- **ok**: `y` (or `yes`, `x`) approves the row. `n` (or `no`) declines it: `apply` records it in
+  `docs/doc-tidy/decisions.json` and `scan` does not propose it again until the doc's content changes. A blank row is
+  skipped and counted as undecided, so it comes back on the next run.
 - **File**: project-relative path, as the scan wrote it.
 - **Action** and **Value**:
   - `status`: Value is `word, date, evidence` (for example `done, 26 Oct 2026, backend #78`); the word must be in the
@@ -18,7 +20,11 @@
   - `archive`: moves the file to `archive/` beside it.
   - `move`: Value is the destination path.
   - `delete`: Value names the identical file it duplicates, or is empty for an empty file. Anything else is refused.
-  - `flag`, `keep`: no change; a note for the person or for a by-hand edit.
+  - `reviewed`: an explainer read against the code and still right. Value is the date, or empty for today; `apply`
+    writes it to the frontmatter as `reviewed`, and `subject-changed` then ignores code changed before it.
+  - `flag`, `keep`: no change; a note for the person or for a by-hand edit. Two flags need a decision rather than a
+    note: `named in code` (fix the references and archive, or decline) and `status names more than one state`
+    (write one status row).
   - `edit`: a text change to an explainer, described in Value from checked facts. `apply` skips it; the agent makes it
     by hand once the row is approved.
 - **Evidence**, **Confidence**: for the person deciding; `apply` ignores them.

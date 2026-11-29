@@ -24,6 +24,12 @@ with `~` or `/`.
 | `out_dir` | string | Where scans and triages are written (default `tmp/doc-tidy`, keep it gitignored) |
 | `enforce_status` | bool | Whether `check` (and any project test reading this key) fails on status problems |
 
+## Decisions: `docs/doc-tidy/decisions.json`
+
+Written by `apply`, beside the config, and tracked in git the same way. It records each row a person declined (`n`)
+with the doc's content date at the time; `scan` stops proposing that row until the doc's content changes. Delete an
+entry to see the row again. Files in `docs/doc-tidy/` and `out_dir` never count as naming a doc.
+
 ## Kinds
 
 - `plan`, `audit`: need a frontmatter `status` from the set (see `statuses.md`); checked for archive and staleness; not held to today's tree.

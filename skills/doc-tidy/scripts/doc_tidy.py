@@ -17,7 +17,8 @@ Commands:
   apply <triage.md>         carry out the rows marked `y` in the first column
   check [--strict]          status rules for live plans and audits; exit 1 when enforced and broken
   links <path>              every inbound reference to a file
-  migrate [scope ...]       move body `Status:` lines with a word from the set into frontmatter
+  migrate [scope ...]       move body `Status:` lines with a word from the set into frontmatter; leaves held docs
+          [--dry-run]       and lines that name a second state for a triage row
 """
 from __future__ import annotations
 
@@ -188,12 +189,12 @@ def git_dates(top: Path, paths: list[str], content_only: bool = False) -> dict[s
     return {p: content.get(p, d) for p, d in anyc.items()}
 
 
-FM_STATUS_KEY = re.compile(r"^(?:status|updated|evidence)[ \t]*:", re.I)
+FM_STATUS_KEY = re.compile(r"^(?:status|updated|evidence|reviewed)[ \t]*:", re.I)
 APPROVAL_LINE = re.compile(r"^[ \t]*\*{0,2}approval note\*{0,2}[ \t]*:", re.I)
 
 
 def status_only_line(text: str) -> bool:
-    """A diff line that only sets or retires a status, so it does not make the doc's content newer."""
+    """A diff line that only sets or retires a status (or records a review), so it does not make the content newer."""
     s = text.strip()
     return (not s or s == "---" or bool(FM_STATUS_KEY.match(s)) or bool(STATUS_LINE.match(text))
             or bool(APPROVAL_LINE.match(text)))
@@ -300,6 +301,27 @@ def status_value_with(word: str, value: str) -> str:
     return value if value.lower().startswith(word) else f"{word}, {value}"
 
 
+# Words in the rest of a status line that name a state of their own ("Approved 2 Nov. Built the same day").
+PROGRESS_WORDS = re.compile(r"\b(built|implemented|merged|landed|shipped|released|deployed|live|done|completed?|finished"
+                            r"|on[ -]stag|staging|dropped|abandoned|not pursued|superseded|replaced|parked|on hold"
+                            r"|paused)\b", re.I)
+
+
+def mixed_status(value: str | None, word: str | None) -> str | None:
+    """The first later word in a status line that names a different state than its first word, or None.
+
+    "approved 2 Nov 2026. Built the same day" says built, not approved, so reading the first word would be wrong."""
+    if not value or not word:
+        return None
+    parts = re.split(r"[\s,;:(]", value.strip(), maxsplit=1)
+    rest = parts[1] if len(parts) > 1 else ""
+    for m in PROGRESS_WORDS.finditer(rest):
+        other = suggest_status(m.group(0))
+        if other and other != word:
+            return m.group(0).lower()
+    return None
+
+
 # ----------------------------------------------------------------------------------------------------- holds
 
 def held_names(cfg: dict) -> set[str]:
@@ -323,6 +345,65 @@ def held_names(cfg: dict) -> set[str]:
             continue
         names |= set(MD_NAME.findall(body))
     return names
+
+
+# ----------------------------------------------------------------------------------------------------- decisions
+
+def decisions_path(cfg: dict) -> Path:
+    return cfg["root"] / Path(CONFIG_REL).parent / "decisions.json"
+
+
+def load_decisions(cfg: dict) -> dict:
+    try:
+        return json.loads(decisions_path(cfg).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def decision_key(action: str, value: str) -> str:
+    """Flags differ by their Value (which signal); every other action is one per doc."""
+    return f"flag:{value.strip()}" if action == "flag" else action
+
+
+def content_date(cfg: dict, path: str) -> str:
+    """The doc's last content change (status-only commits do not count), or its file date when untracked."""
+    prefix, top = owner(cfg, path)
+    top = top if prefix else cfg["root"]
+    date = git_dates(top, [inside(prefix, path)], content_only=True).get(inside(prefix, path))
+    return date or dt.date.fromtimestamp((cfg["root"] / path).stat().st_mtime).isoformat()
+
+
+# ----------------------------------------------------------------------------------------------------- code references
+
+def code_refs(cfg: dict, docs: list[str]) -> dict[str, list[str]]:
+    """Files outside the link roots (code, tests, scripts, tool data, excluded folders) that name each doc by filename.
+
+    `apply` rewrites links only in the link roots, so moving a doc these files name breaks them."""
+    by_name: dict[str, list[str]] = {}
+    for p in docs:
+        by_name.setdefault(Path(p).name, []).append(p)
+    if not by_name:
+        return {}
+    rewritten = {rel(cfg, f) for f in link_files(cfg)}
+    own = (Path(CONFIG_REL).parent.as_posix() + "/", cfg["out_dir"].rstrip("/") + "/")  # doc-tidy's own files
+    found: dict[str, set[str]] = {}
+    for prefix, top in git_roots(cfg):
+        if not (top / ".git").exists():
+            continue
+        args = ["grep", "-I", "-o", "-F"]
+        for n in by_name:
+            args += ["-e", n]
+        for ln in git(top, *args).splitlines():
+            f, _, name = ln.rpartition(":")
+            if not f or name not in by_name:
+                continue
+            f_rel = f"{prefix}/{f}" if prefix else f
+            if f_rel in rewritten or f_rel.startswith(own):
+                continue
+            for doc in by_name[name]:
+                if f_rel != doc:
+                    found.setdefault(doc, set()).add(f_rel)
+    return {k: sorted(v) for k, v in found.items()}
 
 
 # ----------------------------------------------------------------------------------------------------- scan
@@ -451,6 +532,7 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
         d["status"], d["status_word"] = value, word
         d["status_valid"] = word in STATUSES if word else False
         d["suggested_status"] = None
+        d["reviewed"] = iso_date(fm_unquote(dict(frontmatter(text)[0]).get("reviewed", "")))
         sig = d["signals"].append
 
         body = "\n".join(ln for ln in frontmatter(text)[1].splitlines()
@@ -466,6 +548,9 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
                 d["suggested_status"] = suggest_status(value)
                 effective = d["suggested_status"]
                 sig({"type": "invalid-status", "detail": f"'{value[:80]}' -> {d['suggested_status'] or '?'}"})
+            elif status_place(text) == "body" and mixed_status(value, word):
+                sig({"type": "mixed-status", "detail": f"'{value[:80]}' starts {word} but also says "
+                                                       f"'{mixed_status(value, word)}'"})
             if effective == "superseded":
                 targets = [n for n in MD_NAME.findall(value or "") if n != Path(d["path"]).name]
                 if not any(n in all_names for n in targets):
@@ -526,7 +611,7 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
         for path in paths:
             when = dates.get(inside(prefix, path))
             for d, shown in refs_to_date[path]:
-                if when and when > d["last_edit"]:
+                if when and when > max(d["last_edit"], d.get("reviewed") or ""):
                     newer.setdefault(d["path"], []).append(f"{shown} ({when})")
     for d in docs:
         if d["path"] in newer:
@@ -558,6 +643,18 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
                 d["signals"].append({"type": "copy-drift", "detail": "drifted copy of " + ", ".join(others)})
     for d in docs:
         d.pop("text", None)
+
+    # An archive candidate that code, tests or tool files name would break them when it moves.
+    candidates = [d["path"] for d in docs if any(s["type"] == "archive-candidate" for s in d["signals"])]
+    for path, files in code_refs(cfg, candidates).items():
+        d = next(x for x in docs if x["path"] == path)
+        d["signals"].append({"type": "named-in-code", "detail": ", ".join(files[:6])
+                             + (f" and {len(files) - 6} more" if len(files) > 6 else ""), "files": files})
+
+    # Rows a person declined stay declined until the doc's content changes.
+    decided = load_decisions(cfg)
+    for d in docs:
+        d["declined"] = sorted(k for k, v in decided.get(d["path"], {}).items() if v.get("last_edit") == d["last_edit"])
 
     if with_git or with_gh:
         for d in docs:
@@ -630,7 +727,13 @@ def proposals(d: dict) -> list[tuple[str, str, str, str]]:
         e = d.get("evidence") or {}
         extra = "; ".join((e.get("prs") or [])[:2] + (e.get("commits") or [])[:2])
         rows.append(("flag", "status needed", ev + (f"; {extra}" if extra else ""), "low"))
-    if "archive-candidate" in types:
+    if "mixed-status" in types:
+        rows.append(("flag", "status names more than one state, judge it", types["mixed-status"]["detail"] + "; " + ev,
+                     "low"))
+    if "archive-candidate" in types and "named-in-code" in types:
+        rows.append(("flag", "named in code, fix the reference or keep",
+                     types["archive-candidate"]["detail"] + "; named by " + types["named-in-code"]["detail"], "-"))
+    elif "archive-candidate" in types:
         rows.append(("archive", "", types["archive-candidate"]["detail"], "high" if d["status_valid"] else "medium"))
     if "stale-status" in types:
         rows.append(("flag", "status looks stale, confirm", types["stale-status"]["detail"] + "; " + ev, "low"))
@@ -649,15 +752,18 @@ def proposals(d: dict) -> list[tuple[str, str, str, str]]:
     for t in ("missing-from-index", "subject-changed", "copy-drift"):
         if t in types:
             rows.append(("flag", t, types[t]["detail"], "-"))
-    return rows
+    declined = set(d.get("declined") or [])
+    return [r for r in rows if decision_key(r[0], r[1]) not in declined]
 
 
 def triage_markdown(report: dict, label: str) -> str:
     lines = [f"# Doc tidy triage, {report['date']}, {label}", "",
-             "Put `y` in the first column of each row to approve it; rows without `y` are skipped. Edit Action or Value",
-             "freely. Actions: `status` (Value is the new status text), `archive`, `move` (Value is the destination),",
-             "`delete` (Value names the identical file it duplicates, or empty for an empty file), `flag` and `keep`",
-             "(no change).", "",
+             "Put `y` in the first column of each row to approve it, or `n` to decline it: a declined row is recorded",
+             "and not proposed again until the doc's content changes. Rows left blank are skipped and counted as",
+             "undecided. Edit Action or Value freely. Actions: `status` (Value is the new status text), `archive`,",
+             "`move` (Value is the destination), `delete` (Value names the identical file it duplicates, or empty for an",
+             "empty file), `reviewed` (an explainer checked against the code; Value is the date, default today), `edit`",
+             "(made by hand), `flag` and `keep` (no change).", "",
              "| ok | # | File | Action | Value | Evidence | Confidence |", "|---|---|---|---|---|---|---|"]
     n = 0
     for d in report["docs"]:
@@ -669,15 +775,22 @@ def triage_markdown(report: dict, label: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+APPROVE = {"y", "yes", "x"}
+DECLINE = {"n", "no"}
+
+
 def parse_triage(text: str) -> list[dict]:
+    """Every numbered row, with its decision: `ok` is `y` (approved), `n` (declined) or '' (undecided)."""
     rows = []
     for ln in text.splitlines():
         if not ln.startswith("|"):
             continue
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-        if len(cells) < 5 or cells[0].lower() not in {"y", "yes", "x"}:
+        if len(cells) < 5 or not cells[1].isdigit() or not cells[2]:
             continue
-        rows.append({"path": cells[2], "action": cells[3].lower(), "value": cells[4]})
+        mark = cells[0].lower()
+        ok = "y" if mark in APPROVE else "n" if mark in DECLINE else ""
+        rows.append({"ok": ok, "path": cells[2], "action": cells[3].lower(), "value": cells[4]})
     return rows
 
 
@@ -724,10 +837,24 @@ def set_status(text: str, value: str) -> str:
     return f"---\n{head}---\n" + "".join(lines)
 
 
-def migrate(cfg: dict, scope: list[str] | None) -> list[str]:
-    """Move every body `Status:` line whose word is in the set into frontmatter. Mechanical: other words are left for
-    the agent to judge. Returns the project-relative paths changed."""
-    changed = []
+def set_fm_key(text: str, key: str, value: str) -> str:
+    """Set one frontmatter key, keeping the others in order; add the block when the doc has none."""
+    pairs, body = frontmatter(text)
+    if any(k == key for k, _ in pairs):
+        pairs = [(k, value if k == key else v) for k, v in pairs]
+    else:
+        pairs.append((key, value))
+    return "---\n" + "".join(f"{k}: {v}\n" for k, v in pairs) + "---\n" + body
+
+
+def migrate(cfg: dict, scope: list[str] | None, dry_run: bool = False) -> dict:
+    """Move every body `Status:` line whose word is in the set into frontmatter. Mechanical, so anything that needs
+    judgment is left and listed: a held doc, a word outside the set, a line that names a second state.
+
+    Returns {"changed": [paths], "skipped": {path: why}}; with `dry_run`, nothing is written."""
+    changed: list[str] = []
+    skipped: dict[str, str] = {}
+    holds = held_names(cfg)
     wanted = [s.rstrip("/") for s in scope or []]
     for d in collect_docs(cfg):
         if wanted and not any(d["path"] == w or d["path"].startswith(w + "/") for w in wanted):
@@ -740,16 +867,25 @@ def migrate(cfg: dict, scope: list[str] | None) -> list[str]:
         text = f.read_text(encoding="utf-8")
         if status_place(text) != "body":
             continue
+        if Path(d["path"]).name in holds:
+            skipped[d["path"]] = "held: never changed by migrate"
+            continue
         value, word = parse_status(text)
         if word not in STATUSES:
+            skipped[d["path"]] = f"'{word}' is not in the set: judge it in a triage row"
+            continue
+        other = mixed_status(value, word)
+        if other:
+            skipped[d["path"]] = f"starts {word} but also says '{other}': judge it in a triage row"
             continue
         _, date, evidence = split_status_value(value)
         if not date:  # an undated line keeps the date the doc last changed, never today's
             date = last_changed(cfg, d["path"])
             value = ", ".join(x for x in (word, date, evidence) if x)
-        f.write_text(set_status(text, value), encoding="utf-8")
+        if not dry_run:
+            f.write_text(set_status(text, value), encoding="utf-8")
         changed.append(d["path"])
-    return changed
+    return {"changed": changed, "skipped": skipped}
 
 
 def last_changed(cfg: dict, path: str) -> str:
@@ -858,10 +994,35 @@ def is_empty_doc(text: str) -> bool:
     return len(re.sub(r"\s+", "", body)) < EMPTY_CHARS
 
 
+def record_declined(cfg: dict, rows: list[dict]) -> list[str]:
+    """Remember declined rows with the doc's content date, so scan stops proposing them until the doc changes."""
+    if not rows:
+        return []
+    decided = load_decisions(cfg)
+    out = []
+    for row in rows:
+        try:
+            src = safe_path(cfg, row["path"])
+        except ValueError:
+            continue
+        if not src.is_file():
+            continue
+        decided.setdefault(row["path"], {})[decision_key(row["action"], row["value"])] = {
+            "declined": today().isoformat(), "last_edit": content_date(cfg, row["path"])}
+        out.append(f"{row['path']} {row['action']}")
+    f = decisions_path(cfg)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(decided, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return out
+
+
 def apply(cfg: dict, triage: Path) -> dict:
-    rows = parse_triage(triage.read_text(encoding="utf-8"))
-    report = {"status": [], "moved": {}, "deleted": [], "refused": [], "links_changed": [], "blocked": []}
-    order = {"status": 0, "archive": 1, "move": 1, "delete": 2}
+    every = parse_triage(triage.read_text(encoding="utf-8"))
+    rows = [r for r in every if r["ok"] == "y"]
+    report = {"status": [], "reviewed": [], "moved": {}, "deleted": [], "refused": [], "links_changed": [],
+              "blocked": [], "code_refs": [], "undecided": sum(1 for r in every if not r["ok"])}
+    report["declined"] = record_declined(cfg, [r for r in every if r["ok"] == "n"])
+    order = {"status": 0, "reviewed": 0, "archive": 1, "move": 1, "delete": 2}
     for row in sorted(rows, key=lambda r: order.get(r["action"], 9)):
         try:
             src = safe_path(cfg, row["path"])
@@ -880,6 +1041,13 @@ def apply(cfg: dict, triage: Path) -> dict:
                 continue
             src.write_text(set_status(src.read_text(encoding="utf-8"), row["value"]), encoding="utf-8")
             report["status"].append(row["path"])
+        elif act == "reviewed":
+            when = iso_date(row["value"]) if row["value"] else today().isoformat()
+            if not when:
+                report["refused"].append({**row, "why": "Value must be a date or empty for today"})
+                continue
+            src.write_text(set_fm_key(src.read_text(encoding="utf-8"), "reviewed", when), encoding="utf-8")
+            report["reviewed"].append(row["path"])
         elif act in {"archive", "move"}:
             if act == "archive":
                 dest = src.parent / "archive" / src.name
@@ -920,6 +1088,12 @@ def apply(cfg: dict, triage: Path) -> dict:
             for old in mapping:
                 if any(o in text for o, _ in path_forms(cfg, old)) or old.name in text:
                     report["excluded_refs"].append(f"{rel(cfg, f)} names {rel(cfg, old)} (moved; left unedited)")
+        old_rel = {rel(cfg, Path(k)): rel(cfg, Path(v)) for k, v in report["moved"].items()}
+        excluded_files = {x.split(" names ", 1)[0] for x in report["excluded_refs"]}
+        for old, files in code_refs(cfg, list(old_rel)).items():
+            for f in files:
+                if f != old_rel[old] and f not in excluded_files:
+                    report["code_refs"].append(f"{f} names {old} (moved to {old_rel[old]}; update it by hand)")
     return report
 
 
@@ -927,11 +1101,13 @@ def apply(cfg: dict, triage: Path) -> dict:
 
 def check(cfg: dict) -> list[dict]:
     problems = []
+    holds = held_names(cfg)
     names = {p.name for a in area_list(cfg) if (cfg["root"] / a["path"]).is_dir()
              for p in walk_md(cfg["root"] / a["path"], False)}
     for d in collect_docs(cfg):
         if d["kind"] not in STATUS_KINDS:
             continue
+        held = Path(d["path"]).name in holds
         text = (cfg["root"] / d["path"]).read_text(encoding="utf-8", errors="replace")
         value, word = parse_status(text)
         if value is None:
@@ -940,7 +1116,7 @@ def check(cfg: dict) -> list[dict]:
             problems.append({"path": d["path"], "problem": f"status '{word}' is not in the set"})
         elif word == "superseded" and not any(n in names for n in MD_NAME.findall(value) if n != Path(d["path"]).name):
             problems.append({"path": d["path"], "problem": "superseded names no replacing doc that exists"})
-        elif status_place(text) == "body":
+        elif status_place(text) == "body" and not held:  # a held doc keeps its form until the hold lifts
             problems.append({"path": d["path"], "problem": "status is a body Status: line; move it to frontmatter "
                                                            "(`doc_tidy.py migrate`)"})
     return problems
@@ -1007,6 +1183,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gh", action="store_true", help="scan: also search pull requests with gh (implies --git)")
     ap.add_argument("--no-triage", action="store_true")
     ap.add_argument("--strict", action="store_true", help="check: fail even when the config does not enforce yet")
+    ap.add_argument("--dry-run", action="store_true", help="migrate: list what would change and what is left, write nothing")
     a = ap.parse_args(argv)
 
     if a.command == "init":
@@ -1040,24 +1217,32 @@ def main(argv: list[str] | None = None) -> int:
         if a.json:
             print(json.dumps(report, indent=2))
         else:
-            print(f"Status set: {len(report['status'])}; moved: {len(report['moved'])}; deleted: {len(report['deleted'])}; "
-                  f"files with links rewritten: {len(report['links_changed'])}")
+            print(f"Status set: {len(report['status'])}; reviewed: {len(report['reviewed'])}; moved: {len(report['moved'])}; "
+                  f"deleted: {len(report['deleted'])}; files with links rewritten: {len(report['links_changed'])}")
+            print(f"Declined and recorded: {len(report['declined'])}; left undecided: {report['undecided']}"
+                  + (" (mark each y or n so it stops coming back)" if report["undecided"] else ""))
             for src, dest in report["moved"].items():
                 print(f"  moved {rel(cfg, Path(src))} -> {rel(cfg, Path(dest))}")
             for r in report["refused"]:
                 print(f"  refused {r['path']} ({r['action']}): {r['why']}")
             for x in report["excluded_refs"]:
                 print(f"  owned by another tool, fix there: {x}")
+            for x in report["code_refs"]:
+                print(f"  outside the link roots, fix by hand: {x}")
             for b in report["blocked"]:
                 print(f"  could not write {b['file']} ({b['error']}): apply these replacements by hand: {b['replace']}")
             print("Undo: move files back (git mv dest src), then rerun `apply` with the reverse rows, or restore from git.")
         return 1 if report["blocked"] else 0
 
     if a.command == "migrate":
-        changed = migrate(cfg, a.args)
-        for p in changed:
-            print(f"  status moved to frontmatter: {p}")
-        print(f"{len(changed)} doc(s) changed. Undo: restore from git.")
+        out = migrate(cfg, a.args, dry_run=a.dry_run)
+        verb = "would move" if a.dry_run else "status moved to frontmatter"
+        for p in out["changed"]:
+            print(f"  {verb}: {p}")
+        for p, why in out["skipped"].items():
+            print(f"  left: {p} ({why})")
+        tail = "Dry run: nothing written." if a.dry_run else "Undo: restore from git."
+        print(f"{len(out['changed'])} doc(s) {'to change' if a.dry_run else 'changed'}, {len(out['skipped'])} left. {tail}")
         return 0
 
     if a.command == "check":
