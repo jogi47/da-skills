@@ -25,7 +25,7 @@ Rules for anyone writing into `tmp/`:
 - `<topic>` is the task's short name, the same one used for its branch and its worktree folder, so a
   task's worktree and its files sit under the same name. No client names.
 - Inside `tasks/<topic>/` and `skills/<name>/`, organise freely (`shots/`, `logs/`, `before/`, `after/`).
-- A skill that needs a scratch folder uses `tmp/skills/<its-own-name>/`.
+- A skill or scheduled job that needs a scratch folder uses `tmp/skills/<its-own-name>/`.
 - Write to `keep/` only when the user says to keep something.
 
 ## Cleaning
@@ -50,12 +50,13 @@ What the rules say (the script follows them; you can judge a row by hand with th
 
 | Where | REMOVE when |
 | --- | --- |
-| `worktrees/<topic>/<repo>` | no uncommitted changes, no commits missing from the remote, and the branch's PR is merged or closed |
+| `worktrees/<topic>/<repo>` | no uncommitted changes, no commits missing from the remote, and the branch's PR is merged or closed (GitHub), or its tip is already in another remote branch (Azure DevOps and others; a squash merge is not detected, so that row stays KEEP for you to judge) |
+| `worktrees/...` on a detached HEAD | never: usually a standing worktree a scheduled job reuses |
 | `worktrees/...` not a worktree, or empty | always (leftover folder) |
 | `tasks/<topic>` | nothing changed in it for 7 days and no `worktrees/<topic>` exists |
 | `skills/<name>/<entry>` | not changed for 14 days, unless that skill's own instructions say otherwise |
 | `run/<file>.pid` | the process is gone |
-| anything loose in `tmp/` root | not changed for 2 days (newer loose entries get `MOVE` into `tasks/<name>/`) |
+| anything loose in `tmp/` root | not changed for 7 days (newer loose entries get `MOVE` into `tasks/<name>/`; a loose folder named after a skill moves to `skills/<name>/`) |
 | `keep/` | never |
 
 Anything changed in the last 24 hours is `KEEP`: another session may be using it. Removing a worktree
@@ -66,8 +67,11 @@ never deletes its branch; the branch and its commits stay in the repo.
 When cleaning, also check that skills and project rules point inside the layout:
 
 ```
-rg -n '\btmp/[A-Za-z]' <project>/CLAUDE.md <project>/.claude/skills <global-skills-folder>
+rg -n '\btmp/[A-Za-z]' -g '*.md' -g '*.json' <project> <global-skills-folder> ~/.claude/scheduled-tasks
 ```
+
+That covers the project's rule files (`CLAUDE.md`, `AGENTS.md`, repo rules), its docs and guides, its
+own skills, global skills and scheduled jobs.
 
 Ignore `/tmp/...` (the system temp folder) and shell variables named `$tmp`. For each skill that
 writes to `tmp/<something>` outside the layout, change it to `tmp/skills/<skill-name>/` (state the

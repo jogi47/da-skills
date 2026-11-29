@@ -9,6 +9,7 @@ Usage (from the project root, outside the sandbox: it calls git and gh):
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,10 +18,15 @@ import time
 LAYOUT = {"worktrees", "tasks", "skills", "run", "keep"}
 DAY = 86400
 FRESH = 1 * DAY       # anything newer is KEEP: a session may be using it
-LOOSE_AGE = 2 * DAY   # loose entries in tmp/ root older than this are removed
+LOOSE_AGE = 7 * DAY   # loose entries in tmp/ root older than this are removed, newer ones moved
+RUN_AGE = 2 * DAY
 TASK_AGE = 7 * DAY
 SKILL_AGE = 14 * DAY
 PLAN_NAME = "tidy-tmp-plan.json"
+FETCHED = set()
+# Remote branches that count as "merged" when they contain a worktree's tip (release/* included).
+INTEGRATION = {"dev", "develop", "development", "main", "master", "stag", "stage", "staging",
+               "production", "sandbox", "release"}
 
 
 def sh(args, cwd=None):
@@ -73,11 +79,16 @@ def worktree_row(path, now):
         return "REMOVE", "not a git worktree (leftover folder)", {}
     _, branch = sh(["git", "branch", "--show-current"], path)
     _, dirty = sh(["git", "status", "--porcelain"], path)
+    _, common = sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], path)
+    if common not in FETCHED:      # once per repo, so "merged" and "unpushed" use fresh remote refs
+        sh(["git", "-C", common, "fetch", "--prune", "--quiet", "origin"])
+        FETCHED.add(common)
     _, unpushed = sh(["git", "rev-list", "--count", "HEAD", "--not", "--remotes"], path)
     _, commit_t = sh(["git", "log", "-1", "--format=%ct"], path)
-    _, common = sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], path)
     extra = {"branch": branch, "repo_git_dir": common}
     age = now - max(float(commit_t or 0), os.lstat(path).st_mtime)
+    if not branch:
+        return "KEEP", "detached HEAD (often a standing worktree a scheduled job reuses)", extra
     pr = "unknown"
     code, out = sh(["gh", "pr", "list", "--head", branch, "--state", "all",
                     "--json", "state,number", "--limit", "10"], path)
@@ -86,6 +97,14 @@ def worktree_row(path, now):
         pr = next((s for s in ("OPEN", "MERGED", "CLOSED") if s in states), "none")
         nums = ",".join(f"#{p['number']}" for p in json.loads(out))
         extra["prs"] = nums
+    if pr in ("unknown", "none"):
+        # No GitHub PR (Azure DevOps, or merged without a PR): merged if another remote branch
+        # already contains the tip. A squash merge is not detected; that row stays KEEP.
+        _, remotes = sh(["git", "branch", "-r", "--contains", "HEAD"], path)
+        into = [r.strip() for r in remotes.splitlines()
+                if r.strip().removeprefix("origin/").split("/")[0] in INTEGRATION]
+        if into:
+            pr, extra["prs"] = "MERGED", "into " + ",".join(into[:3])
     extra["pr"] = pr
     desc = f"branch {branch}, PR {pr.lower()} {extra.get('prs', '')}".strip()
     if dirty:
@@ -119,16 +138,29 @@ def build_plan(root):
     def add(path, verdict, reason, **extra):
         rows.append({"path": path, "verdict": verdict, "reason": reason, **extra})
 
+    skill_names = set()
+    for d in (os.path.expanduser("~/.claude/skills"), os.path.expanduser("~/.agents/skills"),
+              os.path.join(os.path.dirname(root), ".claude", "skills")):
+        if os.path.isdir(d):
+            skill_names.update(os.listdir(d))
+
     for name in sorted(os.listdir(root)):
         p = os.path.join(root, name)
         if name in LAYOUT:
             continue
         age = now - newest_mtime(p)
-        if age > LOOSE_AGE:
+        if name == ".DS_Store":
+            add(p, "REMOVE", "Finder file")
+        elif os.path.isdir(p) and name in skill_names:
+            add(p, "MOVE", f"named after the {name} skill",
+                dest=os.path.join(root, "skills", name))
+        elif age > LOOSE_AGE:
             add(p, "REMOVE", f"loose in tmp/ root, untouched {days(age)}")
         else:
+            # Files group by the name before the first dot: 1-7-0-progress.json and
+            # 1-7-0-progress.before-x.json both go to tasks/1-7-0-progress/.
             dest = (os.path.join(root, "tasks", name) if os.path.isdir(p)
-                    else os.path.join(root, "tasks", os.path.splitext(name)[0], name))
+                    else os.path.join(root, "tasks", re.split(r"\.(?=[A-Za-z])", name)[0] or name, name))
             add(p, "MOVE", f"loose in tmp/ root, changed {days(age)} ago", dest=dest)
 
     wt = os.path.join(root, "worktrees")
@@ -198,7 +230,7 @@ def build_plan(root):
             if name.endswith(".pid"):
                 if not pid_alive(p):
                     add(p, "REMOVE", "process is gone")
-            elif now - newest_mtime(p) > LOOSE_AGE:
+            elif now - newest_mtime(p) > RUN_AGE:
                 add(p, "REMOVE", "old run file")
 
     for r in rows:
