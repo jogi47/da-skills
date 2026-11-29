@@ -9,7 +9,7 @@ Skills that only one project uses live in that project's workspace, not here (fo
 ## Skill states
 
 - **Installed**: linked from both global skill folders.
-- **Retired**: still in `skills/` but not linked anywhere, on purpose. Do not link a retired skill again without deciding to bring it back.
+- **Retired**: moved to `skills/retired/` and not linked anywhere, on purpose. Do not link a retired skill again without deciding to bring it back.
 - **Archived**: moved to `skills/archive/`. Archived skills are also retired.
 
 Skills marked "manual" below have `disable-model-invocation: true`: agents never see their description and they run only when someone types `/<name>`. The others can be loaded by the model when the task matches.
@@ -77,7 +77,7 @@ ln -s ~/playgrounds/da-skills/skills/<name> ~/.claude/skills/<name>
 ln -s ~/playgrounds/da-skills/skills/<name> ~/.agents/skills/<name>
 ```
 
-To retire a skill, remove both symlinks and update [skills-status.md](skills-status.md). Restart your agent afterwards.
+To retire a skill, remove both symlinks, move its folder to `skills/retired/` with `git mv`, add `disable-model-invocation: true` and update [skills-status.md](skills-status.md). Restart your agent afterwards.
 
 ## Install with the skills CLI
 

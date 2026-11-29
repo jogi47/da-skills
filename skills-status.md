@@ -7,8 +7,8 @@ folder here.
 Status values:
 
 - **Installed (both)**: linked from `~/.claude/skills` and `~/.agents/skills`.
-- **Retired**: kept in `skills/` but linked from neither folder, on purpose. Do not link a retired skill
-  again without deciding to bring it back.
+- **Retired**: moved to `skills/retired/` and linked from neither folder, on purpose. Do not link a
+  retired skill again without deciding to bring it back.
 - **Archived**: moved to `skills/archive/`. Every archived skill is also retired.
 
 "Model can load" shows whether an agent may load the skill without being asked. "No (manual)" means

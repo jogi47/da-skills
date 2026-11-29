@@ -9,8 +9,10 @@ installed, retired or archived; [README.md](README.md) describes the installed o
   edit it through another copy. Both global folders hold symlinks, not folders.
 - Link a skill from both global folders, straight to `skills/<name>` here (not one link pointing
   through the other).
-- A skill with no global symlink is retired on purpose. Do not link it again unless Jigar names that
-  skill. Archived skills live in `skills/archive/` and are retired too.
+- Only installed skills sit directly in `skills/`. Retired skills live in `skills/retired/` and
+  archived skills in `skills/archive/`; neither is linked anywhere, on purpose. Do not bring one back
+  unless Jigar names that skill. To retire a skill, remove both symlinks, move it to
+  `skills/retired/` with `git mv` and add `disable-model-invocation: true`.
 - Every retired and archived skill has `disable-model-invocation: true`.
 - When a skill is added, linked, retired or archived, update `skills-status.md` and the README list in
   the same commit.
