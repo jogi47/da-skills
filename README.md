@@ -14,8 +14,6 @@ Recently added reusable workflows:
 - [manual-qa-checklist](skills/manual-qa-checklist/SKILL.md): short manual checks with expected visible results.
 - [embedded-browser-verification](skills/embedded-browser-verification/SKILL.md): checks in the selected browser pane and its existing session.
 - [ado-work-items](skills/ado-work-items/SKILL.md): Azure DevOps ticket reads, humble question drafts and explicitly requested updates.
-- [app-insights-kql](skills/app-insights-kql/SKILL.md): read-only Azure telemetry diagnostics with discovered resources and schemas.
-- [onesignal-email-templates](skills/onesignal-email-templates/SKILL.md): template backups, dry-run diffs and verified live updates with project-specific configuration.
 - [orchestrate](skills/orchestrate/SKILL.md): Claude Code only. An Opus main agent splits work, briefs Sonnet subagents and checks every result; manual use through `/orchestrate`. Copy its `agents/*.md` into `~/.claude/agents/` (the skill offers to).
 - [coordinator](skills/coordinator/SKILL.md): Claude desktop app (Code tab) or T3 Code. A long-lived session that never does the work itself: it sends each task, fix round and review to a child, checks the results and reports back. Scoped to its own workspace. It detects the host from its tools and reads `hosts/desktop.md` (Claude Code sessions on Sonnet) or `hosts/t3.md` (T3 `delegate_task` children on whatever model T3 picks, product-repo worktrees made by hand), with a brief template per host in `briefs/`. Manual use through `/coordinator`; distinct from `/orchestrate`.
 - [handoff](skills/handoff/SKILL.md): write a self-contained handoff to a file and stop; starts no session. Manual use through `/handoff`.
