@@ -10,7 +10,7 @@ were about.
 Usage:
     day_activity.py 2026-11-17
     day_activity.py today yesterday
-    day_activity.py 2026-11-16..2026-11-20 --tz Asia/Kolkata
+    day_activity.py 2026-11-16..2026-11-20 --tz Europe/London
 
 Output goes to a file (default: <tmpdir>/timesheet-report/<dates>.txt) because a busy day is
 several hundred lines and long command output gets cut off. Read that file. Standard library only.
@@ -210,7 +210,7 @@ def expand_dates(tokens, tz):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dates", nargs="+", help="YYYY-MM-DD, today, yesterday, or START..END")
-    ap.add_argument("--tz", default="Europe/London", help="time zone that defines the calendar day")
+    ap.add_argument("--tz", default="Asia/Kolkata", help="time zone that defines the calendar day")
     ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "timesheet-report"))
     ap.add_argument("--chars", type=int, default=170, help="characters kept per prompt")
     ap.add_argument("--last-chars", type=int, default=500, help="characters kept of each session's last reply")

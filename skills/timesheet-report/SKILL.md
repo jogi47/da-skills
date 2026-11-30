@@ -22,11 +22,11 @@ that session ended up doing. Write only what those two show.
 2. **Extract.** Run the script once for all the dates:
 
    ```
-   python3 <this-skill>/scripts/day_activity.py 2026-11-17 [more dates | START..END] [--tz Asia/Kolkata]
+   python3 <this-skill>/scripts/day_activity.py 2026-11-17 [more dates | START..END] [--tz Europe/London]
    ```
 
-   The day is the local calendar day in `--tz` (default `Europe/London`; use `Asia/Kolkata` if the
-   user says their day is in IST). It writes a file and prints its path and a one-line summary per
+   The day is the local calendar day in `--tz` (default `Asia/Kolkata`, the user's working day; use
+   another zone only if the user asks for it). It writes a file and prints its path and a one-line summary per
    day. **Read that file with the Read tool**: a busy day is several hundred lines and long command
    output gets cut off. The script reads only the user's own files and needs no network.
 3. **Read it for meaning.** Each project has sessions; each session lists timed prompts, then
