@@ -69,6 +69,7 @@ Skills from [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/
 
 Tools and diagnostics (manual):
 
+- [timesheet-report](skills/timesheet-report/SKILL.md): type `/timesheet-report 17 Nov` and it writes a timesheet entry of what the user worked on that day, grouped by project and worded as the user's own work for their employer. A standard-library script lists the day's Claude Code prompts per project and session; the skill turns them into plain-English bullets with no AI or tool talk.
 - [client-page](skills/client-page/SKILL.md): host an HTML page on your own Cloudflare site at a private link, with optional anonymous saved answers.
 - [slack-digest](skills/slack-digest/SKILL.md): read channel history with an existing token; private user maps stay outside the repo.
 - [inspect-backend-trace](skills/inspect-backend-trace/SKILL.md): read backend tracer run directories (iwx-tracer, clubmatch-tracer and forks).
