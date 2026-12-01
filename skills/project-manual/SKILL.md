@@ -1,0 +1,192 @@
+---
+name: project-manual
+disable-model-invocation: true
+description: Create, update or check a project's pair of HTML manuals (developer and product) in docs/manuals/, each fact checked against the code at a recorded commit. Update mode rewrites only the sections whose code changed since then.
+---
+
+# Project manual
+
+Every project gets two manuals, made and kept together:
+
+| Manual | Reader | File |
+| --- | --- | --- |
+| Developer manual | Engineers and agents about to change the code | `docs/manuals/<project>-developer-manual.html` |
+| Product manual | Support, QA, sales, new staff, and anyone using the product or tool | `docs/manuals/<project>-product-manual.html` |
+
+`docs/manuals/` sits in the project's repository, or in its workspace for a multi-repository project
+(ClubMatch: `clubmatch-workspace/docs/manuals/`). Use another place only when the person names one.
+Every mode covers both files unless the person asks for one by name. The two link to each other in
+their lead paragraphs, so a reader who opened the wrong one finds the other.
+
+For an internal tool (agent-dev, a CLI, a pipeline), the developer manual explains how the tool is
+built and decides things, and the product manual is its user guide: how to run it, what each command
+and screen does, what to do when it stops. `references/manual-types.md` lists the sections for each.
+
+A manual is worth reading only while it is right. So every fact is checked against the code at a
+named commit, and the page records which code each section came from. That record makes updating
+cheap later: a diff since the recorded commit says which sections may be wrong.
+
+Every word follows the `jigar-artifact-writing` skill. Load it before writing text and run its
+checker on each page before you call it done.
+
+Manuals to match in tone and depth (all three carry a sources record):
+- `~/tappable-repos/clubmatch-workspace/docs/manuals/clubmatch-developer-manual.html` (seven repositories)
+- `~/tappable-repos/clubmatch-workspace/docs/manuals/clubmatch-product-manual.html` (five repositories)
+- `~/tappable-repos/agent-dev/docs/manuals/agent-dev-developer-manual.html` (a tool, one repository)
+
+## Pick the mode
+
+| The person asks to | Mode |
+| --- | --- |
+| Write manuals for a project that has none | Create |
+| Refresh, update or "bring up to date" the manuals | Update |
+| Know whether the manuals are still right, without changing them | Check |
+
+If only one of the pair exists, update it and create the other. A single manual under an older name
+(`<project>-manual.html`) is the developer manual unless it is plainly written for users: rename it
+(`git mv` when the folder is tracked) and say so in the report.
+
+## The tools
+
+Both scripts are in `scripts/` (paths relative to this skill); run them with `python3 -I`. Each
+prints one JSON value.
+
+| Command | Does |
+| --- | --- |
+| `manual_sources.py init <page> --repo KEY=PATH ...` | Adds a sources block to a page that has none, one empty entry per section, and picks each repository's baseline commit |
+| `manual_sources.py check <page> [--full]` | Per repository: first-parent commits since the recorded one, the stale sections and their files, summary sections to re-read, uncovered files grouped by folder |
+| `manual_sources.py validate <page>` | The block, the page's sections, the contents links and every source agree with each other and with the repositories |
+| `manual_sources.py stamp <page>` | Validates, then records each repository's HEAD and today's date in the block and the visible spans |
+| `render.py <page> <out-folder>` | Screenshots the whole page with headless Chrome and cuts it into readable pieces |
+
+`stamp` and `init` rewrite the file outside the Edit tool, so Read the page again before the next
+Edit. Edit the sources block itself with the Edit tool like any other text; never patch it with an
+ad-hoc script.
+
+### The sources block
+
+```json
+{"generated": "2026-12-01",
+ "repos": {
+  "backend": {"path": "../../clubmatch-backend", "commit": "3cd9585b0"},
+  "workspace": {"path": "../..", "commit": "0400348"}
+ },
+ "ignore": ["docs/plans/"],
+ "sections": {
+  "payments": ["backend:route-services-models/**/payments/", "backend:utils/lib/stripe*.js"],
+  "example": [],
+  "open": "summary"
+ }}
+```
+
+- **Repositories.** One key per Git repository, with `path` relative to the manual's folder. In a
+  workspace, each nested repository gets its own key, and the workspace itself is a repository too
+  when sections cite its CLAUDE.md, rules or docs. Use a readable key when the folder name is
+  misspelt (`website` for `Clubmatch-webiste`).
+- **Sources** are `<repo>:<pattern>`. `*` and `?` stay inside one folder, `**` crosses folders, and a
+  trailing `/` means everything under that folder (`src/*/models/` works). Keep them tight: a section
+  that lists `src/` goes stale on every commit. For a product manual, list the backend handlers that
+  hold the rules plus each client's folder for that area's screens; leave shared UI component folders
+  out, since they touch every section.
+- **Only files Git tracks can be sources**, because only they show up in a diff. A gitignored or
+  untracked doc can be cited in the page's text, not listed here; `validate` says when this happens.
+- **`[]`** marks a snapshot (a worked example, a recorded run) that no code change makes stale.
+- **`"summary"`** marks a section that sums up the others (start here, open points, glossary, limits,
+  sharp edges). `check` lists these for a re-read whenever anything changed.
+- **`ignore`** adds to the built-in list of files that never count as uncovered (tests, lock files,
+  translation catalogues, native build folders, images, CI config).
+- **Visible stamps.** Each repository needs a `<span data-manual="commit:<key>">` and the page needs
+  at least one `<span data-manual="date">` (add `data-format="short"` for "Dec 2026" in a narrow
+  place). Put them in the sidebar subtitle, the lead paragraph and the footer; `stamp` rewrites
+  every one of them.
+
+## Create
+
+Do the reading once and write both manuals from it. Most facts feed both, seen from two sides.
+
+1. **Pick each manual's sections** from `references/manual-types.md`. Drop what is thin for this
+   project; add a section for any subsystem the lists do not name.
+2. **Read before writing.** README, CLAUDE.md, design docs and entry points first. For more than a
+   small codebase, send read-only `sonnet-scout` subagents one area each, using the scout brief below,
+   and spot-check their main claims in the code yourself before you write them down.
+3. **Check every claim against the code.** Where a doc and the code disagree, the code wins, and the
+   developer manual says so in its sharp-edges section. Numbers (limits, timeouts, retries, fees,
+   defaults) come from constants in the code. A value set by environment configuration or a schedule
+   held outside the repositories is written as such, never as a fixed fact.
+4. **Find a worked example.** A real record (a run, a request, a ticket's path through the system)
+   read end to end makes the rest concrete.
+5. **Write both pages** from `assets/template.html`, keeping its CSS and script. The product manual
+   describes what a user sees and does, screen by screen or command by command, and names the role
+   that can do it; it mentions code only where a reader needs a name to search for.
+6. **Add the sources block**: `init` with every repository, then fill each section's sources with
+   the Edit tool, and add the visible stamps.
+7. **Finish each page:** `validate`, the writing checker, `render.py` (read every piece; fix
+   overlapping diagram labels and empty sections), then `stamp`. Report both paths.
+
+## Update
+
+Run this for both manuals. A change usually touches both from different sides (a new setting is a
+code path in one and a screen in the other), so do the reading once and apply it to both.
+
+1. **A page with no sources block** needs one first:
+   - Run `init` with every repository the page covers. It records the commit the page names when you
+     pass it with `--commit KEY=SHA`; for the others it takes the last first-parent commit before
+     the manual's own first commit in Git. Check the rule: where the page names a commit, `init`
+     without `--commit` should pick that same one. Say in the report how each baseline was chosen.
+   - Map each section's sources and add the visible stamps, then `validate`.
+2. **Run `check`.** If `upToDate` is true, say so and stop: never stamp a page nobody re-read.
+3. **Choose how to re-read.**
+   - *Close behind* (a few dozen first-parent commits, a few stale sections): for each stale section,
+     read its files' diffs (`git diff <recorded> HEAD -- <files>`) and the section, and fix what the
+     change made wrong or incomplete.
+   - *Far behind* (`check` gives `advice`, or most sections are stale): a diff read is impossible at
+     this size. Re-verify instead: one `sonnet-scout` per section or group of sections, using the
+     scout brief below, then spot-check their main claims yourself.
+4. **Edit with care.** Leave correct text alone so reviewers can see what moved. Fix errors that were
+   already there at the recorded commit too, and list them separately in the report.
+5. **Uncovered files.** Read `byFolder`. Most of it is noise. A folder that adds a subsystem, command,
+   screen or setting gets a sources entry on an existing section, or a new section with a contents
+   link and a sources entry. Add lasting noise folders to `ignore`.
+6. **Re-read the summary sections** in full against the code, whatever the diff says: they sum up
+   everything, so a change anywhere can make them wrong.
+7. **Finish each page:** `validate`, the writing checker, `render.py`, then `stamp`, then `check`
+   (expect `upToDate: true`). Report per manual: baselines and new commits, each changed section and
+   why in one line, errors found that predate the baseline, and claims carried over without
+   re-reading the code.
+
+### Scout brief
+
+Give each scout the repository paths, the recorded commit and HEAD for each, the section's text (or
+its line range in the page), the relevant first-parent log (`git log --first-parent --oneline
+<recorded>..HEAD -- <section's sources>`), and ask for three lists with `file:line` for every item:
+**wrong** (a statement the code at HEAD contradicts), **missing** (behaviour at HEAD the section should
+cover), **confirmed** (statements checked and still true). Ask for facts, not prose, and tell it to
+leave out account ids, profile names, bucket names, hostnames and keys it comes across.
+
+## Check
+
+Run `check` on both manuals and report, per manual: recorded commits, HEADs, first-parent commits
+behind, stale sections with their files, summary sections due a re-read, and uncovered folders worth
+a section. Change nothing.
+
+## Page rules
+
+- Start with the point. The lead paragraph says what the system is, who the manual is for, links the
+  other manual of the pair, and gives the commit and date it was checked at, with "where this page
+  and the code disagree, the code is right".
+- "Start here" holds ten numbered facts that explain most of the system's behaviour.
+- Each section opens with one muted `why` line. Use `ul.rules` / `ol.rules` for lists and tables for
+  comparisons, since the search box filters list items and table rows.
+- Use `.key` for the one thing a section's reader must not miss and `.note` for a warning.
+- Draw an SVG diagram where a flow or a structure has three or more parts, using the classes the
+  template's comment lists so it follows light and dark mode.
+- Name each concept once and keep that name. Say what is not built as plainly as what is.
+- Leave out credentials, tokens, private hostnames, cloud account ids, profile names, bucket and
+  distribution ids, customer data and requirement text.
+
+## Keeping manuals current without being asked
+
+This skill only runs when invoked. To keep the manuals current on their own, the person can add a
+scheduled task that runs check mode weekly and update mode when it reports stale sections, or a line
+in the repository's CLAUDE.md asking agents to run update mode after changing a subsystem the manuals
+cover. Offer this once after creating manuals; set it up only if they agree.

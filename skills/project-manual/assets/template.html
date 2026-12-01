@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PROJECT}} Manual</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1b2430; --muted:#5b6777; --line:#e2e6ec;
+  --accent:#4338ca; --accent-soft:#ececfb; --warn:#b45309; --warn-soft:#fdf2e3;
+  --key:#0f766e; --key-soft:#e3f4f1; --code:#eef1f5; --codeink:#8a1f5c;
+  --n1:#e8effd; --n2:#e3f4f1; --n3:#fdf2e3; --n4:#f4e8fb; --n5:#fde8e8;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10151c; --panel:#171e28; --ink:#e6eaf0; --muted:#9aa6b6; --line:#273140;
+    --accent:#a5a1ff; --accent-soft:#1f2147; --warn:#f0b35a; --warn-soft:#2f2412;
+    --key:#34d3c1; --key-soft:#12302d; --code:#202a37; --codeink:#f3a6cf;
+    --n1:#18253f; --n2:#12302d; --n3:#2f2412; --n4:#2b1b3a; --n5:#3a1b1b;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code{background:var(--code);color:var(--codeink);padding:1px 5px;border-radius:5px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--code);border-radius:10px;padding:12px 14px;overflow:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0}
+pre code{background:none;padding:0;color:var(--ink)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:22px 16px;border-right:1px solid var(--line);background:var(--panel)}
+nav.side .brand{font-weight:700;font-size:17px;margin:0 0 4px}
+nav.side .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+nav.side input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;margin-bottom:12px}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side li a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+nav.side li a:hover{background:var(--accent-soft)}
+nav.side li a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{max-width:900px;padding:34px 28px 80px;margin:0 auto;width:100%}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:23px;margin:0 0 4px;line-height:1.25}
+h3{font-size:16px;margin:22px 0 6px;color:var(--accent)}
+.lead{color:var(--muted);margin:0 0 24px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin:0 0 22px}
+section .why{color:var(--muted);margin:0 0 14px;font-size:15px}
+.num{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;margin-right:8px;vertical-align:2px}
+ul.rules,ol.rules{margin:6px 0 0;padding-left:20px}
+ul.rules li,ol.rules li{margin:5px 0}
+ul.rules li ul{margin:4px 0;padding-left:20px}
+b{font-weight:650}
+.key{background:var(--key-soft);border-left:4px solid var(--key);border-radius:8px;padding:12px 16px;margin:14px 0}
+.key b.t{display:block;color:var(--key);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:15px}
+.note b.t{display:block;color:var(--warn);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.top10 ol{margin:8px 0 0;padding-left:22px}
+.top10 li{margin:6px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:14px}
+.flow span.s{background:var(--code);border-radius:8px;padding:3px 10px}
+.flow span.a{color:var(--muted)}
+.hidden{display:none!important}
+#count{font-size:12px;color:var(--muted);margin:-6px 0 10px}
+svg.diagram{width:100%;height:auto;margin:10px 0;display:block}
+svg.diagram text{font:12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+svg.diagram .box{stroke:var(--line);stroke-width:1.2}
+svg.diagram .lbl{fill:var(--muted);font-size:11px}
+svg.diagram .ln{stroke:var(--muted);stroke-width:1.3;fill:none}
+svg.diagram .back{stroke:var(--warn);stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+svg.diagram .bk{fill:var(--warn);font-size:11px}
+footer{color:var(--muted);font-size:13px;margin-top:30px}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav.side ol{display:flex;flex-wrap:wrap;gap:2px}
+  main{padding:22px 16px 60px}
+  section{padding:18px 16px}
+}
+@media print{nav.side{display:none}.layout{display:block}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="side" aria-label="Contents">
+  <p class="brand">{{PROJECT}} manual</p>
+  <p class="sub">{{REPO}} at <span data-manual="commit:{{REPO}}">{{COMMIT}}</span> · <span data-manual="date">{{DATE}}</span></p>
+  <input id="q" type="search" placeholder="Search the manual…" aria-label="Search the manual">
+  <p id="count" class="hidden"></p>
+  <ol id="toc">
+    <li><a href="#start">Start here</a></li>
+    <li><a href="#map">1. System map</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1>{{PROJECT}}: {{SUBTITLE}}</h1>
+<p class="lead">{{LEAD}}</p>
+
+<section id="start">
+  <h2>Start here</h2>
+  <p class="why">{{ONE_LINE}}</p>
+  <div class="key top10"><b class="t">Ten things to know first</b>
+  <ol>
+    <li>…</li>
+  </ol>
+  </div>
+</section>
+
+<section id="map">
+  <h2><span class="num">1</span>System map</h2>
+  <p class="why">…</p>
+  <!-- svg.diagram: boxes use rect.box with fill var(--n1..n5); text.lbl for small labels; path.ln for arrows; path.back + text.bk for return paths -->
+  <ul class="rules">
+    <li><b>…</b> …</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script type="application/json" id="manual-sources">
+{"generated": "{{ISO_DATE}}",
+ "repos": {"{{REPO}}": {"path": "{{PATH_FROM_MANUAL_TO_REPO}}", "commit": "{{COMMIT}}"}},
+ "sections": {"start": [], "map": []}}
+</script>
+
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  function spy(){
+    var y=window.scrollY+120,cur=secs[0];
+    secs.forEach(function(s){if(s.offsetTop<=y)cur=s});
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  var q=document.getElementById('q'),count=document.getElementById('count');
+  var items=[].slice.call(document.querySelectorAll('main ul.rules > li, main ol.rules > li, main table tr, main .top10 li'));
+  q.addEventListener('input',function(){
+    var t=q.value.trim().toLowerCase(),n=0;
+    items.forEach(function(el){
+      var isHead=el.tagName==='TR'&&el.querySelector('th');
+      if(!t){el.classList.remove('hidden');return}
+      var hit=isHead||el.textContent.toLowerCase().indexOf(t)>-1;
+      el.classList.toggle('hidden',!hit);if(hit&&!isHead)n++;
+    });
+    count.classList.toggle('hidden',!t);
+    count.textContent=n+' match'+(n===1?'':'es');
+  });
+})();
+</script>
+</body>
+</html>
