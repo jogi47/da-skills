@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{PROJECT}} Manual</title>
+<title>{{PROJECT}} {{KIND_TITLE}}</title>
+<!-- KIND / KIND_TITLE: "developer manual" / "Developer Manual", "product manual" / "Product Manual",
+     or for a tool's product manual "user guide" / "User Guide". The sources block is added by
+     `manual_sources.py init`, not written by hand. -->
+
 <style>
 :root{
   --bg:#f7f8fa; --panel:#ffffff; --ink:#1b2430; --muted:#5b6777; --line:#e2e6ec;
@@ -84,7 +88,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 <div class="layout">
 
 <nav class="side" aria-label="Contents">
-  <p class="brand">{{PROJECT}} manual</p>
+  <p class="brand">{{PROJECT}} {{KIND}}</p>
   <p class="sub">{{REPO}} at <span data-manual="commit:{{REPO}}">{{COMMIT}}</span> · <span data-manual="date">{{DATE}}</span></p>
   <input id="q" type="search" placeholder="Search the manual…" aria-label="Search the manual">
   <p id="count" class="hidden"></p>
@@ -119,12 +123,6 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 
 </main>
 </div>
-
-<script type="application/json" id="manual-sources">
-{"generated": "{{ISO_DATE}}",
- "repos": {"{{REPO}}": {"path": "{{PATH_FROM_MANUAL_TO_REPO}}", "commit": "{{COMMIT}}"}},
- "sections": {"start": [], "map": []}}
-</script>
 
 <script>
 (function(){

@@ -76,9 +76,9 @@ link to the developer manual for the why.
 
 | Section | Answers | Usual sources |
 | --- | --- | --- |
-| Start here | What the tool does for you and the five things you do most | README, CLI definitions |
+| Start here | The ten facts a user needs, including the five things you do most | `"summary"` |
 | Setup | What to install, log in to and configure before the first use | README, doctor or setup command |
-| A first piece of work | One task from start to result, step by step | the main commands |
+| A first piece of work | One task from start to result, step by step; this is the user guide's worked example | the main commands |
 | Screens or views | What each screen or tab shows and each button does | dashboard or UI code |
 | Commands | Every command a user runs, with an example and what it prints | CLI definitions |
 | Reading the result | What the outputs mean (statuses, reports, pages) and how to act on each | output and status code |

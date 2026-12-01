@@ -42,7 +42,9 @@ Manuals to match in tone and depth (all three carry a sources record):
 | Refresh, update or "bring up to date" the manuals | Update |
 | Know whether the manuals are still right, without changing them | Check |
 
-If only one of the pair exists, update it and create the other. A single manual under an older name
+If only one of the pair exists, update it and create the other. When the existing one is up to date,
+its only change is the link to the new manual in its lead: validate it and run the writing checker,
+but do not stamp it. A single manual under an older name
 (`<project>-manual.html`) is the developer manual unless it is plainly written for users: rename it
 (`git mv` when the folder is tracked) and say so in the report.
 
@@ -57,7 +59,7 @@ prints one JSON value.
 | `manual_sources.py check <page> [--full]` | Per repository: first-parent commits since the recorded one, the stale sections and their files, summary sections to re-read, uncovered files grouped by folder |
 | `manual_sources.py validate <page>` | The block, the page's sections, the contents links and every source agree with each other and with the repositories |
 | `manual_sources.py stamp <page>` | Validates, then records each repository's HEAD and today's date in the block and the visible spans |
-| `render.py <page> <out-folder>` | Screenshots the whole page with headless Chrome and cuts it into readable pieces |
+| `render.py <page> <out-folder> [--height N]` | Screenshots the page with headless Chrome (16000 px tall by default) and cuts it into 4000 px pieces; check that part-0 starts at the page title, and raise `--height` if the last piece ends mid-content |
 
 `stamp` and `init` rewrite the file outside the Edit tool, so Read the page again before the next
 Edit. Edit the sources block itself with the Edit tool like any other text; never patch it with an
@@ -75,7 +77,7 @@ ad-hoc script.
  "sections": {
   "payments": ["backend:route-services-models/**/payments/", "backend:utils/lib/stripe*.js"],
   "example": [],
-  "open": "summary"
+  "start": "summary"
  }}
 ```
 
@@ -87,18 +89,20 @@ ad-hoc script.
   trailing `/` means everything under that folder (`src/*/models/` works). Keep them tight: a section
   that lists `src/` goes stale on every commit. For a product manual, list the backend handlers that
   hold the rules plus each client's folder for that area's screens; leave shared UI component folders
-  out, since they touch every section.
+  out, since they touch every section. When one file holds every screen (a single-page dashboard),
+  list it on each screen section and accept that `check` flags them together; re-read them together.
 - **Only files Git tracks can be sources**, because only they show up in a diff. A gitignored or
   untracked doc can be cited in the page's text, not listed here; `validate` says when this happens.
 - **`[]`** marks a snapshot (a worked example, a recorded run) that no code change makes stale.
-- **`"summary"`** marks a section that sums up the others (start here, open points, glossary, limits,
-  sharp edges). `check` lists these for a re-read whenever anything changed.
+- **`"summary"`** marks a section that sums up the others (start here, open points, glossary, sharp
+  edges). `check` lists these for a re-read whenever anything changed. A limits section is not a
+  summary: give it the files that hold its constants, so a changed number shows up in the diff.
 - **`ignore`** adds to the built-in list of files that never count as uncovered (tests, lock files,
   translation catalogues, native build folders, images, CI config).
 - **Visible stamps.** Each repository needs a `<span data-manual="commit:<key>">` and the page needs
   at least one `<span data-manual="date">` (add `data-format="short"` for "Dec 2026" in a narrow
-  place). Put them in the sidebar subtitle, the lead paragraph and the footer; `stamp` rewrites
-  every one of them.
+  place). Put them at least in the sidebar subtitle and the footer, and use spans (not plain text)
+  wherever else the page names its commit or date, since `stamp` rewrites only spans.
 
 ## Create
 
@@ -107,17 +111,24 @@ Do the reading once and write both manuals from it. Most facts feed both, seen f
 1. **Pick each manual's sections** from `references/manual-types.md`. Drop what is thin for this
    project; add a section for any subsystem the lists do not name.
 2. **Read before writing.** README, CLAUDE.md, design docs and entry points first. For more than a
-   small codebase, send read-only `sonnet-scout` subagents one area each, using the scout brief below,
-   and spot-check their main claims in the code yourself before you write them down.
+   small codebase, send read-only `sonnet-scout` subagents one area each and spot-check their main
+   claims in the code yourself before you write them down. For the developer manual, ask scouts for
+   how each area works; for the product manual, ask for what a user meets (labels, buttons,
+   confirmations, limits, error text), each with `file:line`, and nothing about internals. A UI
+   file too big to read whole: grep it for headings, tab names and button labels first, then read
+   the render functions those point to.
 3. **Check every claim against the code.** Where a doc and the code disagree, the code wins, and the
    developer manual says so in its sharp-edges section. Numbers (limits, timeouts, retries, fees,
    defaults) come from constants in the code. A value set by environment configuration or a schedule
    held outside the repositories is written as such, never as a fixed fact.
-4. **Find a worked example.** A real record (a run, a request, a ticket's path through the system)
-   read end to end makes the rest concrete.
-5. **Write both pages** from `assets/template.html`, keeping its CSS and script. The product manual
-   describes what a user sees and does, screen by screen or command by command, and names the role
-   that can do it; it mentions code only where a reader needs a name to search for.
+4. **Find a worked example** for the developer manual: a real record (a run, a request, a ticket's
+   path through the system) read end to end. The product manual's example is its "first piece of
+   work" section; it links to the developer manual's example rather than retelling it.
+5. **Write both pages** from `assets/template.html`, keeping its CSS and script, and run the writing
+   checker as soon as the text is written. The product manual describes what a user sees and does,
+   screen by screen or command by command, and names the role that can do it; it mentions code only
+   where a reader needs a name to search for. Repeat a number in both manuals when the user meets it
+   on screen; for the reason behind it, link to the developer manual.
 6. **Add the sources block**: `init` with every repository, then fill each section's sources with
    the Edit tool, and add the visible stamps.
 7. **Finish each page:** `validate`, the writing checker, `render.py` (read every piece; fix

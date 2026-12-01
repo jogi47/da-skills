@@ -43,7 +43,8 @@ for i, top in enumerate(range(0, args.height, args.piece)):
     height = min(args.piece, args.height - top)
     # sips ignores a crop that ends exactly on the image's bottom edge and returns the whole image,
     # so the last piece starts one pixel higher.
-    offset = top - 1 if top + height >= args.height and top > 0 else top
+    # It also treats an offset of 0 as "no offset" and centres the crop, so the first piece starts at 1.
+    offset = top - 1 if top + height >= args.height and top > 0 else max(top, 1)
     subprocess.run(["sips", "-c", str(height), str(args.width), "--cropOffset", str(offset), "0", full, "--out", part],
                    capture_output=True, check=False)
     parts.append(part)
