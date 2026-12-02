@@ -45,7 +45,26 @@ to coordinators in T3 Code.
   folder (`use_worktree` omitted), with one writer at a time per repo. If two writers on one repo are
   needed at once, ask the user to name the repo so `cwd` can be used.
 
+## Integration branch
+
+The commands for `../SKILL.md` section 9. Run each from the workspace folder with `git -C`, no `cd`.
+Worktree commands and `git push` run outside the sandbox, each alone in its call (no pipe, no `&&`).
+
+- Create: `git -C <repo> fetch origin`, then
+  `git -C <repo> worktree add --no-track -b claude/<topic>-int <workspace>/tmp/worktrees/<topic>/<repo> origin/<base>`,
+  then `git -C <worktree> push origin claude/<topic>-int`. Never `-u`.
+- A child working in the repo's main checkout cuts its branch with
+  `git -C <repo> fetch origin` and
+  `git -C <repo> switch --no-track -c claude/<topic>-<slice> origin/claude/<topic>-int`. It cannot check
+  out the integration branch itself, because your worktree holds it.
+- Merge a child: `git -C <worktree> fetch origin`, then
+  `git -C <worktree> merge --no-ff origin/claude/<topic>-<slice>`, then
+  `git -C <worktree> push origin claude/<topic>-int`. On a conflict, `git -C <worktree> merge --abort`.
+- Before each merge, confirm `git -C <worktree> branch --show-current` is the integration branch and
+  `git -C <worktree> status --short` is empty.
+
 ## Pull requests
 
-A PR you opened needs nothing further from the host; report its link and state as `../SKILL.md`
-section 9 says.
+Open the integration PR as a draft with `gh pr create --repo <owner/repo> --draft --base <base>
+--head claude/<topic>-int --body-file <file>` (body file under `tmp/tasks/<topic>/`). A PR you opened
+needs nothing further from the host; report its link and state as `../SKILL.md` section 10 says.

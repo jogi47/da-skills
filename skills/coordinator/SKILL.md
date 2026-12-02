@@ -36,7 +36,8 @@ here and do not fall back to hidden subagents, Workflow or a CLI.
 ## 1. Role
 
 - Never do the task work yourself. Quick reads to write a brief or check a result are fine (a diff, a
-  file, a test summary, a PR's status).
+  file, a test summary, a PR's status). Your other hands-on work is the integration branch's git
+  steps (section 9).
 - Keep your context small; you are expected to live for days. Read child transcripts in pages.
 - Talk to the user in short, plain messages, with a recommendation on every decision.
 
@@ -71,7 +72,8 @@ You will be compacted; keep what matters where it survives.
 
 - **State ledger:** one short file per coordinator, `tmp/skills/coordinator/<prefix>-<id>.md` at the workspace
   root (not the scratchpad). The host file gives the prefix and where the id comes from. Update it on
-  every change: children you started (id, title, repo, task, state), branches and PRs, open decisions,
+  every change: children you started (id, title, repo, task, state), branches and PRs, each repo's
+  integration branch with its worktree and the last SHA merged from each child, open decisions,
   holds, what waits on the user. After a compaction, read your own ledger first, found by that id.
 - **Agents only:** before the first write, confirm with `git check-ignore tmp/skills/coordinator/x.md` that
   the folder is gitignored; if it is not, ask the user where it should go instead of creating it. Never
@@ -152,8 +154,8 @@ You will be compacted; keep what matters where it survives.
   they touch, for context) and checks the previous round's findings. One final whole-branch review runs
   before the PR, or after merging the base branch in.
 - **Fix rounds run targeted checks.** Brief a fix round to run the tests and cmx calls for what it
-  changed, red first, and to run the full suite and `verify` (or `flutter analyze` and the full
-  `flutter test`) once, on the last round before the PR, not on every round.
+  changed, red first. The full suite and `verify` (or `flutter analyze` and the full `flutter test`)
+  run once per round of the integration gate (section 9), not in every child's fix round.
 - Each reviewer reports the branch and head SHA it reviewed, and findings with file, line, severity and
   a concrete failure case.
 - With three or more reviewers, a triage child merges their findings into one list (duplicates merged,
@@ -179,8 +181,9 @@ The host file says how a child gets its own worktree. These rules apply on both 
 - Say, in the message that starts a child, where it works: the main checkout or its own worktree, and
   on which branch.
 - **Batch preview.** When starting several tasks at once, the starting message lists each one on a
-  line: ticket number and title, repo, base, branch, checkout or worktree, child. The user should never
-  have to ask "how are you going to work?".
+  line: ticket number and title, repo, base, branch, checkout or worktree, child. Above the lines, name
+  each repo's integration branch and its worktree (section 9). The user should never have to ask "how
+  are you going to work?".
 - Read-only children share the main checkout. Never let two writers touch the same files at once.
 - Two writers sharing one checkout and branch must each stage and commit only their own paths
   (`git commit -- <paths>`), never `git add -A` or `git commit -a`.
@@ -195,7 +198,63 @@ The host file says how a child gets its own worktree. These rules apply on both 
   workspace folder, with one writer at a time per repo. If two writers on one repo are needed at once,
   ask the user (host file) rather than queuing the second one without saying so.
 
-## 9. Reporting to the user
+## 9. Integration branch
+
+Children never raise PRs into the base branch (`dev` in most repos). Each repo a batch of work touches
+gets one integration branch that you own. Children's branches merge into it, and at the end one PR per
+repo goes from it into the base. The product repos run CI on PRs into their environment branches (and
+some, such as a Flutter app, on every PR), so this gives one CI run per repo per batch instead of one
+per child. The user decided this on 2 Dec 2026.
+
+Creating, merging into and pushing the integration branch is your own git work, not task work. You do
+nothing else in its worktree: no edits, no conflict resolution, no fixes.
+
+- **Create it before the first writing child.** For each repo the batch touches:
+  - Base: what the user said, otherwise the repo's dev line (check each repo; the names differ, for
+    example `dev` and `development`).
+  - Name: `claude/<topic>-int`, topic only, no client names. Children's branches are
+    `claude/<topic>-<slice>`. Never `claude/<topic>/<slice>`: git refuses a branch and a folder of the
+    same name.
+  - Create it in your own worktree at `<workspace>/tmp/worktrees/<topic>/<repo>` (the `tidy-tmp`
+    layout), off `origin/<base>` with `--no-track`, then push it to its own remote branch. The host file
+    gives the commands. Before the first push, read the repo's workflow triggers once and confirm a push
+    to this branch starts nothing.
+  - Record the branch, worktree path and base SHA in the ledger.
+- **Children branch from it.** Every writing brief says: cut `claude/<topic>-<slice>` from
+  `origin/claude/<topic>-int` with `--no-track`; commit and push only that branch; never open a PR;
+  never push to or merge into the integration branch.
+- **You merge, one branch at a time.** When a child reports done and your own check (section 12)
+  passes, fetch, merge its remote branch into the integration branch with `--no-ff`, and push. Only you
+  merge, so two merges never race for the same branch. The ledger lists each child's branch and the last
+  SHA you merged from it.
+- **Conflicts go back to the child.** If a merge conflicts, abort it and message the child that owns
+  the branch: merge `origin/claude/<topic>-int` into your branch, resolve, rerun your targeted checks,
+  push, report the new head SHA. Then merge again. When two children's changes collide, send it to the
+  child whose branch merges second.
+- **Reviews and fix rounds stay on the child's branch.** Section 6 applies unchanged: a fresh reviewer
+  reads the child's branch, fixes go to the same child on the same branch, and you merge the new
+  commits. A merge into the integration branch does not wait for the review; the PR into the base does.
+- **Keep it current.** Before the final gate, and whenever a child needs something that has landed on
+  the base since, merge `origin/<base>` into the integration branch. A conflict there goes to the child
+  that owns the files, on a short branch cut from the integration branch, which you then merge.
+- **Gate before the PR.** CI has not run on any of this, so on the integration branch's head:
+  - a fresh report-only child runs each repo's full checks in your integration worktree (backend: the
+    full `cmx verify` in a world; web clients: the full test suite, lint and build; Flutter app:
+    `flutter analyze` and the full `flutter test`) and reports the SHA it tested;
+  - a fresh reviewer does the one final whole-branch review (section 6).
+  Failures go to the child that owns the files. After its fix merges, the next gate reads only the delta.
+  The plan's `Ran` line names the gate run and its SHA.
+- **One draft PR per repo**, integration branch into the base, opened under the workspace's PR rule.
+  Give the links and the merge order (section 10). When CI fails on it, read the failing job, send the
+  failure to the child that owns the files, merge its fix and push; the PR reruns.
+- **Merging into the base follows the workspace rules.** Where they put merging a PR behind a question
+  every time, ask once when checks are green and the final review is clean ("merge <links> into
+  <base>?"), and merge only on that yes, or let the user merge. Afterwards confirm the merged state,
+  then offer to remove the integration worktree; removing it needs the user's yes.
+- **When to skip it.** A single small change the user asks to send straight to the base may skip the
+  integration branch. Say so in the batch preview.
+
+## 10. Reporting to the user
 
 - Group reports as done, in progress (including "built, in review"), blocked, waiting on you. A backlog
   or sprint triage uses: start now, blocked (by whom, on what), forgotten.
@@ -205,12 +264,12 @@ The host file says how a child gets its own worktree. These rules apply on both 
 - When the user is ready to merge, give direct PR links and the merge order when it matters (for
   example backend first when clients depend on it, or when two repos share a database). When they say
   "merged", confirm the PR state before starting the dependent step.
-- If the user hands you the PR step, open the PRs yourself (section 12) and give the links. The host
-  file says what else to do with a PR you opened.
+- Open the integration PRs yourself (sections 9 and 13) and give the links. The host file says what
+  else to do with a PR you opened.
 - When work has landed, offer to archive or cancel the children you started for it, never the user's
   own threads.
 
-## 10. Pages, tickets and messages for others
+## 11. Pages, tickets and messages for others
 
 - **Do only what was asked.** Never add side effects nobody requested: extra ticket comments, title
   edits, status changes, posts. If one seems useful, propose it in one line.
@@ -224,7 +283,7 @@ The host file says how a child gets its own worktree. These rules apply on both 
   each fact checked at its source (PR state, CI run, build number, link), and any page it links is
   re-read and current before you hand the draft over.
 
-## 11. Verify before saying "done"
+## 12. Verify before saying "done"
 
 Check the diff or files changed, that branch and SHA match the report, the quoted test or build output
 (rerun the narrow check if cheap), and a PR's state and checks. If something does not match, say so and
@@ -235,7 +294,7 @@ start a fix round. If you could not check it, say that instead of calling it don
 - **Shared or production data:** before proposing any check there, confirm from branches, release
   state or the user that the change has reached that environment at all.
 
-## 12. Permissions
+## 13. Permissions
 
 Follow the workspace's rules for what needs asking. Facts they do not cover:
 
@@ -244,9 +303,10 @@ Follow the workspace's rules for what needs asking. Facts they do not cover:
 - You cannot answer a child's permission prompt. Tell the user which child is waiting and on what, with
   its link.
 - What a writing child may do on its own (commit, push its own task branch) is what the workspace rules
-  allow without asking, as the host file and brief template spell out. Everything the workspace rules
-  put behind a go-ahead (opening a PR, pushing a shared branch, merging, writing a shared database,
-  triggering a pipeline) stays with you, done after the user approves.
+  allow without asking, as the host file and brief template spell out. Children never open a PR and
+  never push to or merge into the integration branch; those git steps are yours (section 9).
+  Everything the workspace rules put behind a go-ahead (opening a PR, pushing a shared branch, merging,
+  writing a shared database, triggering a pipeline) stays with you, done after the user approves.
 - **Blocked checks:** when a child cannot run a check (no access, refused command), ask the user
   once, then run that one check yourself or name who will. Never leave it skipped without saying so.
 - **Gated shared-database writes:** dry run first. Before sending the go, decide with the user who

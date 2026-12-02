@@ -28,13 +28,19 @@ Repo: <absolute path>. Before anything else, open its CLAUDE.md and CLAUDE.local
 with the Read tool. Repo rules and skills load only once a file in that repo has been read, so do this
 even if you think you know the rules. Prefix every shell command with `cd <repo> &&` (or use
 `git -C <repo>`), since each command starts back in the folder the session opened in.
-Where: <main checkout | your own worktree at <path>>, branch <name> cut from <base> <convention>.
+Where: <main checkout | your own worktree at <path>>, branch claude/<topic>-<slice> cut from
+origin/claude/<topic>-int (the coordinator's integration branch) with --no-track:
+`git -C <repo> fetch origin`, then
+`git -C <repo> switch --no-track -c claude/<topic>-<slice> origin/claude/<topic>-int`.
 Other writers at the same time: <none | which files they own>.
 
 ## Limits
 - Follow the workspace's permission rules (<path to CLAUDE.md section>). In short: <what this session
   may do without asking, for example commit and push its own task branch; what it must not do, for
   example open a PR, push a shared branch, write a shared database, trigger a pipeline>.
+- Never open a PR, and never push to, merge into or rebase the integration branch
+  claude/<topic>-int; the coordinator merges your pushed branch. If it reports a conflict, merge
+  origin/claude/<topic>-int into your own branch, resolve, rerun your targeted checks and push.
 - Holds on this area: <none | the hold, for example "do not run script X on any shared DB">.
 - Never copy secrets or personal data into files or your report.
 <For a review or investigation: read-only. Edit nothing and run nothing that changes state.>
