@@ -67,8 +67,11 @@ az devops invoke --org https://dev.azure.com/Tappable --area wit --resource atta
   --api-version 7.1 --accept-media-type application/octet-stream --out-file tmp/skills/ado-work-items/att-<id>/<guid>.png
 ```
 
-Download was checked on Clubmatch on 19 Nov 2026. Uploading an image was not tried; do not promise a
-screenshot on a comment. Screenshots may show member data: keep them in `tmp/skills/ado-work-items/`, never in a
+Download was checked on Clubmatch on 19 Nov 2026. **Uploading an image does not work from here** (tried 2 Dec 2026):
+`az devops invoke --resource attachments --http-method POST --in-file <png>` fails with "Unable to decode file ... with
+'utf-8' encoding", because `invoke` only sends text bodies, and `az rest` with a bearer token is ruled out (see Gotchas).
+Do not promise a screenshot on a ticket or a comment. Give the user the local file paths and ask them to drag the
+images onto the ticket's Attachments tab. Screenshots may show member data: keep them in `tmp/skills/ado-work-items/`, never in a
 repo, a plan or a page, and delete them when done.
 
 ## Posting a comment, only when asked
