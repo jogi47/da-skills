@@ -33,6 +33,8 @@ origin/claude/<topic>-int (the coordinator's integration branch) with --no-track
 `git -C <repo> fetch origin`, then
 `git -C <repo> switch --no-track -c claude/<topic>-<slice> origin/claude/<topic>-int`.
 Other writers at the same time: <none | which files they own>.
+Device or browser host you own: <none | the simulator, emulator serial, local server or browser host
+this session may drive; use your own browser tab and touch no other>.
 
 ## Limits
 - Follow the workspace's permission rules (<path to CLAUDE.md section>). In short: <what this session
