@@ -267,7 +267,7 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
 - Open the integration PRs yourself (sections 9 and 13) and give the links. The host file says what
   else to do with a PR you opened.
 - When work has landed, offer to archive or cancel the children you started for it, never the user's
-  own threads.
+  own threads. Before archiving, ask each one to stop what it left running, and list anything kept.
 
 ## 11. Pages, tickets and messages for others
 
