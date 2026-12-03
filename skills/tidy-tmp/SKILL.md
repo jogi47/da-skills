@@ -1,6 +1,7 @@
 ---
 name: tidy-tmp
 description: "Keep a project's gitignored tmp/ folder in one fixed layout and clean it: remove finished git worktrees, old task files and leftovers, and point skills that write to tmp/ at the right subfolder. Use when asked to clean up tmp/, worktrees or scratch files, and whenever you are about to write a file into a project's tmp/ folder and need to know where it goes."
+disable-model-invocation: true
 ---
 
 # Tidy tmp/
