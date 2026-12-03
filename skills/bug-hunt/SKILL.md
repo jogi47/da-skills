@@ -100,14 +100,51 @@ unreachable with that reason. Never fall back to another browser or device to fi
    careful tester tries: empty and invalid input, going back, refreshing mid-flow, double submits, a
    role with fewer permissions, a second club or account, long text, small screens, slow or failed
    network where the stack can simulate it.
-4. Decide the stack once (the run skill) and whether children can run at the same time. Parallel
-   children are safe only when each has its own sign-in state: separate browser hosts per child (an
-   isolated session's per-runner URLs), or separate devices. On a shared standing run with one browser
-   origin, run one browser child at a time. Never more than three children at once.
+4. Decide the stacks and data (section 3a) and which children run at the same time. Never more than
+   three children at once.
 5. Show the user the plan in one short message: the areas, one line each (surface, role, journeys,
-   child count, parallel or one after another), the stack and the run folder. Then start. The user's
+   stack, accounts, parallel or one after another), the stacks and the run folder. Then start. The user's
    request to run the hunt is the go-ahead; ask only when the plan needs something the workspace rules
    put behind a question (a shared environment, a database write outside the local stack).
+
+## 3a. Stacks and data
+
+**The lead owns every stack.** You start, reuse, restart and stop every server, test session, world,
+simulator and emulator, and you choose the seed. Children never start, stop, restart or reseed
+anything; a child that finds its stack down reports "blocked" and you fix it. This keeps one owner for
+clean-up and for the machine's limits, and keeps children (on a small model, often in a sandbox that
+refuses the session tools) to using the product.
+
+**Which stack.** The project's run skill decides, and a bug hunt is an independent test pass with a
+written report, not a check of your own change. Where the run skill has a row for that (for example
+Clubmatch's `local-run`: "an independent test pass with a written report" → an isolated test session),
+take it. A standing run on the developers' own local data is used only when the user asks for it; then
+the report's `run.stack` says "standing local data, not seeded, not reproducible", and checks that need
+fixtures the standing data lacks are "unreachable".
+
+**Isolation, from cheapest to strongest.** Pick per area, write the choice in the ledger:
+
+| Level | What the child gets | Use when |
+|---|---|---|
+| Shared stack, own host and own accounts | One isolated session (or the standing run) for several children. Each child gets its own browser host (a session's per-runner URL, child N on runner N) and its own seeded accounts that no other child and no confirmation step uses | The default. Areas that read or change only their own accounts' data |
+| Own stack | A separate session for that child, with its own database, seed profile and modules, settings and device | The area needs a different seed or modules, a setting (`--set`), payment or provider targets, a mobile device, or it uses up fixtures other areas need (a booking slot, a competition round, a one-time code) |
+
+- **Own accounts always.** Two children signed in as the same user on different hosts still share that
+  user's data, and some projects allow one login per user (a second sign-in signs the first out). Give
+  each parallel child different login keys, taken from the credentials file (pool players, seed
+  players, extra roles), and list them in its brief.
+- **Fit the machine.** Count the stacks against the run skill's limits before starting them (for
+  Clubmatch, `test-session`'s `where-to-run.md`: a worker Mac carries two sessions, one with a mobile
+  device; this Mac is short on memory). Start only what fits; queue the rest and say so in the plan.
+- **Seed for the hunt, not for one check.** Take the run skill's default seed for manual testing (for
+  Clubmatch, the `full` profile) unless an area needs modules beyond it. Before briefing, prove each
+  area's preconditions on the stack (an API or database read) and write the ids into the brief; a
+  missing state is a seed gap, decided before the child starts.
+- **Record the stack** in the ledger and the report: stack kind, session ids, seed profile and
+  modules, settings, checkout paths and commit SHAs.
+- **At the end,** once the report is rendered (its screenshots are embedded, so the stacks' data is
+  not needed), stop every stack you started as the run skill says (for example `agent-test owned`, then
+  `stop --discard`), and say what you kept running and why.
 
 ## 4. Run folder and ledger
 

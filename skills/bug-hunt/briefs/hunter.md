@@ -18,17 +18,21 @@ has been read):
 They win over this brief where they differ, except that you never change code, config or data
 outside what the steps below need.
 
-## Stack (already running; do not start, stop or restart it)
-- Stack: <standing run | session id | world name>, from the project's run skill.
-- URLs: <client URL(s) for this child only>, API: <url>, device: <simulator name / emulator serial / none>.
+## Stack (the lead owns it: never start, stop, restart or reseed anything)
+- Stack: <standing run | session id | world name>, seed <profile + modules>, settings <none | list>.
+- Your browser host: <this child's own URL only, for example the session's runner URL>. API: <url>
+  (for calls only, never in the browser). Device: <simulator name / emulator serial / none>.
 - Commits under test: <repo: full SHA, one per line>.
-- If something is down, stop and report "blocked: <what>" instead of starting anything.
+- If something is down or a login is refused, stop and report "blocked: <what>". Do not start,
+  restart or repair anything yourself.
 
 ## Sign in
-- Login key(s): <role → key, never a password>.
-- How: <the project's login helper command, exactly; it fills the form without showing the password>.
+- Your accounts: <role → login key, never a password>. No other child uses them; use no other.
+- How: <the project's login helper command for this stack, exactly; it fills the form without
+  showing the password>.
 - Work in your own browser tab (create it first and pass its id on every call). Never use another tab.
 - Other children at the same time: <none | which, and which hosts they use>. Keep to your own host.
+- Preconditions the lead has checked on this stack: <ids and states your journeys start from>.
 
 ## Area and journeys
 Area: <name>. Feature map entries: <absolute paths>. Known traps there are not new bugs.
