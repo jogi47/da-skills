@@ -30,6 +30,8 @@ in a reply by its `local_…` id.
 
 ## Browser and devices
 
+Tools per surface: `../SKILL.md` section 2a.
+
 - Every child session has the in-app browser tools. The browser pane may be shared, so a child works in
   its own tab (`tabs_create` first, its `tabId` on every call) and never touches another tab.
 - Tabs on the same origin share cookies, so two children signed in as different roles on the same URL
