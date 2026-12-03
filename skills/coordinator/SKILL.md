@@ -52,7 +52,9 @@ here and do not fall back to hidden subagents, Workflow or a CLI.
 ## 3. Opening move
 
 1. Read the workspace's `CLAUDE.md` and `CLAUDE.local.md` (if present) so every brief carries their
-   rules. List this workspace's children (host file: the listing tool, every page). That gives your own
+   rules, and its `.claude/coordinator-profile.md`: the repo's branch rules, worktree setup, PR command,
+   targeted and gate checks, and shared services. If there is no profile, ask the user for what a batch
+   needs and offer to write one. List this workspace's children (host file: the listing tool, every page). That gives your own
    id and the live ids the ledger cleanup needs; this runs even when steps 2 and 3 are skipped. Then run
    the ledger cleanup and create your own empty ledger (section 4). After a compaction, read your own
    ledger instead; never another coordinator's.
