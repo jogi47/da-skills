@@ -1,0 +1,95 @@
+/* Tappable document style, taken from the Clubmatch Club Onboarding overview v6
+   (references/v6-original.html), which follows the tappable.co.uk site.
+   The @page margin boxes and the font block are injected by build_doc.py,
+   because they carry per-document text (title, footer) and the font source. */
+:root { --ink:#191A1A; --body:#3D4042; --muted:#64676A; --line:#D2D5D6; --soft:#F4F5F5; --pink:#EC185E; --yellow:#FDEA06; }
+* { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+html, body { margin:0; }
+/* font-optical-sizing:none: the bundled InterVariable has an optical-size axis, and with it on
+   the browser picks a tighter display cut for big type, so headings no longer matched v6 */
+body { font-family:Inter, Arial, sans-serif; font-optical-sizing:none; color:var(--body); font-size:10.5pt; line-height:1.6; letter-spacing:-0.005em; }
+
+/* Cover: dark, pink glow, yellow highlight, like the tappable.co.uk hero */
+.cover { height:297mm; width:210mm; background:var(--ink); color:#fff; position:relative; overflow:hidden; page-break-after:always;
+  padding:26mm 22mm; display:flex; flex-direction:column; }
+.cover::before { content:""; position:absolute; right:-80mm; top:-60mm; width:190mm; height:190mm; border-radius:50%;
+  background:radial-gradient(circle, rgba(236,24,94,.5) 0%, rgba(236,24,94,.15) 35%, rgba(25,26,26,0) 68%); }
+.cover::after { content:""; position:absolute; left:0; right:0; bottom:0; height:14mm; background:var(--pink); clip-path:polygon(0 60%,100% 0,100% 100%,0 100%); }
+.brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:15pt; letter-spacing:-0.02em; color:#fff; position:relative; z-index:1; }
+.brand .mark { width:26px; height:26px; }
+.cover .eyebrow { margin-top:auto; position:relative; z-index:1; font-size:11pt; font-weight:600; color:var(--yellow); text-transform:uppercase; letter-spacing:.14em; }
+.cover h1.title { position:relative; z-index:1; color:#fff; font-size:38pt; line-height:1.08; font-weight:600; letter-spacing:-0.03em; margin:6mm 0 8mm; max-width:150mm; }
+.cover h1.title em { font-style:normal; font-weight:400; color:var(--yellow); }
+.cover .sub { position:relative; z-index:1; font-size:14pt; color:#F2F2F2; max-width:150mm; margin:0 0 30mm; }
+.cover .meta { position:relative; z-index:1; font-size:11pt; font-weight:500; color:#E6E7E8; border-top:1px solid rgba(255,255,255,.35); padding-top:5mm; margin-bottom:10mm; }
+
+/* No-cover title block, for short notes: same type, no dark page */
+.titleblock { margin:0 0 10mm; padding-bottom:5mm; border-bottom:2px solid var(--ink); }
+.titleblock .brand { color:var(--ink); font-size:12pt; margin-bottom:8mm; }
+.titleblock .brand .mark { width:20px; height:20px; }
+.titleblock .eyebrow { font-size:9.5pt; font-weight:700; color:var(--pink); text-transform:uppercase; letter-spacing:.14em; }
+.titleblock h1.title { font-size:26pt; line-height:1.1; margin:2mm 0 3mm; }
+.titleblock h1.title em { font-style:normal; color:var(--pink); }
+.titleblock .sub { font-size:12pt; color:var(--body); margin:0 0 3mm; }
+.titleblock .meta { font-size:9.5pt; font-weight:500; color:var(--muted); }
+
+/* Body */
+section.h1 { display:flex; align-items:baseline; gap:12px; margin:12mm 0 4mm; padding-bottom:3mm; border-bottom:2px solid var(--ink); break-after:avoid; }
+main > section.h1:first-child { margin-top:0; }
+.num { font-size:11pt; font-weight:700; color:var(--pink); }
+h1 { font-size:21pt; font-weight:600; color:var(--ink); margin:0; letter-spacing:-0.025em; line-height:1.15; }
+h2 { font-size:12.5pt; font-weight:600; color:var(--ink); margin:7mm 0 2mm; letter-spacing:-0.01em; break-after:avoid; }
+h2 span.n { color:var(--pink); font-weight:600; margin-right:9px; }
+h3 { font-size:10.5pt; font-weight:600; color:var(--ink); margin:5mm 0 1.5mm; break-after:avoid; }
+p { margin:0 0 3.2mm; orphans:3; widows:3; }
+strong { color:var(--ink); font-weight:600; }
+a { color:var(--pink); text-decoration:none; border-bottom:1px solid rgba(236,24,94,.35); }
+code { font-family:Consolas, monospace; font-size:9pt; background:var(--soft); padding:0 4px; border-radius:3px; }
+pre { background:var(--soft); border-left:3px solid var(--pink); padding:3mm 4mm; margin:0 0 4mm; border-radius:0 4px 4px 0;
+  white-space:pre-wrap; break-inside:avoid; }
+pre code { background:none; padding:0; font-size:8.5pt; line-height:1.5; }
+ul, ol { margin:0 0 4mm; padding:0; list-style:none; }
+li { break-inside:avoid; }
+li > p { margin:0; }
+ul li { position:relative; padding-left:16px; margin-bottom:1.6mm; }
+ul li::before { content:""; position:absolute; left:2px; top:.62em; width:6px; height:6px; background:var(--pink); transform:rotate(45deg); }
+.lbl { color:var(--ink); font-weight:600; }
+/* Numbered steps: black circles. The number is a real element (added by build_doc.py),
+   so it reads in order in the PDF's text layer */
+ol > li { display:flex; gap:10px; margin-bottom:2mm; }
+.olnum { flex:0 0 20px; height:20px; border-radius:50%; background:var(--ink); color:#fff; font-size:8pt; font-weight:600;
+  display:flex; align-items:center; justify-content:center; margin-top:1px; }
+ol > li > div { flex:1; min-width:0; }
+li ul, li ol { margin:1.6mm 0 0; }
+
+/* separate + zero spacing (not collapse) so the rounded header corners render without notches */
+table { width:100%; border-collapse:separate; border-spacing:0; margin:3mm 0 5mm; font-size:9.5pt; }
+/* Short tables stay on one page; long ones are allowed to split, with the header row repeated */
+table.keep { break-inside:avoid; }
+thead { display:table-header-group; }
+tr { break-inside:avoid; }
+th { background:var(--ink); color:#fff; text-align:left; font-weight:600; padding:3mm 3.5mm; vertical-align:middle; }
+th:first-child { border-radius:6px 0 0 0; } th:last-child { border-radius:0 6px 0 0; }
+th + th { box-shadow:-1px 0 0 var(--ink); } /* hides the hairline seam between header cells */
+td { padding:3mm 3.5mm; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody tr:nth-child(even) td { background:var(--soft); }
+td strong { font-weight:600; }
+
+/* Figures: screenshots with a numbered caption, and optional callout markers over the image.
+   max-height keeps a tall portrait screenshot on the page instead of overflowing it;
+   the full modifier in the source raises it to most of a page for a screen that needs it. */
+figure { margin:4mm 0 5mm; break-inside:avoid; text-align:center; }
+figure .shot { position:relative; display:inline-block; max-width:100%; line-height:0; }
+figure img { display:block; max-width:100%; max-height:145mm; width:auto; height:auto;
+  border:1px solid var(--line); border-radius:6px; }
+figure.full img { max-height:225mm; }
+/* Markers sit on the image, centred on the point they name; coordinates are percentages */
+figure .cal { position:absolute; transform:translate(-50%,-50%); width:17px; height:17px; border-radius:50%;
+  background:var(--pink); color:#fff; font-size:8pt; font-weight:700; line-height:17px; text-align:center;
+  box-shadow:0 0 0 2px #fff; }
+figcaption { font-size:9pt; line-height:1.5; color:var(--muted); margin-top:2.2mm; text-align:left; }
+figcaption .fignum { color:var(--ink); font-weight:600; }
+
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:8.5pt; font-weight:600; white-space:nowrap; line-height:1.6; }
+.p-neutral { background:#E6E8E8; color:#3D4042; } .p-info { background:#DDEBFA; color:#1D4F8A; } .p-bad { background:#FCDCE7; color:#A1103F; }
+.p-good { background:#DDF3E4; color:#1E6B3A; } .p-warn { background:#FFF5B0; color:#6B5A00; } .p-dark { background:#191A1A; color:#fff; }

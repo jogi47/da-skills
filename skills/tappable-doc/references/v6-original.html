@@ -1,0 +1,117 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<title>Club Onboarding, Club Info &amp; Club Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#191A1A; --body:#3D4042; --muted:#64676A; --line:#D2D5D6; --soft:#F4F5F5; --pink:#EC185E; --yellow:#FDEA06; }
+* { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+@page { size:A4; margin:22mm 20mm 20mm 20mm;
+  @bottom-left { content:"Tappable  |  tappable.co.uk"; font:500 8.5pt Inter, Arial, sans-serif; color:#64676A; }
+  @bottom-right { content:counter(page); font:600 8.5pt Inter, Arial, sans-serif; color:#64676A; }
+  @top-left { content:"Club Onboarding, Club Info & Club Billing"; font:500 8.5pt Inter, Arial, sans-serif; color:#64676A; }
+}
+@page :first { margin:0; @bottom-left { content:none } @bottom-right { content:none } @top-left { content:none } }
+html, body { margin:0; }
+body { font-family:Inter, Arial, sans-serif; color:var(--body); font-size:10.5pt; line-height:1.6; letter-spacing:-0.005em; }
+
+/* Cover: dark, pink glow, yellow highlight, like the tappable.co.uk hero */
+.cover { height:297mm; width:210mm; background:var(--ink); color:#fff; position:relative; overflow:hidden; page-break-after:always;
+  padding:26mm 22mm; display:flex; flex-direction:column; }
+.cover::before { content:""; position:absolute; right:-80mm; top:-60mm; width:190mm; height:190mm; border-radius:50%;
+  background:radial-gradient(circle, rgba(236,24,94,.5) 0%, rgba(236,24,94,.15) 35%, rgba(25,26,26,0) 68%); }
+.cover::after { content:""; position:absolute; left:0; right:0; bottom:0; height:14mm; background:var(--pink); clip-path:polygon(0 60%,100% 0,100% 100%,0 100%); }
+.brand { display:flex; align-items:center; gap:10px; font-weight:600; font-size:15pt; letter-spacing:-0.02em; color:#fff; position:relative; z-index:1; }
+.brand .mark { width:26px; height:26px; }
+.cover .eyebrow { margin-top:auto; position:relative; z-index:1; font-size:11pt; font-weight:600; color:var(--yellow); text-transform:uppercase; letter-spacing:.14em; }
+.cover h1.title { position:relative; z-index:1; color:#fff; font-size:38pt; line-height:1.08; font-weight:600; letter-spacing:-0.03em; margin:6mm 0 8mm; max-width:150mm; }
+.cover h1.title em { font-style:normal; font-weight:400; color:var(--yellow); }
+.cover .sub { position:relative; z-index:1; font-size:14pt; color:#F2F2F2; max-width:150mm; margin:0 0 30mm; }
+.cover .meta { position:relative; z-index:1; font-size:11pt; font-weight:500; color:#E6E7E8; border-top:1px solid rgba(255,255,255,.35); padding-top:5mm; margin-bottom:10mm; }
+
+/* Body */
+section.h1 { display:flex; align-items:baseline; gap:12px; margin:12mm 0 4mm; padding-bottom:3mm; border-bottom:2px solid var(--ink); break-after:avoid; }
+section.h1:first-of-type { margin-top:0; }
+.num { font-size:11pt; font-weight:700; color:var(--pink); }
+h1 { font-size:21pt; font-weight:600; color:var(--ink); margin:0; letter-spacing:-0.025em; line-height:1.15; }
+h2 { font-size:12.5pt; font-weight:600; color:var(--ink); margin:7mm 0 2mm; letter-spacing:-0.01em; break-after:avoid; }
+h2 span { color:var(--pink); font-weight:600; margin-right:9px; }
+p { margin:0 0 3.2mm; orphans:3; widows:3; }
+ul, ol { margin:0 0 4mm; padding:0; list-style:none; }
+ul li { position:relative; padding-left:16px; margin-bottom:1.6mm; break-inside:avoid; }
+ul li::before { content:""; position:absolute; left:2px; top:.62em; width:6px; height:6px; background:var(--pink); transform:rotate(45deg); }
+.lbl { color:var(--ink); font-weight:600; }
+ol li { display:flex; gap:10px; margin-bottom:2mm; break-inside:avoid; }
+.olnum { flex:0 0 20px; height:20px; border-radius:50%; background:var(--ink); color:#fff; font-size:8pt; font-weight:600; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+table { width:100%; border-collapse:collapse; margin-top:3mm; font-size:9.5pt; break-inside:avoid; }
+th { background:var(--ink); color:#fff; text-align:left; font-weight:600; padding:3mm 3.5mm; }
+th:first-child { border-radius:6px 0 0 0; } th:last-child { border-radius:0 6px 0 0; }
+td { padding:3mm 3.5mm; border-bottom:1px solid var(--line); vertical-align:top; }
+tbody tr:nth-child(even) td { background:var(--soft); }
+.pill { display:inline-block; padding:1px 9px; border-radius:999px; font-size:8.5pt; font-weight:600; white-space:nowrap; }
+.p-grey { background:#E6E8E8; color:#3D4042; } .p-blue { background:#DDEBFA; color:#1D4F8A; } .p-pink { background:#FCDCE7; color:#A1103F; }
+.p-green { background:#DDF3E4; color:#1E6B3A; } .p-amber { background:#FFF5B0; color:#6B5A00; } .p-dark { background:#191A1A; color:#fff; }
+</style></head><body>
+<div class="cover">
+  <div class="brand"><svg class="mark" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.56101 14.1631L10.8706 9.86126L7.59167 6.58832L0 14.1631L7.59176 21.7412L10.8707 18.4683L6.56101 14.1631Z" fill="#EC185E"/>
+<path d="M28 13.9983L14.0926 0L10.8706 3.24712L21.5528 13.9983L10.8706 24.7562L14.0926 28L28 13.9983Z" fill="#EC185E"/></svg><span>tappable</span></div>
+  <div class="eyebrow">Feature overview for Clubmatch</div>
+  <h1 class="title">Club Onboarding, Club Info &amp; Club Billing</h1>
+  <p class="sub">How clubs will apply to join Clubmatch, set themselves up, manage their own details and pay for their subscription.</p>
+  <div class="meta">Prepared by Tappable  |  October 2026  |  Version 6</div>
+</div>
+<main>
+<section class="h1"><div class="num">01</div><h1>Overview</h1></section>
+<p>This covers two pieces of work. Club Onboarding lets a club apply to join Clubmatch on its own, set itself up using a checklist in the Club Portal and go live once it has been approved, with the Clubmatch team reviewing every application from the Admin Portal.</p>
+<p>Club Info and Club Billing gives each club one place in the Club Portal to see and manage its own details, administrators, payment providers and transactions, and to pay for its Clubmatch subscription. Behind that sits a pricing control panel for the Clubmatch team, which sets each club’s price from its number of courts and members.</p>
+<section class="h1"><div class="num">02</div><h1>Club Onboarding</h1></section>
+<p>At the moment the Clubmatch team sets up every new club by hand. Onboarding hands that work to the club. The club finds the sign-up link on the public Clubmatch website, fills in its details and submits an application, then gets an email that lets it into a limited version of the Club Portal. From there the Dashboard takes the club through its setup step by step (courts, membership plans, booking rules and so on), so by the time the Clubmatch team approves it, most of the setup is already done.</p>
+<h2><span>2.1</span>Applying to join</h2>
+<p>The application sits on a new sign-up site, linked from the public Clubmatch website. The club starts on a page headed “Become a Clubmatch club today”, with a Sign up button and links to the Terms &amp; Conditions and Privacy Policy, then goes through three short intro panels about Clubmatch before reaching the application form.</p>
+<p>The form asks for three sets of details:</p>
+<ul><li><span class="lbl">Club contact details</span>: club name, address, city, county, postcode, contact email, phone number and timezone</li><li><span class="lbl">Club admin details</span>: the admin’s name, email and phone number, plus the name and email of the treasurer and the club secretary</li><li><span class="lbl">Club details</span>: proposed start date, number of courts and current website</li></ul>
+<p>The Create club button only becomes clickable once everything is filled in. The club confirms before it submits, then sees a message saying it has been registered and is pending acceptance. An email follows with access to the Club Portal, so the club can make a start on its setup while the application is being reviewed.</p>
+<h2><span>2.2</span>The setup guide in the Club Portal</h2>
+<p>While the application is under review, the club admin works in a limited version of the Club Portal. Club Info, Dashboard and Setup are open, and everything else (Booking, Matches, Competitions, Programmes &amp; Events and Website) stays locked until the club goes live. A badge at the top of the Dashboard shows the club’s status: In review, Approved or Rejected.</p>
+<p>The Dashboard becomes the setup guide. It’s split into four stages, each on its own tab, and each stage is a list of steps. Every step has a short video, a description of what to do and a status (Not started, In progress or Completed), and the Next stage button only becomes available once every step in the current stage is done.</p>
+<p>Stage 1 has seven steps:</p>
+<ol><li><span class="olnum">1</span><span>Welcome to Clubmatch, an introductory video</span></li><li><span class="olnum">2</span><span>Accepting agreements, where the club downloads and accepts the Platform Usage Restrictions and the Data Processing Agreement</span></li><li><span class="olnum">3</span><span>Adding the club’s details, such as contact information, location and facilities</span></li><li><span class="olnum">4</span><span>Setting up the club’s details, such as opening hours and club rules</span></li><li><span class="olnum">5</span><span>Gate access, for clubs with a gate or keycard entry system</span></li><li><span class="olnum">6</span><span>Adding court details, including court types, surfaces and availability</span></li><li><span class="olnum">7</span><span>Outlining the club’s membership options</span></li></ol>
+<p>Stage 2 goes into membership in more detail: membership options, adding every membership plan, and setting up the booking rules for each one. Stages 3 and 4 stay locked until the Clubmatch team has accepted the club.</p>
+<p>When the club is approved, the Dashboard shows “Your club has been approved” and a Go live button, which opens up the full Club Portal and takes the admin to Club Info. If the application is rejected, the Dashboard shows that instead, and the club gets an email explaining why.</p>
+<h2><span>2.3</span>Logging in for the first time</h2>
+<p>The admin named on the application becomes the club’s super admin. If they’ve never used Clubmatch, they create an account through the normal sign-up (choosing clubs, personal details, email verification, avatar, playing level and availability). If they already have a Clubmatch account, they log in as usual and the new club is added to it. From there they can give other people admin roles in Club Info (see 3.3).</p>
+<h2><span>2.4</span>Reviewing applications</h2>
+<p>On the Clubmatch side, the Clubs section of the Admin Portal is split into three tabs: New submissions, Active clubs and Inactive clubs. New submissions has three lists of its own (New inquiries, Accepted and Rejected). New inquiries shows each club’s ID, name, county, contact details, member numbers and proposed start date, and the Accepted list also shows which setup stage each club has reached, so the team can see which clubs are moving and which have stalled.</p>
+<p>Opening an application shows everything the club submitted, how many days it has been in its current state, and two buttons, Accept club and Reject club. Rejecting a club asks for a reason, which is sent to the club with the rejection email. Approved clubs move to Active clubs, where they’re listed with their status, fee and subscription expiry date (section 4 covers this).</p>
+<p>The team can also search, filter and download the club lists, email clubs and resend the admin email for any club.</p>
+<section class="h1"><div class="num">03</div><h1>Club Info</h1></section>
+<p>Club Info is a new tab in the Club Portal. It gives club admins a full view of their own club, including information that only the Clubmatch team could see before, and it has four sub-tabs: Club details, Administrators, Payments and Billing. Billing is covered in section 4.</p>
+<h2><span>3.1</span>Club details</h2>
+<p>Club details shows the club ID, the club’s contact details (name, address, email and phone number), the club admin’s details, the start date, number of members and website, the club’s current status, and when the details were last updated and by whom. The Edit current details button lets the club make changes itself, instead of asking the Clubmatch team to do it.</p>
+<h2><span>3.2</span>Keeping the Clubmatch team informed</h2>
+<p>Some of these details matter to Clubmatch as much as to the club (member numbers feed into the club’s price, for example), so changes are handled according to what’s being changed. Everyday details like the address, phone number and contact email update straight away, and the Clubmatch team is notified. Changes that affect the club’s account, like the club name, member numbers or status, go to the Clubmatch team to approve before they take effect.</p>
+<p>The Clubmatch team can see each club’s current details alongside its previous ones, so there’s a record of every change. The team can also edit a club’s details directly from the Admin Portal, and ask a club to update or confirm its information.</p>
+<h2><span>3.3</span>Administrators</h2>
+<p>This lists everyone with admin access to the club, showing their Clubmatch ID, name, email, role and which notifications they receive. A super admin can add an administrator by searching the club’s existing members, picking one and giving them a role (Super admin, Match Sec, Welfare Officer, Tournament Sec or Committee Member). They can also choose whether the new administrator gets admin email notifications, such as one for every member booking.</p>
+<h2><span>3.4</span>Payments</h2>
+<p>This is where the club connects the accounts its members pay into: Stripe for card payments and GoCardless for Direct Debit. Once a provider is connected, the club can see the account details and manage or remove it from here. Clubs that don’t charge for bookings can turn on the No payment provider setting instead, which makes every booking at the club free.</p>
+<h2><span>3.5</span>Transactions</h2>
+<p>Every payment a member makes to the club is recorded, whether it’s for a court booking, a membership, an event or a programme. Each transaction shows the amount, what it was for, the pay date, the date it was created, the payment method and its status. Clubs see their own transactions in the Club Portal, and the Clubmatch team can see them for any club from the Admin Portal.</p>
+<section class="h1"><div class="num">04</div><h1>Club Billing</h1></section>
+<p>Club Billing covers the club paying Clubmatch for the product. Every club has a subscription, priced on the size of the club, which it manages from the Billing tab in Club Info. The Clubmatch team can see every club’s subscription and payment history, and sets the prices from a new pricing control panel.</p>
+<h2><span>4.1</span>Billing in the Club Portal</h2>
+<p>From the Billing tab, the club adds and updates the bank or card details it pays Clubmatch with, and can see its subscription, including the price and the renewal date. Below that is a list of everything the club has paid Clubmatch (the subscription and any additional services), showing the amount, dates, payment method and status, along with any outstanding balance.</p>
+<h2><span>4.2</span>Billing in the Admin Portal</h2>
+<p>Each active club has a Billing tab in the Admin Portal. It lists every subscription the club has had, with its status (Active or Past), dates, sign-up fee, renewal fee, the amount paid to date and any refunds, followed by the club’s transactions and a running total.</p>
+<p>The club lists carry the key billing details too. Active clubs shows each club’s status (Active or Grace Period), fee and expiry date, and Inactive clubs shows when each club was last active.</p>
+<h2><span>4.3</span>Pricing control panel</h2>
+<p>This is a new area of the Admin Portal where the Clubmatch team sets what clubs pay. Prices are set in bands by number of courts and number of members, and the team can change the price of any band, with new prices carried through to clubs’ subscriptions.</p>
+<p>Clubs grow (and sometimes shrink) from one year to the next, so each club’s band is checked against its current court and member numbers. If a club has moved into a different band, its price changes to match from its next renewal, and the club is told before that happens.</p>
+<h2><span>4.4</span>Renewals and grace periods</h2>
+<p>Each subscription runs for a set term and then renews. If a renewal payment isn’t made, the club goes into a grace period, which gives it time to pay before anything changes. If the grace period ends without payment, the club becomes Inactive. A club that then pays can be reactivated.</p>
+<section class="h1"><div class="num">05</div><h1>Club statuses</h1></section>
+<table><colgroup><col style="width:22%"><col style="width:44%"><col style="width:34%"></colgroup>
+      <thead><tr><th>Status</th><th>What it means</th><th>Where it shows in the Admin Portal</th></tr></thead>
+      <tbody><tr><td><span class="pill p-grey">Pending</span></td><td>The application has been submitted and is waiting to be reviewed</td><td>New submissions, New inquiries</td></tr><tr><td><span class="pill p-blue">Accepted</span></td><td>The application has been accepted and the club is working through its setup stages</td><td>New submissions, Accepted (with the stage it has reached)</td></tr><tr><td><span class="pill p-pink">Rejected</span></td><td>The application has been turned down and the club has been emailed the reason</td><td>New submissions, Rejected</td></tr><tr><td><span class="pill p-green">Active</span></td><td>The club is live on Clubmatch and its subscription is paid up</td><td>Active clubs</td></tr><tr><td><span class="pill p-amber">Grace Period</span></td><td>A renewal payment is overdue and the club has time to pay</td><td>Active clubs</td></tr><tr><td><span class="pill p-dark">Inactive</span></td><td>The club is no longer live on Clubmatch</td><td>Inactive clubs</td></tr></tbody></table>
+</main>
+</body></html>

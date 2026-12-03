@@ -31,6 +31,7 @@ Writing, tickets and progress pages (model can load):
 - [jigar-artifact-writing](skills/jigar-artifact-writing/SKILL.md): personal writing rules and checker.
 - [dev-progress-page](skills/dev-progress-page/SKILL.md): HTML progress pages; also install `jigar-artifact-writing`.
 - [ado-work-items](skills/ado-work-items/SKILL.md): Azure DevOps ticket reads, humble question drafts and explicitly requested updates.
+- [tappable-doc](skills/tappable-doc/SKILL.md) (manual): Ryan's Tappable document pack. Turns Markdown into the Tappable-branded PDF (dark cover, numbered sections, Inter, tappable.co.uk footer) and checks the text against his writing standard, which is bundled in `shared/`. Runs on macOS through `uv run --with markdown`; finds Chrome or Edge on macOS and Windows.
 
 Agent coordination and handoffs (manual):
 
