@@ -24,8 +24,7 @@ reply by its `local_…` id.
 
 - `context: "fresh"`, with `background` of at least 80 characters, and a complete brief from
   `../briefs/desktop.md`.
-- `model`: the current Sonnet id; `effort: "medium"` (the user chose medium on 3 Dec 2026 to save
-  tokens). Change only when the user names another model or
+- `model`: the current Sonnet id; `effort: "medium"`. Change only when the user names another model or
   effort for that task.
 - `permission_mode`: omit, so the child inherits yours. Never pass a higher one.
 

@@ -22,12 +22,8 @@ in a reply by its `local_…` id.
 ## Child settings
 
 - `context: "fresh"`, a `background` of at least 80 characters, and the filled brief.
-- `model`: the current Haiku id for hunters and confirmers, unless the user names another model for
-  this hunt.
-- `effort`: omit, so the child inherits the lead's effort. The app never starts a child above its
-  parent's effort, and raising it afterwards with `set_session_effort` asks the user every time. The
-  user chose inheritance on 3 Dec 2026 to avoid those prompts and save tokens. Never raise a child's
-  effort unless the user asks.
+- `model`: the current Haiku id, unless the user names another.
+- `effort`: omit. Never raise it.
 - `permission_mode`: omit, so the child inherits yours. Never pass a higher one.
 - `use_worktree`: omit. Hunters write nothing in any repo; they share the main checkout read-only and
   write only into the run folder.

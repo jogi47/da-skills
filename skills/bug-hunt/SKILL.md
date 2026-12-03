@@ -111,9 +111,7 @@ unreachable with that reason. Never fall back to another browser or device to fi
 
 **The lead owns every stack.** You start, reuse, restart and stop every server, test session, world,
 simulator and emulator, and you choose the seed. Children never start, stop, restart or reseed
-anything; a child that finds its stack down reports "blocked" and you fix it. This keeps one owner for
-clean-up and for the machine's limits, and keeps children (on a small model, often in a sandbox that
-refuses the session tools) to using the product.
+anything; a child that finds its stack down reports "blocked" and you fix it.
 
 **Which stack.** The project's run skill decides, and a bug hunt is an independent test pass with a
 written report, not a check of your own change. Where the run skill has a row for that (for example
