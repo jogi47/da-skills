@@ -1,0 +1,52 @@
+{
+  "title": "Bug hunt: example run",
+  "run": {
+    "date": "2026-12-03",
+    "stack": "Example only: standing local run against the local test database",
+    "commits": {"backend": "0000000000000000000000000000000000000000", "portal": "1111111111111111111111111111111111111111"},
+    "lead": "example",
+    "scope": "Member bookings in the web portal"
+  },
+  "areas": [
+    {"name": "member-bookings", "surface": "portal", "role": "member", "status": "covered", "notes": "All journeys driven"},
+    {"name": "card-payments", "surface": "portal", "role": "member", "status": "unreachable", "notes": "Payment target not running on this stack"}
+  ],
+  "bugs": [
+    {
+      "id": "BUG-002",
+      "title": "Booking date picker label cut off on narrow screens",
+      "severity": "cosmetic",
+      "status": "confirmed",
+      "area": "member-bookings",
+      "surface": "portal",
+      "role": "member",
+      "where": "Book a court (/book)",
+      "impact": "On a phone-sized window the date label reads \"Choose da\", which looks unfinished but does not stop anyone booking.",
+      "steps": ["Narrow the window to 375 px", "Open Book a court"],
+      "expected": "The full label \"Choose date\" is visible.",
+      "expected_source": "plain sense",
+      "actual": "The label shows \"Choose da\".",
+      "frequency": "2 of 2 tries",
+      "screenshots": [{"file": "shots/member-bookings-02-label.png", "caption": "Label cut off at 375 px"}]
+    },
+    {
+      "id": "BUG-001",
+      "title": "Cancelled booking still shows as booked in My bookings",
+      "severity": "major",
+      "status": "confirmed",
+      "area": "member-bookings",
+      "surface": "portal",
+      "role": "member",
+      "where": "My bookings (/bookings)",
+      "impact": "A member who cancels a court still sees it as booked, so they think the cancel failed and try again or turn up for a court they gave away. Every member who cancels hits this until they reload the page.",
+      "preconditions": "Signed in with the member test login; one future court booking exists.",
+      "steps": ["Open My bookings", "Press Cancel on the booking", "Confirm with Yes, cancel"],
+      "expected": "The booking leaves the list or shows Cancelled.",
+      "expected_source": "Feature map entry bookings, step 4",
+      "actual": "Toast says \"Booking cancelled\" but the row still shows \"Booked\" until the page is reloaded.",
+      "frequency": "2 of 2 tries; reproduced by a second tester",
+      "screenshots": [{"file": "shots/member-bookings-01-after-cancel.png", "caption": "Row still says Booked after the toast"}],
+      "evidence": ["The bookings list from the API, read after the cancel, shows the booking as cancelled"]
+    }
+  ]
+}

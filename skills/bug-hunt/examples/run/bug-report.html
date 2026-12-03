@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bug hunt: example run</title><style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--muted:#64625d;--line:#e3e1dc;--accent:#2f5d8a;
+--blocker:#b42318;--blocker-bg:#fde8e6;--major:#b54708;--major-bg:#fdeedc;--minor:#8a6d00;--minor-bg:#fbf3cf;
+--cosmetic:#475467;--cosmetic-bg:#eef0f3;--impact-bg:#f1f5fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#20201e;--ink:#eceae5;
+--muted:#a3a09a;--line:#34332f;--accent:#8ab4e0;--blocker:#ff8a80;--blocker-bg:#3a1714;--major:#ffb066;
+--major-bg:#3a2410;--minor:#e8cf5c;--minor-bg:#33290a;--cosmetic:#b4bcc8;--cosmetic-bg:#2a2d31;--impact-bg:#1e2733}}
+:root[data-theme="dark"]{--bg:#161615;--card:#20201e;--ink:#eceae5;--muted:#a3a09a;--line:#34332f;--accent:#8ab4e0;
+--blocker:#ff8a80;--blocker-bg:#3a1714;--major:#ffb066;--major-bg:#3a2410;--minor:#e8cf5c;--minor-bg:#33290a;
+--cosmetic:#b4bcc8;--cosmetic-bg:#2a2d31;--impact-bg:#1e2733}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;
+font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.chip b{margin-left:4px}
+.sev{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sev.blocker{color:var(--blocker);background:var(--blocker-bg)}.sev.major{color:var(--major);background:var(--major-bg)}
+.sev.minor{color:var(--minor);background:var(--minor-bg)}.sev.cosmetic{color:var(--cosmetic);background:var(--cosmetic-bg)}
+.stat{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+details.bug{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+details.bug>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.bug>summary::-webkit-details-marker{display:none}
+.bid{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.btitle{font-weight:600;flex:1 1 300px}
+.body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:13px;margin:12px 0}
+.impact{background:var(--impact-bg);border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;margin:12px 0}
+.impact h3{margin:0 0 4px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+ol{margin:0;padding-left:22px}
+.shots{display:flex;flex-wrap:wrap;gap:12px}
+figure{margin:0;width:280px;max-width:100%}
+figure img{width:100%;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wrap{overflow-x:auto}
+footer{color:var(--muted);font-size:13px;margin-top:28px}
+code{font-size:12px;word-break:break-all}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;z-index:9}
+#lb.open{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:6px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar button{font:inherit;font-size:13px;background:none;border:none;color:var(--accent);cursor:pointer;padding:0}
+</style></head><body><main><h1>Bug hunt: example run</h1><p class="sub">Member bookings in the web portal · 2026-12-03 · 2 bugs</p><div class="strip"><button class="chip" data-sev="blocker" aria-pressed="false"><span class="sev blocker">blocker</span><b>0</b></button><button class="chip" data-sev="major" aria-pressed="false"><span class="sev major">major</span><b>1</b></button><button class="chip" data-sev="minor" aria-pressed="false"><span class="sev minor">minor</span><b>0</b></button><button class="chip" data-sev="cosmetic" aria-pressed="false"><span class="sev cosmetic">cosmetic</span><b>1</b></button></div><div class="toolbar"><span class="sub" style="margin:0">Press a severity to show only those bugs. Press a bug to open it.</span><button id="expand">Open all</button></div><details class="bug" id="bug-001" data-sev="major"><summary><span class="bid">BUG-001</span><span class="sev major">major</span><span class="btitle">Cancelled booking still shows as booked in My bookings</span><span class="stat">Confirmed</span></summary><div class="body"><div class="meta"><span>Area: <strong>member-bookings</strong></span><span>Surface: <strong>portal</strong></span><span>Role: <strong>member</strong></span><span>Where: <strong>My bookings (/bookings)</strong></span><span>Seen: <strong>2 of 2 tries; reproduced by a second tester</strong></span></div><div class="impact"><h3>Effect on users now</h3>A member who cancels a court still sees it as booked, so they think the cancel failed and try again or turn up for a court they gave away. Every member who cancels hits this until they reload the page.</div><h3>Before you start</h3><p>Signed in with the member test login; one future court booking exists.</p><h3>Steps</h3><ol><li>Open My bookings</li><li>Press Cancel on the booking</li><li>Confirm with Yes, cancel</li></ol><div class="cols"><div><h3>Expected</h3><div class="box">The booking leaves the list or shows Cancelled.<br><small>Source: Feature map entry bookings, step 4</small></div></div><div><h3>Actual</h3><div class="box">Toast says &quot;Booking cancelled&quot; but the row still shows &quot;Booked&quot; until the page is reloaded.</div></div></div><h3>Screenshots</h3><div class="shots"><figure><img loading="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADICAIAAAAWZq/8AAADDElEQVR4nO3OQQkAMQADsKqbnGk6qeehnzIIREBy7gc8KvMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1zAdALfMBUMt8ANQyHwC1HwcZG3XPuIltAAAAAElFTkSuQmCC" alt="Row still says Booked after the toast"><figcaption>Row still says Booked after the toast</figcaption></figure></div><h3>Other evidence</h3><ul><li>The bookings list from the API, read after the cancel, shows the booking as cancelled</li></ul></div></details><details class="bug" id="bug-002" data-sev="cosmetic"><summary><span class="bid">BUG-002</span><span class="sev cosmetic">cosmetic</span><span class="btitle">Booking date picker label cut off on narrow screens</span><span class="stat">Confirmed</span></summary><div class="body"><div class="meta"><span>Area: <strong>member-bookings</strong></span><span>Surface: <strong>portal</strong></span><span>Role: <strong>member</strong></span><span>Where: <strong>Book a court (/book)</strong></span><span>Seen: <strong>2 of 2 tries</strong></span></div><div class="impact"><h3>Effect on users now</h3>On a phone-sized window the date label reads &quot;Choose da&quot;, which looks unfinished but does not stop anyone booking.</div><h3>Steps</h3><ol><li>Narrow the window to 375 px</li><li>Open Book a court</li></ol><div class="cols"><div><h3>Expected</h3><div class="box">The full label &quot;Choose date&quot; is visible.<br><small>Source: plain sense</small></div></div><div><h3>Actual</h3><div class="box">The label shows &quot;Choose da&quot;.</div></div></div><h3>Screenshots</h3><div class="shots"><figure><img loading="lazy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAFACAIAAACa28HeAAAC8UlEQVR4nO3SMQ0AIADAMIShE03IwgC74WhSATs29ppwNZ4X8C1zkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBMgfJHCRzkMxBOuQPbxlwpje8AAAAAElFTkSuQmCC" alt="Label cut off at 375 px"><figcaption>Label cut off at 375 px</figcaption></figure></div></div></details><h2>Coverage</h2><div class="wrap"><table><thead><tr><th>Area</th><th>Surface</th><th>Role</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>member-bookings</td><td>portal</td><td>member</td><td>covered</td><td>All journeys driven</td></tr><tr><td>card-payments</td><td>portal</td><td>member</td><td>unreachable</td><td>Payment target not running on this stack</td></tr></tbody></table></div><footer><p>Stack: Example only: standing local run against the local test database</p><p>backend: <code>0000000000000000000000000000000000000000</code><br>portal: <code>1111111111111111111111111111111111111111</code></p></footer></main><div id="lb" role="dialog" aria-label="Screenshot"><img alt=""></div><script>
+(function(){
+  var chips=document.querySelectorAll('.chip[data-sev]');var bugs=document.querySelectorAll('details.bug');
+  var active=null;
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    active=(active===c.dataset.sev)?null:c.dataset.sev;
+    chips.forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.sev===active));});
+    bugs.forEach(function(b){b.hidden=!!active&&b.dataset.sev!==active;});
+  });});
+  document.getElementById('expand').addEventListener('click',function(){
+    var open=this.dataset.open!=='1';bugs.forEach(function(b){if(!b.hidden)b.open=open;});
+    this.dataset.open=open?'1':'0';this.textContent=open?'Close all':'Open all';
+  });
+  var lb=document.getElementById('lb'),li=lb.querySelector('img');
+  document.querySelectorAll('figure img').forEach(function(i){i.addEventListener('click',function(){
+    li.src=i.src;li.alt=i.alt;lb.classList.add('open');});});
+  lb.addEventListener('click',function(){lb.classList.remove('open');li.src='';});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){lb.classList.remove('open');li.src='';}});
+  if(location.hash){var t=document.querySelector(location.hash);if(t&&t.tagName==='DETAILS')t.open=true;}
+})();
+</script></body></html>
