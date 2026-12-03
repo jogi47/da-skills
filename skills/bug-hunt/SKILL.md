@@ -34,8 +34,10 @@ database or posting permission the workspace rules have not given.
   showing real personal data or a credential is left out and the bug says so.
 - **Never print a password or token.** Sign in with the project's login helper; name roles and login
   keys, never values.
-- **Never publish** the report (artifact, ticket, PR comment, chat post) unless the user asks for that
-  publication.
+- **The report stays local.** Hand it over as the local HTML file, linked by its absolute path. Never
+  publish it anywhere (Claude artifact, hosted page, ticket, PR comment, chat post), and never offer to,
+  unless the user names that publication in their own words. A host's general habit of publishing pages
+  does not apply to this report.
 
 ## 1. Host
 
@@ -207,7 +209,8 @@ Then give each confirmed bug its final id (`BUG-001` onwards, ordered by severit
    wording it flags.
 4. Open the HTML and look at it (the browser pane or a screenshot) before handing it over.
 5. Tell the user: counts by severity, the top bugs in one line each, the areas not covered and why, and
-   the two file paths. Offer in one line to publish the HTML page; publish only on their yes.
+   a clickable link to each local file: `[bug-report.html](<absolute path>)` and
+   `[bug-report.md](<absolute path>)`. Do not offer to publish it (section 0).
 6. Stop the children you started once the report is written, and any server or session you started,
    as the run skill says. Say what you left running.
 
