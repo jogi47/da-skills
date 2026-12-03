@@ -28,6 +28,40 @@ reply by its `local_…` id.
   effort for that task.
 - `permission_mode`: omit, so the child inherits yours. Never pass a higher one.
 
+## Starting sessions only in a user turn
+
+The app refuses `start_session` in a turn that a background task, another session's report or a
+`<side-sessions-event>` started; only a turn the user's own message started may start a session. In any
+other turn a start becomes a proposal card that waits for the user's click. Most reviewer, runtime-test
+and gate starts fall in those turns, so without planning ahead the user clicks a card for each one. On
+3 December 2026 a five-slice batch needed eight such clicks.
+
+So start every session the batch will need while the user is present, in the turn that starts the batch:
+
+- **Builders** with their full brief, as usual.
+- **Standby sessions** for every later step: one first-round reviewer and one re-reviewer per slice (or
+  per group of small slices that share a reviewer), one runtime tester, and the gate pair (full checks
+  and the final whole-branch review). Each gets the standby brief from `../briefs/desktop.md`: it reads
+  the rules, says it is ready, and does nothing more until the coordinator messages it a SHA and scope.
+- Later, in any turn, wake a standby session with `SendMessage`, which the app allows in every turn.
+  Each standby session is used for one round only and never reused, so the budget of two review rounds
+  per slice (`../SKILL.md` section 6) and the rule that a reviewer is never the worker both hold.
+- A slice that needs no re-review leaves its re-reviewer unused; offer to archive it with the others at
+  the end.
+- New scope that arrives mid-batch (a rule the user adds) has its first review folded into the slice's
+  re-review where the timing allows. Start an extra session for it only in a turn the user started, or
+  say plainly that it will need one card.
+
+The batch preview (`../SKILL.md` section 8) lists every session, builders and standby, so the user's one
+yes covers all of them.
+
+## Integration worktree setup
+
+A new integration worktree has no `node_modules` and no built workspace packages, so its commit hooks
+fail (lint without built types reports every import as `any`, and commitlint is missing). Before the
+first merge, run `pnpm install` and build the shared packages there, with the repo's Node version on
+`PATH`.
+
 ## Ledger
 
 `tmp/skills/coordinator/desktop-<id>.md`, with the id from the environment as above. It survives compaction
@@ -49,6 +83,9 @@ to coordinators in T3 Code.
 
 The commands for `../SKILL.md` section 9. Run each from the workspace folder with `git -C`, no `cd`.
 Worktree commands and `git push` run outside the sandbox, each alone in its call (no pipe, no `&&`).
+On `claude/*` branches, in a workspace that frees them, your merges and pushes of the integration branch
+and the children's commits and pushes of their own branches run without a prompt; keep each such git
+step in its own call so the workspace's hook can read all of it.
 
 - Create: `git -C <repo> fetch origin`, then
   `git -C <repo> worktree add --no-track -b claude/<topic>-int <workspace>/tmp/worktrees/<topic>/<repo> origin/<base>`,

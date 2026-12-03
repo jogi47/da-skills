@@ -186,6 +186,12 @@ Before writing a brief, check memory and the repo's rules for that area's branch
 naming, tracking, one branch for a batch of fixes) and state them in the brief and in the message that
 starts the child. Do not wait for the user to repeat a rule memory already holds.
 
+**Every branch you or a child creates starts with `claude/`**, whatever other naming the area uses
+(`claude/<topic>-<slice>`, `claude/<topic>-int`, `claude/<ticket>-<topic>`). Workspaces that adopt the
+rule treat `claude/*` branches as the agents' own: commits, merges into them and same-name pushes need
+no go-ahead from the user, and a hook in that workspace lets them through without a prompt. A branch
+without the prefix keeps the normal path, so a child working on it would have to stop and wait.
+
 ## 8. Worktrees
 
 The host file says how a child gets its own worktree. These rules apply on both hosts:
@@ -194,8 +200,10 @@ The host file says how a child gets its own worktree. These rules apply on both 
   on which branch.
 - **Batch preview.** When starting several tasks at once, the starting message lists each one on a
   line: ticket number and title, repo, base, branch, checkout or worktree, child. Above the lines, name
-  each repo's integration branch and its worktree (section 9). The user should never have to ask "how
-  are you going to work?".
+  each repo's integration branch and its worktree (section 9). Where the host starts sessions only in a
+  user turn (the desktop app), also list the standby sessions for every later review, test and gate
+  step, so the user's one yes covers the whole batch. The user should never have to ask "how are you
+  going to work?".
 - Read-only children share the main checkout. Never let two writers touch the same files at once.
 - Two writers sharing one checkout and branch must each stage and commit only their own paths
   (`git commit -- <paths>`), never `git add -A` or `git commit -a`.
@@ -315,8 +323,15 @@ Follow the workspace's rules for what needs asking. Facts they do not cover:
 - You cannot answer a child's permission prompt. Tell the user which child is waiting and on what, with
   its link.
 - What a writing child may do on its own (commit, push its own task branch) is what the workspace rules
-  allow without asking, as the host file and brief template spell out. Children never open a PR and
+  allow without asking, as the host file and brief template spell out. Where the workspace frees
+  `claude/*` branches, a child commits and pushes its own `claude/` branch itself and never hands those
+  steps back to you. It runs `git add`, `git commit` and `git push` in a call of their own (read-only
+  companions such as `git status`, `git log` or `| tail` are fine), never chained with edits, scripts or
+  file writes, because the hook only frees a call it can fully read. Children never open a PR and
   never push to or merge into the integration branch; those git steps are yours (section 9).
+- The user's "commits OK" in chat covers any branch, but only in a session that can see that message.
+  A child cannot: its permission check reads its own chat, not yours. Put such work on a `claude/`
+  branch, or make those commits yourself.
   Everything the workspace rules put behind a go-ahead (opening a PR, pushing a shared branch, merging,
   writing a shared database, triggering a pipeline) stays with you, done after the user approves.
 - **Blocked checks:** when a child cannot run a check (no access, refused command), ask the user

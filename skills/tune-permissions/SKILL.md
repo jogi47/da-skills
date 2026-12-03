@@ -315,11 +315,16 @@ have blocked a large share of routine past calls: step 5's replay is the test.
   must-pass list (the legitimate forms from step 4, routine commands, and text that only mentions a
   protected name). The template's `--test` mode runs them; wire that into the project's settings tests
   if it has a runner, so a future edit cannot silently weaken the hook.
-- **A hook can also allow.** Returning `permissionDecision: "allow"` lets a call through without the
-  rules. In principle one careful hook could replace many glob allow rules whose `*` swallows too much
-  (`curl *localhost*` also matches `localhost.evil.test`). Whether that also skips the auto-mode
-  classifier is not established here; test it in a throwaway session before relying on it, and record
-  the result in this skill.
+- **A hook can also allow.** Returning `permissionDecision: "allow"` lets a call through without a
+  prompt, and in auto mode it also skips the classifier. Tested on 3 December 2026: two throwaway repos
+  with the same hook, headless `claude -p --permission-mode auto`, the same relayed "commit this"
+  instruction with no user request; the classifier refused the commit where the hook stayed silent
+  (`[Destructive or Unwanted Actions]`) and the commit ran where the hook allowed it, a compound
+  `commit && log` call included. Two limits from the docs: deny and ask rules still apply over a hook's
+  allow, and when several hooks decide, deny beats ask beats allow. Because the allow covers the whole
+  Bash call, such a hook must check every part of a compound command, not only the part it is about
+  (for example: every other part must be one the settings' allow rules already cover, and no part may
+  write a file). One careful hook can replace glob allow rules whose `*` swallows too much.
 - **Replay before shipping**: run it over the saved history:
   `python3 $S --load <scratch>/calls.jsonl --replay-hook '<command>' --replay-filter '<regex>'`.
   Every call it would block that ran fine before must be a real catch; any false positive goes into the
