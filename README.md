@@ -71,6 +71,7 @@ Skills from [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/
 
 Tools and diagnostics (manual):
 
+- [session-report](skills/session-report/SKILL.md): type `/session-report` at the end of a session and it writes one HTML page, in the workspace's `tmp/keep/session-report/`, of everything the session achieved: what users see before and now, with every screenshot in a click-through slideshow. It covers the whole chain (sessions this one was handed over from, and every child, hand-off and fork under them), works only from past history (transcripts, the desktop app's session records, read-only git) and runs nothing. `scripts/collect.py` gathers the evidence and copies the screenshots into the kept folder; `scripts/render.py` validates `report.json` and writes the page. A second run in the same chain brings the same page up to date.
 - [timesheet-report](skills/timesheet-report/SKILL.md): type `/timesheet-report 17 Nov` and it writes a timesheet entry of what the user worked on that day, grouped by project and worded as the user's own work for their employer. A standard-library script lists the day's Claude Code prompts per project and session; the skill turns them into plain-English bullets with no AI or tool talk.
 - [client-page](skills/client-page/SKILL.md): host an HTML page on your own Cloudflare site at a private link, with optional anonymous saved answers.
 - [slack-digest](skills/slack-digest/SKILL.md): read channel history with an existing token; private user maps stay outside the repo.
