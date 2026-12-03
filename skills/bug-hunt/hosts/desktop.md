@@ -6,7 +6,7 @@ user can open and watch.
 ## Tools
 
 The session tools may be deferred. Load them with one `ToolSearch` call:
-`select:mcp__ccd_session__start_session,mcp__ccd_session_mgmt__list_sessions,mcp__ccd_session_mgmt__list_events,mcp__ccd_session_mgmt__stop_session,mcp__ccd_session_mgmt__archive_session,SendMessage`
+`select:mcp__ccd_session__start_session,mcp__ccd_session_mgmt__list_sessions,mcp__ccd_session_mgmt__list_events,mcp__ccd_session_mgmt__get_session,mcp__ccd_session_mgmt__set_session_effort,mcp__ccd_session_mgmt__set_session_model,mcp__ccd_session_mgmt__stop_session,mcp__ccd_session_mgmt__archive_session,SendMessage`
 
 | Need | Tool |
 |---|---|
@@ -24,6 +24,9 @@ in a reply by its `local_…` id.
 - `context: "fresh"`, a `background` of at least 80 characters, and the filled brief.
 - `model`: the current Haiku id at `effort: "high"` for hunters and confirmers, unless the user names
   another model for this hunt.
+- **Check the settings took.** `start_session` may not apply the effort. Straight after each start,
+  read it back with `get_session`; if the model or effort differs, set it with `set_session_effort`
+  (or `set_session_model`) and say so in one line.
 - `permission_mode`: omit, so the child inherits yours. Never pass a higher one.
 - `use_worktree`: omit. Hunters write nothing in any repo; they share the main checkout read-only and
   write only into the run folder.

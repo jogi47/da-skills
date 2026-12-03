@@ -10,7 +10,7 @@ any hold added since its brief.
 
 Start settings (passed to `start_session`, not written into the brief):
 - `context: "fresh"`, with `background` of at least 80 characters.
-- `model`: the current Sonnet id; `effort: "high"`. Change only when the user names another for this task.
+- `model`: the current Sonnet id; `effort: "medium"`. Change only when the user names another for this task.
 - `permission_mode`: omit, so the session inherits the coordinator's. Never pass a higher one.
 - Where it works: `use_worktree` omitted (main checkout) from a workspace folder that is its own repo;
   `cwd` only when the user named the repo for this task (see `../hosts/desktop.md`, Worktrees).
