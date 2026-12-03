@@ -141,11 +141,23 @@ You will be compacted; keep what matters where it survives.
   to a fix round on a new branch.
 - Brief the reviewer with the plan, the ticket and the branch or PR, not the worker's report or its
   claims of what works. It judges the code, not the summary.
-- One read-only reviewer per area of the actual diff (backend, web, app, end to end).
+- **Review budget per slice: two rounds.** One full review, then one re-review of the fix only. A third
+  round needs the user's yes.
+- **Blockers** are findings that bring back the ticket's own bug, break saving or using existing data,
+  contradict the agreed plan, lose data or open a security hole. A re-review reports new findings only
+  if they are blockers.
+- **What starts a fix round:** blockers and should-fix findings inside the ticket. Wording,
+  translations, test structure, performance and edge cases the ticket did not ask about go to the
+  plan's follow-up list, shown to the user at the end.
+- **A rule changed after the build is new scope:** its commits get their own first review and do not use
+  up the slice's rounds. For a risky slice, a reviewer checks the plan's rules before the build starts.
+- **Reviewers by risk:** small, low-risk slices in one repo share one reviewer per round. A slice
+  touching concurrency, money or date arithmetic, or existing data gets its own.
 - Tell the user, when starting reviewers, their scope (the full PR diff or named commits) and method
   (static read of a git ref, or running the app).
-- **Runtime test before static re-reviews.** When a change can be run (an API route, a portal page, an
-  app screen), start a report-only runtime test of the first fix round before any static re-review,
+- **Runtime test before static re-reviews.** When a fix changes behaviour that can be run (an API
+  route, a portal page, an app screen; not wording or layout), start one report-only runtime test of
+  the first fix round before any static re-review,
   and feed its failures into the next fix round together with the review findings. On 19 Nov 2026 an
   emulator run found a push-permission bug that three static reviews had passed; testing first would
   have saved two fix-and-review rounds.
