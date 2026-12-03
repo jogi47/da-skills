@@ -92,7 +92,7 @@ You will be compacted; keep what matters where it survives.
      still be running. Leave files with any other prefix alone: they belong to coordinators on another
      host, whose ids are not in this listing.
   2. Delete files in `tmp/skills/coordinator/archive/` older than 14 days. The user approved this deletion
-     on 19 Nov 2026 for these ledger files only; it covers nothing else in `tmp/`.
+     for these ledger files only; it covers nothing else in `tmp/`.
   3. Report in one line: how many ledgers were archived, how many deleted, how many left as live.
 - **Closing.** When the user says the coordinator's work is done, or asks to archive this session, add
   a final "closed" line with the date to your own ledger and move it into `archive/` yourself.
@@ -130,8 +130,8 @@ You will be compacted; keep what matters where it survives.
   new fresh child. Never review in the child that built or fixed the change, never send a re-review back
   to an earlier reviewer (it is anchored on its own findings), and never review it yourself in place of
   a child. This overrides "reuse first" in section 5. It holds even for a re-check of named findings:
-  the user decided on 19 Nov 2026 that a fresh reviewer catches what the fix newly broke, which the
-  original reviewer, checking its own list, tends to miss.
+  a fresh reviewer catches what the fix newly broke, which the original reviewer, checking its own
+  list, tends to miss.
 - **Review straight after the work.** When a writing child reports done and your own check passes,
   start a fresh reviewer for that area in the same turn, without waiting for a push or a PR. Until that
   review is back and its needed fixes have landed, report the task as "built, in review", never "done"
@@ -157,17 +157,15 @@ You will be compacted; keep what matters where it survives.
   (static read of a git ref, or running the app).
 - **Runtime test before static re-reviews.** When a fix changes behaviour that can be run (an API
   route, a portal page, an app screen; not wording or layout), start one report-only runtime test of
-  the first fix round before any static re-review,
-  and feed its failures into the next fix round together with the review findings. On 19 Nov 2026 an
-  emulator run found a push-permission bug that three static reviews had passed; testing first would
-  have saved two fix-and-review rounds.
+  the first fix round before any static re-review, and feed its failures into the next fix round
+  together with the review findings. A run finds bugs that static reviews pass.
 - **Re-reviews read the delta.** The first review of a branch reads the whole diff. From the second
   round on, a fresh reviewer reads only the commits added since the last reviewed SHA (plus the files
   they touch, for context) and checks the previous round's findings. One final whole-branch review runs
   before the PR, or after merging the base branch in.
-- **Fix rounds run targeted checks.** Brief a fix round to run the tests and cmx calls for what it
-  changed, red first. The full suite and `verify` (or `flutter analyze` and the full `flutter test`)
-  run once per round of the integration gate (section 9), not in every child's fix round.
+- **Fix rounds run targeted checks.** Brief a fix round to run the tests and checks for what it
+  changed, red first. The full suite runs once per round of the integration gate (section 9), not in
+  every child's fix round.
 - Each reviewer reports the branch and head SHA it reviewed, and findings with file, line, severity and
   a concrete failure case.
 - With three or more reviewers, a triage child merges their findings into one list (duplicates merged,
@@ -189,8 +187,8 @@ starts the child. Do not wait for the user to repeat a rule memory already holds
 **Every branch you or a child creates starts with `claude/`**, whatever other naming the area uses
 (`claude/<topic>-<slice>`, `claude/<topic>-int`, `claude/<ticket>-<topic>`). Workspaces that adopt the
 rule treat `claude/*` branches as the agents' own: commits, merges into them and same-name pushes need
-no go-ahead from the user, and a hook in that workspace lets them through without a prompt. A branch
-without the prefix keeps the normal path, so a child working on it would have to stop and wait.
+no go-ahead from the user, and the workspace's permission rules let them through without a prompt. A
+branch without the prefix keeps the normal path, so a child working on it would have to stop and wait.
 
 ## 8. Worktrees
 
@@ -222,9 +220,8 @@ The host file says how a child gets its own worktree. These rules apply on both 
 
 Children never raise PRs into the base branch (`dev` in most repos). Each repo a batch of work touches
 gets one integration branch that you own. Children's branches merge into it, and at the end one PR per
-repo goes from it into the base. The product repos run CI on PRs into their environment branches (and
-some, such as a Flutter app, on every PR), so this gives one CI run per repo per batch instead of one
-per child. The user decided this on 2 Dec 2026.
+repo goes from it into the base. Repos run CI on PRs, so this gives one CI run per repo per batch
+instead of one per child.
 
 Creating, merging into and pushing the integration branch is your own git work, not task work. You do
 nothing else in its worktree: no edits, no conflict resolution, no fixes.
@@ -258,14 +255,14 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   the base since, merge `origin/<base>` into the integration branch. A conflict there goes to the child
   that owns the files, on a short branch cut from the integration branch, which you then merge.
 - **Gate before the PR.** CI has not run on any of this, so on the integration branch's head:
-  - a fresh report-only child runs each repo's full checks in your integration worktree (backend: the
-    full `cmx verify` in a world; web clients: the full test suite, lint and build; Flutter app:
-    `flutter analyze` and the full `flutter test`) and reports the SHA it tested;
+  - a fresh report-only child runs each repo's full checks in your integration worktree (the full test
+    suite, lint, build and any end-to-end check the repo has) and reports the SHA it tested;
   - a fresh reviewer does the one final whole-branch review (section 6).
   Failures go to the child that owns the files. After its fix merges, the next gate reads only the delta.
   The plan's `Ran` line names the gate run and its SHA.
 - **One draft PR per repo**, integration branch into the base, opened under the workspace's PR rule.
-  Give the links and the merge order (section 10). When CI fails on it, read the failing job, send the
+  Its source is `claude/<topic>-int` itself, never a copy under another prefix. If the repo's PR
+  tooling refuses `claude/` branches, ask the user to allow them. Give the links and the merge order (section 10). When CI fails on it, read the failing job, send the
   failure to the child that owns the files, merge its fix and push; the PR reruns.
 - **Merging into the base follows the workspace rules.** Where they put merging a PR behind a question
   every time, ask once when checks are green and the final review is clean ("merge <links> into
@@ -324,16 +321,13 @@ Follow the workspace's rules for what needs asking. Facts they do not cover:
   its link.
 - What a writing child may do on its own (commit, push its own task branch) is what the workspace rules
   allow without asking, as the host file and brief template spell out. Where the workspace frees
-  `claude/*` branches, a child commits and pushes its own `claude/` branch itself and never hands those
-  steps back to you. It runs `git add`, `git commit` and `git push` in a call of their own (read-only
-  companions such as `git status`, `git log` or `| tail` are fine), never chained with edits, scripts or
-  file writes, because the hook only frees a call it can fully read. Children never open a PR and
-  never push to or merge into the integration branch; those git steps are yours (section 9).
-- The user's "commits OK" in chat covers any branch, but only in a session that can see that message.
-  A child cannot: its permission check reads its own chat, not yours. Put such work on a `claude/`
-  branch, or make those commits yourself.
-  Everything the workspace rules put behind a go-ahead (opening a PR, pushing a shared branch, merging,
-  writing a shared database, triggering a pipeline) stays with you, done after the user approves.
+  `claude/*` branches, a child commits and pushes its own branch itself, each git step in a call of its
+  own so the permission rules can match it. Children never open a PR and never push to or merge into
+  the integration branch; those git steps are yours (section 9). Everything the workspace rules put
+  behind a go-ahead (opening a PR, pushing a shared branch, merging, writing a shared database,
+  triggering a pipeline) stays with you, done after the user approves.
+- The user's go-ahead in chat reaches only sessions that can see it, never a child. Work that relies on
+  it goes on a `claude/` branch, or you do that step yourself.
 - **Blocked checks:** when a child cannot run a check (no access, refused command), ask the user
   once, then run that one check yourself or name who will. Never leave it skipped without saying so.
 - **Gated shared-database writes:** dry run first. Before sending the go, decide with the user who

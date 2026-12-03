@@ -316,11 +316,7 @@ have blocked a large share of routine past calls: step 5's replay is the test.
   protected name). The template's `--test` mode runs them; wire that into the project's settings tests
   if it has a runner, so a future edit cannot silently weaken the hook.
 - **A hook can also allow.** Returning `permissionDecision: "allow"` lets a call through without a
-  prompt, and in auto mode it also skips the classifier. Tested on 3 December 2026: two throwaway repos
-  with the same hook, headless `claude -p --permission-mode auto`, the same relayed "commit this"
-  instruction with no user request; the classifier refused the commit where the hook stayed silent
-  (`[Destructive or Unwanted Actions]`) and the commit ran where the hook allowed it, a compound
-  `commit && log` call included. Two limits from the docs: deny and ask rules still apply over a hook's
+  prompt, and in auto mode it also skips the classifier. Deny and ask rules still apply over a hook's
   allow, and when several hooks decide, deny beats ask beats allow. Because the allow covers the whole
   Bash call, such a hook must check every part of a compound command, not only the part it is about
   (for example: every other part must be one the settings' allow rules already cover, and no part may

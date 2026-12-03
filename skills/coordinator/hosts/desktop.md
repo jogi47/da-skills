@@ -33,8 +33,7 @@ reply by its `local_…` id.
 The app refuses `start_session` in a turn that a background task, another session's report or a
 `<side-sessions-event>` started; only a turn the user's own message started may start a session. In any
 other turn a start becomes a proposal card that waits for the user's click. Most reviewer, runtime-test
-and gate starts fall in those turns, so without planning ahead the user clicks a card for each one. On
-3 December 2026 a five-slice batch needed eight such clicks.
+and gate starts fall in those turns, so without planning ahead the user clicks a card for each one.
 
 So start every session the batch will need while the user is present, in the turn that starts the batch:
 
@@ -57,10 +56,8 @@ yes covers all of them.
 
 ## Integration worktree setup
 
-A new integration worktree has no `node_modules` and no built workspace packages, so its commit hooks
-fail (lint without built types reports every import as `any`, and commitlint is missing). Before the
-first merge, run `pnpm install` and build the shared packages there, with the repo's Node version on
-`PATH`.
+A new integration worktree has no installed dependencies or built packages, so the repo's commit hooks
+can fail there. Before the first merge, install dependencies and run whatever build the hooks need.
 
 ## Ledger
 
@@ -83,9 +80,7 @@ to coordinators in T3 Code.
 
 The commands for `../SKILL.md` section 9. Run each from the workspace folder with `git -C`, no `cd`.
 Worktree commands and `git push` run outside the sandbox, each alone in its call (no pipe, no `&&`).
-On `claude/*` branches, in a workspace that frees them, your merges and pushes of the integration branch
-and the children's commits and pushes of their own branches run without a prompt; keep each such git
-step in its own call so the workspace's hook can read all of it.
+In a workspace that frees `claude/*` branches, these merges and pushes run without a prompt.
 
 - Create: `git -C <repo> fetch origin`, then
   `git -C <repo> worktree add --no-track -b claude/<topic>-int <workspace>/tmp/worktrees/<topic>/<repo> origin/<base>`,
@@ -103,5 +98,6 @@ step in its own call so the workspace's hook can read all of it.
 ## Pull requests
 
 Open the integration PR as a draft with `gh pr create --repo <owner/repo> --draft --base <base>
---head claude/<topic>-int --body-file <file>` (body file under `tmp/tasks/<topic>/`). A PR you opened
+--head claude/<topic>-int --body-file <file>` (body file under `tmp/tasks/<topic>/`), or with the
+repo's own PR command where it has one. A PR you opened
 needs nothing further from the host; report its link and state as `../SKILL.md` section 10 says.

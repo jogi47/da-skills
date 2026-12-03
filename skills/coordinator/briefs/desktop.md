@@ -41,11 +41,9 @@ this session may drive; use your own browser tab and touch no other>.
   may do without asking, for example commit and push its own task branch; what it must not do, for
   example open a PR, push a shared branch, write a shared database, trigger a pipeline>.
 - Commit and push your own branch claude/<topic>-<slice> yourself, as often as the work needs, without
-  asking anyone and without handing it to the coordinator: `git -C <repo> add <paths>`, then
-  `git -C <repo> commit ...`, then `git -C <repo> push origin claude/<topic>-<slice>`. Keep those git
-  steps in a call of their own (git status, git log or `| tail` alongside are fine), never chained with
-  edits, scripts or file writes. Every branch you create starts with claude/; never commit to one that
-  does not.
+  handing it to the coordinator: `git -C <repo> add <paths>`, then `git -C <repo> commit ...`, then
+  `git -C <repo> push origin claude/<topic>-<slice>`, each in a call of its own, never chained with
+  edits or scripts. Every branch you create starts with claude/; never commit to one that does not.
 - Never open a PR, and never push to, merge into or rebase the integration branch
   claude/<topic>-int; the coordinator merges your pushed branch. If it reports a conflict, merge
   origin/claude/<topic>-int into your own branch, resolve, rerun your targeted checks and push.
@@ -80,9 +78,8 @@ Write anything long to <file or plan section> and give its path.
 
 ## Standby brief (reviewers, runtime testers, gate sessions)
 
-Started in the batch's first turn, while the user is present, because the app starts sessions only in a
-user turn (`../hosts/desktop.md`, Starting sessions only in a user turn). Fill it like the full template,
-with these differences:
+For sessions started up front (`../hosts/desktop.md`, Starting sessions only in a user turn). Fill it
+like the full template, with these differences:
 
 - **Goal:** "You are the <first-round reviewer | re-reviewer | runtime tester | gate checks | final
   reviewer> for <slice or batch>. Wait for a message from the coordinator before doing the work."
