@@ -135,6 +135,13 @@ The reader is Mark or Mike. Write as `SKILL.md` "How ticket text sounds" describ
   identity id taken from `System.CreatedBy` or `AssignedTo` on a ticket that person touched. The API
   does not say whether a notification went out, so ask the user to check one ticket after the first post.
 
+## Assigning a new ticket
+
+Decided by Jigar on 4 Dec 2026. A ticket tagged `waiting-client` (open questions for the client, not
+ready for development) is assigned to **Mark** (`mark@tappable.co.uk`), not Jigar. Any child tasks keep
+the usual owners: Fix or Implement with Jigar, QA with Mark. Show the assignee of every item in the
+preview. Clubmatch has the same rule with Ryan in Mark's place.
+
 ## Marking finished work, only when asked
 
 When a fix or PBI is built, tested and committed (not yet merged), Jigar hands it to QA like this.

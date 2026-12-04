@@ -112,6 +112,11 @@ These are what existing V2.3 items carry; confirm against the ticket before writ
 
 - **Read-only unless asked**, as in `SKILL.md`. Never create a ticket unless the user asks for that
   specific ticket, and preview title and description first.
+- **New tickets from client requests** (decided by Jigar, 4 Dec 2026): the main ticket is assigned to
+  Jigar, with two child Tasks in the same sprint, To Do, no description: **Implement** (PBI) or **Fix**
+  (Bug) assigned to Jigar, and **QA** assigned to Ryan. A ticket tagged `waiting-client` (open questions
+  for the client, not ready to build) is assigned to **Ryan** instead of Jigar; its child tasks stay as
+  above. Show the assignee of every item in the preview.
 - **No "done, what changed, tested" comments.** A comment is for a question that needs an answer
   (a blocked ticket or an open decision), in the voice `SKILL.md` describes. What changed and how
   it was tested goes on the progress page (`dev-progress-page` skill) and in the pull request.
