@@ -125,7 +125,7 @@ user which file to add by editing the comment. Screenshots are client data: scra
 
 ## Questions on tickets
 
-The reader is Mark or Mike. Follow the tone rules in `SKILL.md`, and also:
+The reader is Mark or Mike. Write as `SKILL.md` "How ticket text sounds" describes, and also:
 
 - Wording follows `writing-standard`: UK spelling, no em-dashes, "the mobile app" or "the web
   portal", never "the app" on its own.

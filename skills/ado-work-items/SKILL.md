@@ -45,6 +45,10 @@ $A handoff <ids...>                      # finished work to QA per the profile: 
 $A comment <id> --file <body.html|.txt>  # shows the text as it will read; --apply after an explicit yes
 ```
 
+`comment` runs the `writing-standard` checker on the draft (with the Veridate word rules on Inspection
+Worx) and refuses `--apply` while any `HARD` finding is left. The checker does not judge voice: reread
+the draft against "How ticket text sounds" below.
+
 Use it as the reading step and the preview: the dry-run output is what you show the user, and
 `--apply` runs exactly that plan. Approval rules below still apply; the script does not replace them.
 `show` without `--comments` does not scan comment images. `--images` writes client data: point it at
@@ -88,26 +92,54 @@ A ticket comment is for a question that needs an answer from the ticket's owner 
 ticket or an open decision. Do not offer or draft a "done, what changed, testing" comment. Status,
 changes and test results belong wherever the team keeps its progress record (a progress page, a pull
 request, release notes). Record the ticket URL, the proposed text and `Not posted`/`Posted` state in a
-local draft. Use the target project's writing rules.
+local draft.
 
-Every comment on a ticket, a reply included, is humble and asks rather than tells. The reader owns the
-ticket and may know something we do not.
+## How ticket text sounds
 
-- Open with what you saw or tried, in one or two plain sentences, then the question. Say what you are
-  unsure of: "I may have missed something, but ...".
-- Ask, don't instruct. "Could you confirm whether ...?" or "Would it be alright if ...?", never
-  "Please change ..." or "You need to ...". Where there is a sensible default, offer it and leave the
-  choice open: "Unless you would prefer otherwise, I will ...".
-- One question per comment where you can. If there are several, number them and keep each short.
-- Do not imply the ticket, the spec or the reader got something wrong. Describe what the code or data
-  does and what that means for the case.
-- No deadlines, pressure or chasing. Say once, calmly, what is waiting on the answer.
-- Never ask the reader to close, move or change the state of a ticket. Give the answer and the reason;
-  they decide the state.
-- Soften the stance, never the substance: a risk, a data change or a blocker is still stated as
-  plainly as before.
-- Do not claim deployment, QA approval or a successful test based solely on code changes. Mention
-  screenshots only when they will be attached.
+Anything written onto a ticket (a comment, a reply, a description or repro steps for a ticket the user
+asked for) sounds like one teammate messaging another: plain, friendly, to the point, the way you would
+type it in Slack to someone you work with every day. Write it, then reread it as the person receiving
+it. If it sounds like a form letter, a support script or a legal disclaimer, rewrite it. The wording
+rules are the `writing-standard` skill (team register, plus the product's own words); run its checker
+on the draft before showing it.
+
+What that means in practice:
+
+- Say what you found and what you need, in your own words for this case. No stock hedges or set
+  phrases: never "I may have missed something, but", "Could you please confirm whether", "Unless you
+  would prefer otherwise", "Just to clarify", "Hope this helps", "Please let me know if you have any
+  questions". If you are unsure of something, say exactly what ("I couldn't tell from the
+  design whether the badge shows for juniors too").
+- Ask, don't order. The reader owns the ticket and may know something we don't, so it is a question
+  or a suggestion, not "Please change" or "You need to". When you have a sensible default, say what
+  you'd do and let them say otherwise ("I'll show it for both unless you'd rather keep it adults only").
+- Short. A couple of sentences of context, then the question. Several questions get a short numbered
+  list; one question needs no list. No headings or bold in a comment.
+- No blame. Describe what the product or data does, not who got the spec wrong.
+- No pressure or chasing. If something is waiting on the answer, say it once, plainly.
+- Never ask the reader to close, move or change a ticket's state.
+- Keep the substance hard: a risk, a data change or a blocker is said as plainly as it is.
+- Don't claim something is deployed, tested or QA'd unless it is. Mention screenshots only when they
+  will be attached.
+- Mentions only where the person needs to act, by name, once.
+
+Scripted versus natural, same content:
+
+> Scripted: "Hi Mark, I may have missed something, but could you please confirm whether the extend
+> option should be restricted to admins? Unless you would prefer otherwise, I will restrict it.
+> Please let me know if you have any questions."
+>
+> Natural: "Hi Mark, right now any Products user can extend a product's life from the web portal. I'd
+> lock that to admins, same as delete. Does that work, or should some other roles keep it?"
+
+> Scripted: "It is important to note that this change may impact existing members. Could you kindly
+> advise on the preferred approach?"
+>
+> Natural: "This would also switch on push for the 1,200 members who already turned it off. Should it
+> be new sign-ups only?"
+
+When the user dictates the gist ("ask Andy if this is adults only"), keep their voice and their point;
+don't inflate it into a formal note.
 
 Verify the available comment format (HTML or Markdown) and escape literal content accordingly. Use
 verified identity ids for mentions and do not claim a notification was delivered without evidence.

@@ -77,7 +77,7 @@ repo, a plan or a page, and delete them when done.
 
 ## Posting a comment, only when asked
 
-Only for a question, in the tone `SKILL.md` describes, after you have shown the exact text for that
+Only for a question, in the voice `SKILL.md` describes ("How ticket text sounds"), after you have shown the exact text for that
 ticket and the user has said yes (the workspace rules list posting a comment as ask-every-time).
 Write `{"text": "<html>"}` to a scratch file and post it with the same command as Inspection Worx,
 `--http-method POST --in-file <file>`, `--route-parameters project=Clubmatch workItemId=<id>` and
@@ -112,7 +112,7 @@ These are what existing V2.3 items carry; confirm against the ticket before writ
 - **Read-only unless asked**, as in `SKILL.md`. Never create a ticket unless the user asks for that
   specific ticket, and preview title and description first.
 - **No "done, what changed, tested" comments.** A comment is for a question that needs an answer
-  (a blocked ticket or an open decision), in the humble tone `SKILL.md` describes. What changed and how
+  (a blocked ticket or an open decision), in the voice `SKILL.md` describes. What changed and how
   it was tested goes on the progress page (`dev-progress-page` skill) and in the pull request.
 - **Never touch pipelines** from this skill.
 

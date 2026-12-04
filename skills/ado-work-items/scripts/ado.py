@@ -578,6 +578,16 @@ def cmd_comment(a):
     print(f"Target: {a.id} [{f(it, 'System.WorkItemType')}] {f(it, 'System.Title')}")
     print(f"        {board_link(it, k) if k else ''}")
     print("Text as it will read:\n" + "\n".join("  | " + l for l in html_to_text(body).splitlines()))
+    checker = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..",
+                           "writing-standard", "scripts", "check_writing.py")
+    if os.path.exists(checker):
+        args = ["python3", checker, "--format", "html"]
+        args += ["--product", "veridate"] if k == "inspection-worx" else []
+        r = subprocess.run(args + ["-"], input=body, capture_output=True, text=True)
+        out = (r.stdout + r.stderr).strip()
+        print("\nwriting-standard check:\n" + "\n".join("  " + l for l in out.splitlines()))
+        if r.returncode != 0 and a.apply:
+            die("HARD findings in the draft: fix them before posting")
     if not a.apply:
         print("\nDRY RUN. Show this exact text to the user; post only after an explicit yes, with --apply.")
         return
