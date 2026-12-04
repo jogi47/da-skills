@@ -1,6 +1,6 @@
 ---
 name: ado-work-items
-description: Read Azure DevOps sprints, work items, comments, wiki pages and pull requests, draft questions for tickets, and make explicitly requested ticket changes. Use for sprint summaries, ticket investigation, ticket questions and QA handoffs across Azure DevOps projects. Read-only by default.
+description: Read Azure DevOps sprints, work items, comments, wiki pages and pull requests, draft questions for tickets, and make explicitly requested ticket changes. Use for sprint summaries, ticket investigation, ticket questions, status changes and QA handoffs across Azure DevOps projects. Has profiles for Clubmatch and Inspection Worx (Veridate) and a helper script, scripts/ado.py, that reads, links, moves and hands off their tickets in one call each. Read-only by default.
 ---
 
 # Azure DevOps work items
@@ -25,6 +25,34 @@ states, relations and identities before drafting a transition or creating tasks.
 vary. For such a project never hardcode people, email addresses, sprint paths, a state such as
 `In Review`, or a requirement to create a QA task. To add a project, write a profile with the same
 headings as the existing ones and link it here.
+
+## Fast path: `scripts/ado.py` (profiled projects)
+
+For a project with a profile (Clubmatch, Inspection Worx), use the bundled helper before writing any
+`az` command by hand. It picks the profile from each ticket's own project (else `--profile`, else the
+current folder), batches reads into one request, parses HTML and relations for you, prints board links
+in the profile's format, and turns the profile's finished-work rules into a plan. Every write is a dry
+run until `--apply`, and an applied write reads every touched item back.
+
+```sh
+A=~/.claude/skills/ado-work-items/scripts/ado.py
+$A sprint --profile clubmatch --open [--mine] [--tasks]   # current sprint, items, board links
+$A show <ids...> [--comments] [--images <dir>] [--full]   # type, state, sprint, parent, child tasks, text, images
+$A links <ids...>                                         # board links, ready to paste in chat
+$A query "[System.State] = 'In Review'" --profile inspection-worx
+$A state "In Review" <ids...>            # status only: dry run; add --apply after approval
+$A handoff <ids...>                      # finished work to QA per the profile: dry run; --apply after approval
+$A comment <id> --file <body.html|.txt>  # shows the text as it will read; --apply after an explicit yes
+```
+
+Use it as the reading step and the preview: the dry-run output is what you show the user, and
+`--apply` runs exactly that plan. Approval rules below still apply; the script does not replace them.
+`show` without `--comments` does not scan comment images. `--images` writes client data: point it at
+a scratch folder, never a repo, and delete the files when done. For anything it does not cover (wiki,
+pull requests, pipelines, field history, creating a ticket), fall back to the
+[CLI recipes](references/cli-recipes.md), whose table lists the errors earlier sessions hit. Each `az`
+call costs about four seconds, so prefer one script call over a loop of `az boards work-item show`.
+To add a project, add its entry to `PROFILES` in the script as well as writing its profile page.
 
 If tools, extensions or authentication are missing, report the prerequisite. Do not sign in, install
 extensions or change authentication without appropriate authorisation.

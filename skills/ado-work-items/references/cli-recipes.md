@@ -1,5 +1,43 @@
 # Azure DevOps CLI recipes
 
+For Clubmatch and Inspection Worx, `scripts/ado.py` already covers sprint lists, reading tickets,
+board links, state changes, the QA hand-off and comments. Use the recipes below for what it does not.
+
+## Errors earlier sessions hit, and the fix
+
+Mined from about 4,300 `az` calls in past Clubmatch and Inspection Worx sessions (Dec 2026).
+
+| Error or symptom | Cause | Fix |
+|---|---|---|
+| `could not convert string to float` | comments API version `7.1-preview.N` or `7.0-preview.N` | `--api-version 7.1-preview` |
+| `The requested version ...` on comments | plain `7.1` | `7.1-preview` |
+| `Before you can run Azure DevOps commands, you need to run the login command` | no `--org`, and no CLI default | pass `--org https://dev.azure.com/Tappable` on every call |
+| `The specified iteration path does not exist` | guessed sprint path (`Inspection Worx\Iteration\1.5`) | read it from `az boards iteration team list --timeframe current` |
+| `Expecting constant value ... «SELECT»` | WIQL `[System.Parent] IN (SELECT ...)`: no sub-queries | read children from `--expand relations` (or `ado.py show`) |
+| `The expand parameter can not be used with the fields parameter` | `--expand` with `--fields` | one or the other; the batch API has the same rule |
+| `ERROR: 'type'` traceback | `az devops invoke --resource workitems` | `az boards work-item show`, or `--resource workitemsbatch` (below) |
+| `Expecting comparison operator ... «STARTS»` | WIQL has no `STARTS WITH` | `CONTAINS`, then filter |
+| `invalid jmespath_type value` | `fields.'System.Title'` with single quotes | `fields."System.Title"` |
+| `Unable to decode file ... with 'utf-8' encoding` | uploading an image with `invoke` | not possible from here; the user attaches it in the browser |
+| `Identity ... has not been materialized`, or `az rest` 401 | the AAD login is another tenant | use `az boards`, `az repos`, `az devops invoke` only |
+| `A description for a pull request must not exceed 4000 characters` | long `az repos pr create --description` | keep the body under 4,000 characters; link the plan or page for the rest |
+| Python traceback parsing `show` output (`NoneType`, `KeyError`) | ad-hoc parsers on fields a type does not carry | `ado.py show`, or `.get()` on every field |
+
+`dev.azure.com/Tappable` and `tappable.visualstudio.com` are the same organisation: either works for
+both projects. Ticket links shown to people still follow the profile.
+
+## Many tickets in one call
+
+`az boards work-item show` takes one id per call (about four seconds each). For several, POST the batch
+API once (up to 200 ids, across projects):
+
+```sh
+az devops invoke --org https://dev.azure.com/Tappable --area wit --resource workitemsbatch \
+  --http-method POST --api-version 7.1 --in-file <file.json> --only-show-errors -o json
+# file.json: {"ids": [1,2,3], "fields": ["System.Title","System.State"], "errorPolicy": "Omit"}
+#        or: {"ids": [1,2,3], "$expand": "Relations", "errorPolicy": "Omit"}   (all fields plus relations)
+```
+
 Placeholders below must come from resolved project context. Use installed command help to verify
 supported arguments. Do not paste placeholder text as a real identifier. These commands assume an
 already authenticated `az` CLI with its Azure DevOps extension.

@@ -15,6 +15,7 @@ same rules serve every workspace.
 | Ticket link, in chat | the sprint taskboard with the item open: `https://tappable.visualstudio.com/Inspection%20Worx/_sprints/taskboard/Inspection%20Worx%20Team/Inspection%20Worx/<current sprint name, URL-encoded>?workitem=<id>`. Encode the brackets in the name as `%28` and `%29`, or the link breaks. Never a bare number. Get the name from the current-sprint command under Reading. A ticket outside the sprint still opens; the board behind it is the current one. |
 | Ticket link, on a page | `https://tappable.visualstudio.com/Inspection%20Worx/_workitems/edit/<id>`: progress pages and anything readers open outside the board |
 | Repos | `inspection-worx-be`, `inspection-worx-fe` (Azure DevOps, so `az repos pr` applies) |
+| Helper | `scripts/ado.py` (profile `inspection-worx`): `sprint`, `show`, `links`, `state`, `handoff`, `comment`. Its `handoff` applies the rules under "Marking finished work" with Jigar and Mark, new tasks in the current sprint; existing Fix, Implement, Portal or Mobile tasks count as the dev task, and any task titled "QA ..." counts as the QA task. |
 
 ## Gotchas
 

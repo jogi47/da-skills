@@ -13,6 +13,7 @@ Anything not stated here is still discovered. Checked against the live project o
 | Team | `Clubmatch Team` |
 | Current sprint | discover it; V2.3 was `Clubmatch\V2.3` in Nov 2026 |
 | Ticket link | the sprint taskboard, see below |
+| Helper | `scripts/ado.py` (profile `clubmatch`): `sprint`, `show`, `links`, `state`, `handoff`, `comment`. Its `handoff` applies the rules under "Marking finished work" with Jigar (`jigar@tappable.co.uk`) and Ryan (`ryan@tappable.co.uk`), new tasks in the parent's sprint. |
 | Code | GitHub `Clubmatch-LTD/*` repos; PRs are checked with `gh`. ADO repos also exist, so confirm which one a PR is on before using `az repos pr`. |
 
 **Ticket links open the sprint board.** Every ticket number shown to the user is a link to the sprint
