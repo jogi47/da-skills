@@ -102,7 +102,9 @@ the ticket's owner or reviewer unless the answer changes scope or needs their si
 A ticket comment is for a question that needs an answer from the ticket's owner or reviewer: a blocked
 ticket or an open decision. Do not offer or draft a "done, what changed, testing" comment. Status,
 changes and test results belong wherever the team keeps its progress record (a progress page, a pull
-request, release notes). Record the ticket URL, the proposed text and `Not posted`/`Posted` state in a
+request, release notes). The exception: when moving finished work on, if a ticket is only partly done,
+differs from its acceptance criteria or needs a note for the tester, offer a short comment saying so
+in the preview; the user decides whether it is posted. Record the ticket URL, the proposed text and `Not posted`/`Posted` state in a
 local draft.
 
 ## How ticket text sounds
