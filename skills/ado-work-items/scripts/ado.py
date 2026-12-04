@@ -572,7 +572,8 @@ def text_to_html(t):
 def cmd_comment(a):
     items = batch([a.id], fields=LIST_FIELDS)
     it = items.get(int(a.id)) or die(f"{a.id}: not found or no access")
-    raw = open(a.file).read()
+    with open(a.file) as fh:
+        raw = fh.read()
     body = raw if a.file.endswith((".html", ".htm")) else text_to_html(raw)
     k = profile_for(it, a.profile)
     print(f"Target: {a.id} [{f(it, 'System.WorkItemType')}] {f(it, 'System.Title')}")

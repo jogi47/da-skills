@@ -1,0 +1,220 @@
+"""Tests for scripts/ado.py that need no Azure DevOps access: the hand-off rules, links, text
+conversion and the comment guard. Every call to az is patched out.
+
+Run from the skill folder: python3 -m unittest discover -s tests
+"""
+import argparse
+import io
+import os
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+sys.dont_write_bytecode = True
+import ado  # noqa: E402
+
+CM, IW = "Clubmatch", "Inspection Worx"
+CUR_IW = "Inspection Worx\\Sprint 19 (03 Dec - 16 Dec)"
+
+
+def item(i, typ, state="Committed", project=CM, title="T", iteration=None, assigned=None,
+         parent=None, children=(), fields=None):
+    rels = []
+    if parent:
+        rels.append({"rel": "System.LinkTypes.Hierarchy-Reverse", "url": f"https://x/_apis/wit/workItems/{parent}"})
+    for c in children:
+        rels.append({"rel": "System.LinkTypes.Hierarchy-Forward", "url": f"https://x/_apis/wit/workItems/{c}"})
+    flds = {"System.WorkItemType": typ, "System.State": state, "System.TeamProject": project,
+            "System.Title": title,
+            "System.IterationPath": iteration or (f"{CM}\\Sprint 2" if project == CM else CUR_IW)}
+    if assigned:
+        flds["System.AssignedTo"] = {"displayName": assigned, "uniqueName": assigned}
+    flds.update(fields or {})
+    return {"id": i, "fields": flds, "relations": rels}
+
+
+def plan(items, related):
+    steps, notes = ado.handoff_plan(items, {r["id"]: r for r in related}, {"inspection-worx": CUR_IW})
+    return steps, notes
+
+
+def creates(steps):
+    return [(t, d["title"], d["assign"], d["iteration"], d["state"]) for k, t, d in steps if k == "create"]
+
+
+def moves(steps):
+    return [(t, d["to"], d.get("assign")) for k, t, d in steps if k == "state"]
+
+
+class HandoffRules(unittest.TestCase):
+    def test_bug_without_tasks_gets_fix_and_qa_in_parent_sprint(self):
+        bug = item(1, "Bug", iteration=f"{CM}\\Sprint 3")
+        steps, _ = plan([bug], [])
+        self.assertEqual(moves(steps), [(1, "In Review", None)])
+        self.assertEqual(creates(steps), [
+            (1, "Fix", "jigar@tappable.co.uk", f"{CM}\\Sprint 3", "In Review"),
+            (1, "QA", "ryan@tappable.co.uk", f"{CM}\\Sprint 3", None)])
+
+    def test_pbi_gets_implement_task(self):
+        steps, _ = plan([item(1, "Product Backlog Item")], [])
+        self.assertEqual([c[1] for c in creates(steps)], ["Implement", "QA"])
+
+    def test_story_bug_only_moves_state(self):
+        steps, notes = plan([item(1, "Story Bug", state="New")], [])
+        self.assertEqual(moves(steps), [(1, "In Review", None)])
+        self.assertEqual(creates(steps), [])
+        self.assertTrue(any("Story Bug" in n for n in notes))
+
+    def test_bug_under_pbi_gets_no_tasks(self):
+        pbi = item(9, "Product Backlog Item")
+        steps, _ = plan([item(1, "Bug", parent=9)], [pbi])
+        self.assertEqual(creates(steps), [])
+        self.assertEqual(moves(steps), [(1, "In Review", None)])
+
+    def test_existing_fix_follows_parent_and_qa_untouched(self):
+        fix = item(2, "Task", state="In Progress", title="Fix", assigned="jigar@tappable.co.uk")
+        qa = item(3, "Task", state="In Progress", title="QA", assigned="ryan@tappable.co.uk")
+        steps, notes = plan([item(1, "Bug", children=(2, 3))], [fix, qa])
+        self.assertEqual(moves(steps), [(1, "In Review", None), (2, "In Review", None)])
+        self.assertEqual(creates(steps), [])
+        self.assertNotIn(3, [t for _, t, _ in steps])
+        self.assertTrue(any("QA task 3" in n for n in notes))
+
+    def test_already_in_review_with_tasks_is_a_no_op(self):
+        fix = item(2, "Task", state="In Review", title="Fix", assigned="j")
+        qa = item(3, "Task", state="To Do", title="QA", assigned="r")
+        steps, _ = plan([item(1, "Bug", state="In Review", children=(2, 3))], [fix, qa])
+        self.assertEqual(steps, [])
+
+    def test_done_ticket_is_not_moved_back(self):
+        steps, notes = plan([item(1, "Bug", state="Done")], [])
+        self.assertEqual(steps, [])
+        self.assertTrue(any("Done" in n for n in notes))
+
+    def test_task_is_skipped(self):
+        steps, notes = plan([item(1, "Task")], [])
+        self.assertEqual(steps, [])
+
+    def test_iw_split_tasks_count_and_unassigned_gets_dev(self):
+        portal = item(2, "Task", state="To Do", title="Portal", project=IW)
+        mobile = item(3, "Task", state="In Review", title="Mobile", project=IW, assigned="x")
+        qa = item(4, "Task", state="To Do", title="QA - Retest on Dev: thing", project=IW, assigned="m")
+        steps, _ = plan([item(1, "Bug", project=IW, children=(2, 3, 4))], [portal, mobile, qa])
+        self.assertEqual(moves(steps), [(1, "In Review", None), (2, "In Review", "jigar@tappable.co.uk")])
+        self.assertEqual(creates(steps), [])
+
+    def test_iw_new_tasks_go_to_current_sprint_and_mark(self):
+        bug = item(1, "Bug", project=IW, iteration="Inspection Worx\\Sprint 18 (19 Nov - 02 Dec)")
+        steps, _ = plan([bug], [])
+        self.assertEqual(creates(steps), [
+            (1, "Fix", "jigar@tappable.co.uk", CUR_IW, "In Review"),
+            (1, "QA", "mark@tappable.co.uk", CUR_IW, None)])
+
+    def test_unknown_project_plans_nothing(self):
+        with mock.patch("os.getcwd", return_value="/somewhere/else"):
+            steps, notes = plan([item(1, "Bug", project="Other")], [])
+        self.assertEqual(steps, [])
+        self.assertTrue(any("no profile" in n for n in notes))
+
+
+class Links(unittest.TestCase):
+    def setUp(self):
+        ado._sprint_cache.clear()
+
+    def test_clubmatch_uses_item_sprint(self):
+        it = item(28021, "Bug", iteration=f"{CM}\\Sprint 2")
+        self.assertEqual(ado.board_link(it, "clubmatch"),
+                         "https://dev.azure.com/Tappable/Clubmatch/_sprints/taskboard/Clubmatch%20Team/"
+                         "Clubmatch/Sprint%202?workitem=28021")
+
+    def test_clubmatch_root_iteration_falls_back_to_edit_link(self):
+        it = item(5, "Bug", iteration="Clubmatch")
+        self.assertEqual(ado.board_link(it, "clubmatch"), "https://dev.azure.com/Tappable/Clubmatch/_workitems/edit/5")
+
+    def test_iw_uses_current_sprint_with_encoded_brackets(self):
+        ado._sprint_cache["inspection-worx"] = {"path": CUR_IW}
+        it = item(7, "Bug", project=IW, iteration="Inspection Worx\\Sprint 12 (old)")
+        link = ado.board_link(it, "inspection-worx")
+        self.assertTrue(link.startswith("https://tappable.visualstudio.com/Inspection%20Worx/_sprints/taskboard/"
+                                        "Inspection%20Worx%20Team/Inspection%20Worx/Sprint%2019%20%2803%20Dec"))
+        self.assertTrue(link.endswith("%29?workitem=7"))
+        self.assertNotIn("(", link)
+
+    def test_profile_from_project_then_flag_then_folder(self):
+        self.assertEqual(ado.profile_for(item(1, "Bug", project=IW), "clubmatch"), "inspection-worx")
+        self.assertEqual(ado.profile_for(None, "clubmatch"), "clubmatch")
+        with mock.patch("os.getcwd", return_value="/Users/x/tappable-repos/inspection-worx-space"):
+            self.assertEqual(ado.profile_for(None, None), "inspection-worx")
+
+
+class Text(unittest.TestCase):
+    def test_html_to_text_lists_breaks_entities_images(self):
+        h = ('<div>Hi&nbsp;Mark &amp; team</div><ul><li>one</li><li>two</li></ul>'
+             '<img src="https://x/_apis/wit/attachments/0123abcd-0000-0000-0000-000000000000?fileName=a.png">')
+        t = ado.html_to_text(h)
+        self.assertIn("Hi Mark & team", t)
+        self.assertIn("- one", t)
+        self.assertIn("- two", t)
+        self.assertIn("[image 0123abcd-0000-0000-0000-000000000000]", t)
+
+    def test_text_to_html_escapes_and_builds_lists(self):
+        h = ado.text_to_html("Shows <b> tags & more.\n\n1. first\n2. second\n\n- a\n- b")
+        self.assertIn("&lt;b&gt;", h)
+        self.assertIn("&amp;", h)
+        self.assertIn("<ol><li>first</li><li>second</li></ol>", h)
+        self.assertIn("<ul><li>a</li><li>b</li></ul>", h)
+
+    def test_attachments_from_relations_fields_and_comments(self):
+        g1, g2, g3 = ("11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222",
+                      "33333333-3333-3333-3333-333333333333")
+        it = item(1, "Bug", fields={"System.Description": f'<img src="/_apis/wit/attachments/{g2}">'})
+        it["relations"].append({"rel": "AttachedFile", "url": f"https://x/_apis/wit/attachments/{g1}",
+                                "attributes": {"name": "shot.png"}})
+        found = ado.attachments(it, [{"text": f'<img src="/_apis/wit/attachments/{g3}">'}, {"text": g2}])
+        self.assertEqual([g for g, _ in found], [g1, g2, g3])
+        self.assertEqual(found[0][1], "shot.png")
+
+
+class CommentGuard(unittest.TestCase):
+    def run_comment(self, text, apply):
+        tmp = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False)
+        tmp.write(text)
+        tmp.close()
+        target = item(28846, "Story Bug", project=IW)
+        ado._sprint_cache["inspection-worx"] = {"path": CUR_IW}
+        args = argparse.Namespace(id=28846, file=tmp.name, apply=apply, profile=None)
+        out = io.StringIO()
+        with mock.patch.object(ado, "batch", return_value={28846: target}), \
+                mock.patch.object(ado, "comments", return_value=([], 0)), \
+                mock.patch.object(ado, "invoke") as inv, redirect_stdout(out):
+            try:
+                ado.cmd_comment(args)
+                code = 0
+            except SystemExit as e:
+                code = e.code
+        os.unlink(tmp.name)
+        return code, out.getvalue(), inv
+
+    def test_dry_run_never_posts(self):
+        code, out, inv = self.run_comment("Hi Mark, the web portal lets any Products user do this. OK?", False)
+        self.assertEqual(code, 0)
+        self.assertIn("DRY RUN", out)
+        inv.assert_not_called()
+
+    @unittest.skipUnless((SCRIPTS.parent.parent / "writing-standard" / "scripts" / "check_writing.py").exists(),
+                         "writing-standard not installed beside this skill")
+    def test_apply_refused_on_hard_finding(self):
+        with mock.patch("sys.stderr", new=io.StringIO()):
+            code, out, inv = self.run_comment("Hi Mark, the app lets anyone do this — OK?", True)
+        self.assertEqual(code, 2)
+        self.assertIn("HARD", out)
+        inv.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

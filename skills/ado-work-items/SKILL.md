@@ -57,6 +57,8 @@ pull requests, pipelines, field history, creating a ticket), fall back to the
 [CLI recipes](references/cli-recipes.md), whose table lists the errors earlier sessions hit. Each `az`
 call costs about four seconds, so prefer one script call over a loop of `az boards work-item show`.
 To add a project, add its entry to `PROFILES` in the script as well as writing its profile page.
+After changing the script or a hand-off rule, run `python3 -m unittest discover -s tests` from this
+skill's folder; the tests patch out `az`, so they never touch a ticket.
 
 If tools, extensions or authentication are missing, report the prerequisite. Do not sign in, install
 extensions or change authentication without appropriate authorisation.
