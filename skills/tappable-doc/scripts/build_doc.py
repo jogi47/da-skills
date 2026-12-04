@@ -52,10 +52,8 @@ import xml.etree.ElementTree as etree
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 ASSETS = SKILL_DIR / "assets"
-# style_check.py and Writing-Standard.md: inside this skill (shared/) in the da-skills copy,
-# or beside it in skills/_shared as Ryan's original pack lays them out
-SHARED = next((p for p in (SKILL_DIR / "shared", SKILL_DIR.parent / "_shared") if p.is_dir()),
-              SKILL_DIR / "shared")
+# The writing-standard skill, installed beside this one, owns the wording rules and the checker.
+WRITING_STANDARD = SKILL_DIR.parent / "writing-standard" / "scripts"
 BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
@@ -92,20 +90,23 @@ def parse_front_matter(text):
 
 
 def lint(source):
-    """Runs skills/_shared/style_check.py (the one mechanical checker for Writing-Standard.md).
-    Em-dashes are a hard error, as they are banned outright. Everything else is a warning,
-    because some words are allowed in a literal sense (navigate a menu, read a document)."""
-    sys.path.insert(0, str(SHARED))
-    sys.dont_write_bytecode = True  # no __pycache__ litter beside the shared scripts
+    """Checks the text with the writing-standard skill's checker.
+
+    Every HARD finding is an error; CUT and LOOK findings are warnings, because some words are
+    allowed in a literal sense (navigate a menu, read a document)."""
+    sys.path.insert(0, str(WRITING_STANDARD))
+    sys.dont_write_bytecode = True  # no __pycache__ litter beside the checker
     try:
-        import style_check
+        import check_writing
     except ImportError:
-        return [], [f"style_check.py not found in {SHARED}, so the text was not checked"]
+        return [], [f"the writing-standard skill is not installed beside this one ({WRITING_STANDARD}), "
+                    "so the text was not checked"]
     finally:
         sys.path.pop(0)
     errors, warnings = [], []
-    for n, kind, snippet in style_check.check(str(source)):
-        (errors if kind == "em-dash" else warnings).append(f"line {n}: {kind} | {snippet}")
+    for n, level, rule, match, _context in check_writing.check_file(str(source)):
+        where = f"line {n}" if n else "file"
+        (errors if level == "HARD" else warnings).append(f"{where}: {level} {rule} | {match}")
     return errors, warnings
 
 
@@ -457,7 +458,7 @@ def main():
         if errors:
             for e in errors:
                 print(f"ERROR: {e}")
-            print("Fix the em-dashes (Writing-Standard.md bans them) and run again.")
+            print("Fix these without changing the meaning (the writing standard bans them) and run again.")
             sys.exit(2)
 
     out_base = Path(a.out)

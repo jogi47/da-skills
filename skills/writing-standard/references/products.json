@@ -1,0 +1,24 @@
+{
+  "veridate": {
+    "detect": "veridate",
+    "note": "The product has a mobile app and a web portal, so 'the app' on its own leaves the reader guessing.",
+    "rules": [
+      {
+        "level": "HARD",
+        "pattern": "\\bthe app\\b",
+        "rule": "\"the app\" on its own: write the mobile app or the web portal"
+      }
+    ]
+  },
+  "clubmatch": {
+    "detect": "club ?match",
+    "note": "Platform staff use the admin console; club staff and members use the portal.",
+    "rules": [
+      {
+        "level": "LOOK",
+        "pattern": "\\badmin portal\\b",
+        "rule": "\"admin portal\": write admin console (platform staff) or portal (club staff and members)"
+      }
+    ]
+  }
+}

@@ -127,7 +127,7 @@ user which file to add by editing the comment. Screenshots are client data: scra
 
 The reader is Mark or Mike. Follow the tone rules in `SKILL.md`, and also:
 
-- Wording follows `jigar-artifact-writing`: UK spelling, no em-dashes, "the mobile app" or "the web
+- Wording follows `writing-standard`: UK spelling, no em-dashes, "the mobile app" or "the web
   portal", never "the app" on its own.
 - Endpoint paths are fine in a comment; repo file paths, branch names, commit SHAs, secrets and test
   credentials are not.

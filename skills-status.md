@@ -44,7 +44,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `improve-codebase-architecture` | Installed (both) | yes | yes | yes | no (manual) |
 | `inspect-backend-trace` | Installed (both) | yes | yes | yes | no (manual) |
 | `inspect-slidetrace` | Installed (both) | yes | yes | yes | no (manual) |
-| `jigar-artifact-writing` | Installed (both) | yes | yes | yes | yes |
+| `writing-standard` | Installed (both) | yes | yes | yes | yes |
 | `ketchup` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup-video` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-cli-tools` | Installed (both) | yes | yes | yes | no (manual) |

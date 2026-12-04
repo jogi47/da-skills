@@ -116,7 +116,7 @@ describing their day, not as a log of a tool.
   "Answered...". Do not inflate it into building.
 - Words to use instead: "test sessions" or "agent runs" become "test runs" or "test environments";
   "subagent review" becomes "review"; "skill" or "prompt" is dropped and the outcome stated.
-- UK spelling, no em-dashes, no emoji. If the `jigar-artifact-writing` skill is available, follow its
+- UK spelling, no em-dashes, no emoji. If the `writing-standard` skill is available, follow its
   banned-words list too.
 
 Before and after:

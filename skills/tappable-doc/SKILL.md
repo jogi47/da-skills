@@ -13,20 +13,26 @@ Edge. Don't hand-build HTML or restyle anything per document. If the format need
 change `assets/tappable-doc.css` so every future document gets the change.
 
 This is Ryan's Tappable document pack (`references/pack-README.txt` is his original note),
-installed from da-skills. Two changes from his copy: the shared writing standard and its
-checker sit inside this skill in `shared/` instead of a separate `_shared` folder, and the
-build finds Chrome or Edge on macOS as well as Windows. If Ryan sends a new pack, copy its
-`tappable-doc` folder over this one, put its `_shared` files in `shared/`, and keep those two
-changes.
+installed from da-skills. Two changes from his copy: the wording rules and their checker come
+from the `writing-standard` skill (his `_shared` folder is not kept), and the build finds Chrome
+or Edge on macOS as well as Windows. If Ryan sends a new pack, copy its `tappable-doc` folder
+over this one, fold anything new in his `_shared/Writing-Standard.md` into `writing-standard`,
+and keep those two changes.
+
+This skill owns how a document looks and the few wording rules that apply only to documents.
+Everything else about wording lives in `writing-standard`, and this skill does not repeat it.
 
 ## 1. Read these first, every time
 
-1. `shared/Writing-Standard.md` in this skill's folder
-
-The look is only half the job. The words must meet the writing standard: UK spelling, no
-em-dashes, no banned words, prose before bullets, one register. Client documents use the warm
-and human register, with the stance of a partner rather than an auditor. Internal documents
-use the smart, dry, direct register.
+1. The `writing-standard` skill: every word in the document follows it, and its checker runs in
+   the build. Client documents use its client register; internal ones its team register.
+2. **Document-only wording rules,** on top of the standard:
+   - **No negative point the facts don't support.** Every problem, risk, delay or criticism in
+     the document (about the client, their data, a third party or our own work) must come from
+     the source material or something we checked. Don't infer one, inflate one or add one for
+     balance. When unsure, leave it out of the document and raise it with the person asking.
+   - This never removes a true risk: a real risk stays, stated as plainly as the standard
+     requires.
 
 ## 2. Pin down before writing
 
@@ -94,8 +100,7 @@ What the body supports, and how each part renders:
 - `{good:Live}`, `{warn:Next sprint}`, `{bad:Rejected}`, `{info:Accepted}`,
   `{neutral:Pending}` and `{dark:Inactive}` become coloured status pills. Choose the colour by
   what the status means, and give the same status the same colour throughout the document.
-- `**bold**`, `[links](https://...)`, `inline code` and fenced code blocks all work. Keep bold
-  rare, as the writing standard says.
+- `**bold**`, `[links](https://...)`, `inline code` and fenced code blocks all work.
 - Raw HTML is shown as plain text, never rendered, so pasted emails or tickets are safe.
 - A paragraph holding nothing but an image becomes a numbered figure, with the alt text as
   the caption: `![The jobs dashboard as an admin lands on it](shots/dashboard.png)`. Paths
@@ -108,9 +113,6 @@ What the body supports, and how each part renders:
   image, and check the finished PDF: a marker in the wrong place is worse than none.
 - Images are scaled to fit the page. Add `{full}` after one that needs most of a page to be
   readable: `![The whole booking flow](shots/flow.png){full}`.
-- Write money and times so nobody has to decode them: "£80 an hour" (not "£80/ph"), "+VAT"
-  stated once, and give times with their zone ("9am to 6pm UK time"). If the reader is in
-  another time zone, say what that means for them.
 
 ## 4. Build
 
@@ -127,14 +129,14 @@ On Windows, or anywhere `markdown` is already installed (`pip install markdown`)
 The script never overwrites anything. It writes the next `<base>-vN.pdf`, and a matching
 `<base>-vN.md` holding the source. The cover's version number is the same N.
 
-It first runs `shared/style_check.py` against the writing standard:
+It first runs the `writing-standard` checker on the Markdown:
 
-- An **em-dash stops the build** (exit code 2). Rewrite the sentence and run it again.
-- **`check:` lines** flag banned words, openers and possible American spellings. Fix each one,
-  unless it's a literal use (navigating a menu is fine) or a false alarm (a product name).
-- If `style_check.py` can't be found (for example in the claude.ai copy of this skill), the
-  build carries on with a warning and nothing gets checked. Check the text by eye against
-  the self-check list.
+- Any **HARD finding stops the build** (exit code 2). Rewrite without changing the meaning and
+  run again. A literal use can be allowed with `<!-- writing-ok: word -->` in the Markdown.
+- **`check:` lines** are the CUT and LOOK findings. Decide each one as the standard says.
+- If `writing-standard` is not installed beside this skill (for example a claude.ai upload of
+  this skill alone), the build carries on with a warning and nothing gets checked. Upload both
+  skills together.
 
 Inter is bundled in `assets/fonts` (InterVariable.woff2 from the rsms/inter v4.1 tag, under
 the SIL Open Font Licence in `Inter-LICENSE.txt`), so builds work offline.
@@ -168,8 +170,8 @@ Open the PDF with the Read tool and look at every page. Check for:
 - Every callout marker sitting on the thing it names, and every figure caption matching the
   screenshot above it. Coordinates are estimated by eye, so this is the check that catches them.
 - A screenshot shrunk too far to read. Give it `{full}`, or crop the source image tighter.
-- The writing standard's self-check list, read by eye. The script only catches em-dashes and
-  banned words.
+- The writing standard's "Before it goes anywhere" list, read by eye, and the document-only
+  rule: every negative point traces back to a fact.
 
 If the Read tool can't render PDF pages on this machine, build again with `--keep-html` and
 screenshot the HTML with headless Edge (`--screenshot=out.png --window-size=1000,1500`),

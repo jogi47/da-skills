@@ -26,7 +26,7 @@ A manual is worth reading only while it is right. So every fact is checked again
 named commit, and the page records which code each section came from. That record makes updating
 cheap later: a diff since the recorded commit says which sections may be wrong.
 
-Every word follows the `jigar-artifact-writing` skill. Load it before writing text and run its
+Every word follows the `writing-standard` skill. Load it before writing text and run its
 checker on each page before you call it done.
 
 Manuals to match in tone and depth (all three carry a sources record):

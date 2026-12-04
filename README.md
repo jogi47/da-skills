@@ -28,8 +28,8 @@ Principles and code design (model can load):
 
 Writing, tickets and progress pages (model can load):
 
-- [jigar-artifact-writing](skills/jigar-artifact-writing/SKILL.md): personal writing rules and checker.
-- [dev-progress-page](skills/dev-progress-page/SKILL.md): HTML progress pages; also install `jigar-artifact-writing`.
+- [writing-standard](skills/writing-standard/SKILL.md): wording rules for anything others read (pages, artifacts, PDFs, tickets), with a checker, examples and a publish hook.
+- [dev-progress-page](skills/dev-progress-page/SKILL.md): HTML progress pages; also install `writing-standard`.
 - [ado-work-items](skills/ado-work-items/SKILL.md): Azure DevOps ticket reads, humble question drafts and explicitly requested updates.
 - [tappable-doc](skills/tappable-doc/SKILL.md) (manual): Ryan's Tappable document pack. Turns Markdown into the Tappable-branded PDF (dark cover, numbered sections, Inter, tappable.co.uk footer) and checks the text against his writing standard, which is bundled in `shared/`. Runs on macOS through `uv run --with markdown`; finds Chrome or Edge on macOS and Windows.
 
@@ -47,7 +47,7 @@ Codebase health (manual):
 - [trap-hunt](skills/trap-hunt/SKILL.md): find and fix traps (drifted copies, magic codes, docs that contradict code, silent failures, soft CI gates, misleading names, dead config) across every repo of a project. Standard-library scanner with a ratchet baseline and a `diff` mode for branches; each project keeps only `docs/traps/config.json`, `register.json` and `baseline.json`.
 - [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md): scan for deepening opportunities, present them as an HTML report, then work through the one you pick.
 - [doc-tidy](skills/doc-tidy/SKILL.md): keep a project's Markdown plans, audits and explainers in order, each with a status from a fixed set.
-- [project-manual](skills/project-manual/SKILL.md): create, update or check a project's pair of searchable HTML manuals (developer and product) in `docs/manuals/`. Each manual records the commit and the code each section came from, so update mode rewrites only the sections whose code changed. Also install `jigar-artifact-writing`.
+- [project-manual](skills/project-manual/SKILL.md): create, update or check a project's pair of searchable HTML manuals (developer and product) in `docs/manuals/`. Each manual records the commit and the code each section came from, so update mode rewrites only the sections whose code changed. Also install `writing-standard`.
 - [tune-permissions](skills/tune-permissions/SKILL.md): run periodically in a project to tune what agents may run, in both directions. Scans the project's Claude Code transcripts for permission prompts, refusals and auto-mode classifier calls that always pass (to loosen and speed up), and for risky calls that got through, right blocks, rejected prompts and the user's corrections (to tighten). Proposes allow rules, narrower or removed rules, deterministic hooks (replayed against the project's own history before they ship) and auto-mode sentences, and after one go-ahead updates the Claude settings, hooks, the OpenCode rules made from them, tests, docs and a ledger. For mistakes in how agents write code, use `correct` or `trap-hunt` instead. (Was `loosen-permissions`.)
 - [tidy-tmp](skills/tidy-tmp/SKILL.md): one fixed layout for a project's gitignored `tmp/` folder (worktrees, tasks, skills, run, keep), and a report-ask-apply cleanup of finished worktrees and old scratch files. Model can load it, so agents also use it to decide where a scratch file goes.
 

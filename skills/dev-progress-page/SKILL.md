@@ -9,7 +9,7 @@ A progress page tells the team, QA and the client contact what each ticket now d
 where it is (built, merged, on Dev, waiting). Use the target project's tickets, environments and build names.
 If the project already has earlier sprint or release pages, read the newest one before building a new page.
 
-Every word on the page follows the `jigar-artifact-writing` skill. Load it before writing text, and run
+Every word on the page follows the `writing-standard` skill. Load it before writing text, and run
 its checker before every publish.
 
 ## The layout, and why
@@ -56,7 +56,7 @@ instead of screenshots, such as "The end of the CSV" with the header and one row
 ## Building a page
 
 Resolve commands relative to this skill directory, wherever installed. Install the sibling
-`jigar-artifact-writing` skill too. `render.py` needs only Python 3. Text fields are HTML fragments: `<code>`, `<b>` and `<a>` are allowed,
+`writing-standard` skill too. `render.py` needs only Python 3. Text fields are HTML fragments: `<code>`, `<b>` and `<a>` are allowed,
 and a literal `&`, `<` or `>` is written `&amp;`, `&lt;` or `&gt;`.
 
 ```bash
@@ -107,8 +107,8 @@ once it is deployed.
 
 ## Publishing
 
-1. Load `jigar-artifact-writing`, then run its checker and fix every HARD finding:
-   `python3 ../jigar-artifact-writing/scripts/check_writing.py page.html`.
+1. Load `writing-standard`, then run its checker and fix every HARD finding:
+   `python3 ../writing-standard/scripts/check_writing.py page.html`.
 2. Check the structure: as many `<article` as `</article>`, and as many `<details` as `</details>`.
 3. Inspect it with available browser or rendering tools at phone and desktop widths, with one panel opened.
 4. Deliver the HTML with its screenshots, or use the user-selected publishing tool when publishing is requested.
