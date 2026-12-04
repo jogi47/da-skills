@@ -96,8 +96,9 @@ You will be compacted; keep what matters where it survives.
   2. Delete files in `tmp/skills/coordinator/archive/` older than 14 days. The user approved this deletion
      for these ledger files only; it covers nothing else in `tmp/`.
   3. Report in one line: how many ledgers were archived, how many deleted, how many left as live.
-- **Closing.** When the user says the coordinator's work is done, or asks to archive this session, add
-  a final "closed" line with the date to your own ledger and move it into `archive/` yourself.
+- **Closing.** When the user says the coordinator's work is done, or asks to archive this session, run
+  the worktree sweep (section 8), then add a final "closed" line with the date to your own ledger
+  and move it into `archive/` yourself.
 - **Decisions:** record each one in the plan doc (numbered, dated, one-line reason) before a brief
   points at it.
 - **Holds:** "never do X until Y" or "park this" goes into memory and the ledger, and into the brief of
@@ -217,6 +218,15 @@ The host file says how a child gets its own worktree. These rules apply on both 
 - Without a worktree, a writing child works in the product repo's main checkout, reached from the
   workspace folder, with one writer at a time per repo. If two writers on one repo are needed at once,
   ask the user (host file) rather than queuing the second one without saying so.
+- **Track your worktrees** in the ledger: path, branch, child, state. Never offer to remove one you
+  did not create.
+- **Offer removal once a worktree is finished:** its work has merged into the base (or the user
+  dropped the task), `status` is clean, nothing is unpushed and nothing runs from it. Merged into the
+  integration branch only is not finished. Ask once, listing each worktree; on a yes run
+  `git -C <repo> worktree remove <path>` (never `--force`) and `git -C <repo> branch -d <branch>`.
+  App-made worktrees in the desktop app go with the child's archive (section 10).
+- **Sweep before closing:** offer to remove every finished worktree still present; for the rest, say
+  what keeps them.
 
 ## 9. Integration branch
 
@@ -269,7 +279,7 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
 - **Merging into the base follows the workspace rules.** Where they put merging a PR behind a question
   every time, ask once when checks are green and the final review is clean ("merge <links> into
   <base>?"), and merge only on that yes, or let the user merge. Afterwards confirm the merged state,
-  then offer to remove the integration worktree; removing it needs the user's yes.
+  then offer to remove the batch's worktrees (section 8); removing them needs the user's yes.
 - **When to skip it.** A single small change the user asks to send straight to the base may skip the
   integration branch. Say so in the batch preview.
 
