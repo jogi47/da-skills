@@ -148,12 +148,14 @@ fixtures the standing data lacks are "unreachable".
 
 ## 4. Run folder and ledger
 
-One folder per hunt, in the workspace's gitignored scratch area (`tmp/tasks/bug-hunt-<topic>/` where
-the workspace follows the `tidy-tmp` layout; check with `git check-ignore` first). `<topic>` is a short
-topic name with the date, no client names.
+One folder per hunt, in the workspace's gitignored scratch area at `tmp/keep/bug-hunt/<topic>/` where
+the workspace follows the `tidy-tmp` layout (check with `git check-ignore` first). The user keeps every
+bug hunt report, so the whole run folder lives under `keep/`, which is never cleaned, beside other kept
+reports such as `tmp/keep/session-report/`. Never `tmp/tasks/`. `<topic>` is a short topic name with
+the date, no client names.
 
 ```
-bug-hunt-<topic>/
+tmp/keep/bug-hunt/<topic>/
   ledger.md             lead's state: convention, areas, children, stack, decisions
   findings/<area>.json  written by each child (references/bug-format.md)
   shots/                every screenshot, named <area>-<nn>-<what>.<ext>

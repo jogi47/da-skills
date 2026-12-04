@@ -27,7 +27,9 @@ Rules for anyone writing into `tmp/`:
   task's worktree and its files sit under the same name. No client names.
 - Inside `tasks/<topic>/` and `skills/<name>/`, organise freely (`shots/`, `logs/`, `before/`, `after/`).
 - A skill or scheduled job that needs a scratch folder uses `tmp/skills/<its-own-name>/`.
-- Write to `keep/` only when the user says to keep something.
+- Write to `keep/` only when the user says to keep something. Standing instructions to keep: every
+  session report (`keep/session-report/<id>-<topic>/`) and every bug hunt run folder
+  (`keep/bug-hunt/<topic>/`).
 
 ## Cleaning
 
