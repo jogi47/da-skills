@@ -216,5 +216,66 @@ class CommentGuard(unittest.TestCase):
         inv.assert_not_called()
 
 
+class Attach(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.png = os.path.join(self.dir.name, "shot.png")
+        Path(self.png).write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def run_attach(self, files, apply, before=None, after=None):
+        before = before or item(5, "Bug", project=CM)
+        after = after or before
+        a = argparse.Namespace(id=5, files=files, apply=apply, profile=None)
+        buf = io.StringIO()
+        upload = mock.Mock(returncode=0, stdout='{"attached": [{"file": "shot.png", "url": "u"}], "skipped": []}',
+                           stderr="")
+        with mock.patch.object(ado, "batch", side_effect=[{5: before}, {5: after}]), \
+                mock.patch.object(ado, "az_python", return_value="/az/python"), \
+                mock.patch.object(ado.subprocess, "run", return_value=upload) as run, \
+                redirect_stdout(buf):
+            code = 0
+            try:
+                ado.cmd_attach(a)
+            except SystemExit as e:
+                code = e.code
+        return code, buf.getvalue(), run
+
+    def test_dry_run_uploads_nothing(self):
+        code, out, run = self.run_attach([self.png], False)
+        self.assertEqual(code, 0)
+        self.assertIn("shot.png", out)
+        self.assertIn("DRY RUN", out)
+        run.assert_not_called()
+
+    def test_apply_calls_helper_under_az_python_and_reads_back(self):
+        after = item(5, "Bug", project=CM)
+        after["relations"].append({"rel": "AttachedFile", "url": "https://x/_apis/wit/attachments/g",
+                                   "attributes": {"name": "shot.png"}})
+        code, out, run = self.run_attach([self.png], True, after=after)
+        self.assertEqual(code, 0)
+        args = run.call_args[0][0]
+        self.assertEqual(args[0], "/az/python")
+        self.assertTrue(args[2].endswith("ado_upload.py"))
+        self.assertEqual(args[3:6], [ado.ORG, CM, "5"])
+        self.assertEqual(args[6:], [os.path.abspath(self.png)])
+        self.assertIn("read back OK", out)
+
+    def test_missing_file_stops_before_upload(self):
+        with mock.patch("sys.stderr", new=io.StringIO()):
+            code, _, run = self.run_attach([os.path.join(self.dir.name, "nope.png")], True)
+        self.assertNotEqual(code, 0)
+        run.assert_not_called()
+
+    def test_file_already_attached_is_flagged(self):
+        before = item(5, "Bug", project=CM)
+        before["relations"].append({"rel": "AttachedFile", "url": "https://x/_apis/wit/attachments/g",
+                                    "attributes": {"name": "shot.png"}})
+        _, out, _ = self.run_attach([self.png], False, before=before)
+        self.assertIn("already attached", out)
+
+
 if __name__ == "__main__":
     unittest.main()

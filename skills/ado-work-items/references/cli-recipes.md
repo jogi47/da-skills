@@ -18,7 +18,7 @@ Mined from about 4,300 `az` calls in past Clubmatch and Inspection Worx sessions
 | `ERROR: 'type'` traceback | `az devops invoke --resource workitems` | `az boards work-item show`, or `--resource workitemsbatch` (below) |
 | `Expecting comparison operator ... «STARTS»` | WIQL has no `STARTS WITH` | `CONTAINS`, then filter |
 | `invalid jmespath_type value` | `fields.'System.Title'` with single quotes | `fields."System.Title"` |
-| `Unable to decode file ... with 'utf-8' encoding` | uploading an image with `invoke` | not possible from here; the user attaches it in the browser |
+| `Unable to decode file ... with 'utf-8' encoding` | uploading an image with `invoke` | `ado.py attach <id> <files...> --apply` (uses the extension's SDK under az's Python) |
 | `Identity ... has not been materialized`, or `az rest` 401 | the AAD login is another tenant | use `az boards`, `az repos`, `az devops invoke` only |
 | `A description for a pull request must not exceed 4000 characters` | long `az repos pr create --description` | keep the body under 4,000 characters; link the plan or page for the rest |
 | Python traceback parsing `show` output (`NoneType`, `KeyError`) | ad-hoc parsers on fields a type does not carry | `ado.py show`, or `.get()` on every field |

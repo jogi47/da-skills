@@ -13,6 +13,7 @@ every touched item back.
   ado.py state "<state>" <ids...> [--apply]          status only: change state, nothing else
   ado.py handoff <ids...> [--apply]                  finished work to QA, per the profile's rules
   ado.py comment <id> --file body.html|.txt [--apply]
+  ado.py attach <id> <files...> [--apply]            upload screenshots/files to the ticket's Attachments
   ado.py profiles                                    show the profiles and their fixed values
 
 The profile is taken from each ticket's own project, else --profile, else the current folder.
@@ -603,6 +604,66 @@ def cmd_comment(a):
           f"({total} comments now). Edit later with: az devops invoke ... --route-parameters commentId=<id> --http-method PATCH")
 
 
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".txt", ".csv", ".log", ".mp4", ".mov"}
+MAX_ATTACH_BYTES = 60 * 1024 * 1024
+
+
+def az_python():
+    """The Python that runs the az CLI: the azure-devops extension's SDK only imports there."""
+    env = os.environ.get("ADO_AZ_PYTHON")
+    if env:
+        return env
+    import shutil
+    exe = shutil.which("az")
+    if exe:
+        base = os.path.dirname(os.path.dirname(os.path.realpath(exe)))
+        for cand in ("libexec/bin/python", "libexec/bin/python3", "bin/python3"):
+            p = os.path.join(base, cand)
+            if os.path.exists(p):
+                return p
+    r = subprocess.run(["az", "--version"], capture_output=True, text=True)
+    m = re.search(r"Python location '([^']+)'", r.stdout)
+    if m:
+        return m.group(1)
+    die("cannot find the az CLI's Python; set ADO_AZ_PYTHON to it (az --version shows 'Python location')")
+
+
+def cmd_attach(a):
+    items = batch([a.id], relations=True)
+    it = items.get(int(a.id)) or die(f"{a.id}: not found or no access")
+    k = profile_for(it, a.profile)
+    have = {name for _, name in attachments(it) if name != "inline image"}
+    print(f"Target: {a.id} [{f(it, 'System.WorkItemType')}] {f(it, 'System.Title')}")
+    print(f"        {board_link(it, k) if k else ''}")
+    files = []
+    for p in a.files:
+        if not os.path.isfile(p):
+            die(f"{p}: no such file")
+        size = os.path.getsize(p)
+        if size > MAX_ATTACH_BYTES:
+            die(f"{p}: {size} bytes is over the {MAX_ATTACH_BYTES} byte limit")
+        name = os.path.basename(p)
+        ext = os.path.splitext(name)[1].lower()
+        note = "already attached, skipped" if name in have else ("" if ext in IMAGE_EXT else "unusual type")
+        print(f"  + {name}  ({size // 1024} KB){'  ' + note if note else ''}")
+        files.append(os.path.abspath(p))
+    if not a.apply:
+        print("\nDRY RUN. Show this to the user; re-run with --apply once approved.")
+        return
+    helper = os.path.join(os.path.dirname(os.path.realpath(__file__)), "ado_upload.py")
+    r = subprocess.run([az_python(), "-I", helper, ORG, f(it, "System.TeamProject"), str(a.id)] + files,
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        die("upload failed:\n" + (r.stderr or r.stdout).strip()[-1500:])
+    res = json.loads(r.stdout.strip().splitlines()[-1])
+    after = batch([a.id], relations=True)[int(a.id)]
+    now = {name for _, name in attachments(after)}
+    for x in res["attached"]:
+        print(f"  attached {x['file']}: read back {'OK' if x['file'] in now else 'NOT FOUND'}")
+    for name in res["skipped"]:
+        print(f"  skipped {name}: already on the ticket")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     common = argparse.ArgumentParser(add_help=False)
@@ -634,6 +695,9 @@ def main():
 
     s = sub.add_parser("comment"); s.add_argument("id", type=int); s.add_argument("--file", required=True)
     s.add_argument("--apply", action="store_true"); s.set_defaults(fn=cmd_comment)
+
+    s = sub.add_parser("attach"); s.add_argument("id", type=int); s.add_argument("files", nargs="+")
+    s.add_argument("--apply", action="store_true"); s.set_defaults(fn=cmd_attach)
 
     s = sub.add_parser("profiles"); s.set_defaults(fn=cmd_profiles)
 

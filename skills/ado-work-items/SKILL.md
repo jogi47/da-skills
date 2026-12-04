@@ -43,7 +43,16 @@ $A query "[System.State] = 'In Review'" --profile inspection-worx
 $A state "In Review" <ids...>            # status only: dry run; add --apply after approval
 $A handoff <ids...>                      # finished work to QA per the profile: dry run; --apply after approval
 $A comment <id> --file <body.html|.txt>  # shows the text as it will read; --apply after an explicit yes
+$A attach <id> <files...>                # screenshots onto the ticket's Attachments: dry run; --apply after approval
 ```
+
+`attach` uploads binary files, which `az devops invoke` cannot. It runs `scripts/ado_upload.py` under
+the Azure CLI's own Python and uses the azure-devops extension's bundled SDK, so it signs in exactly as
+`az boards` does and never reads or prints a token. It skips a file whose name is already attached and
+reads every upload back. If it cannot find the CLI's Python, set `ADO_AZ_PYTHON` (from `az --version`,
+"Python location"). Name files for what they show (`portal-matches-filter-add-fixture.png`), because
+the name is what the ticket lists. A screenshot attached when a ticket is created is part of that
+ticket's approved preview; attaching to an existing ticket needs its own yes.
 
 `comment` runs the `writing-standard` checker on the draft (with the Veridate word rules on Inspection
 Worx) and refuses `--apply` while any `HARD` finding is left. The checker does not judge voice: reread
