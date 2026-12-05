@@ -45,6 +45,9 @@ LABELS = [
     (r"^iss(-|$)", "ISS"),
     (r"^cinetopia", "Cinetopia"),
     (r"^agent-test", "Internal test tooling"),
+    (r"^private-tmp-.*agent-test", "Internal test tooling"),
+    (r"^agent-dev", "Development automation tooling"),
+    (r"^tappable-support-agent", "Internal support assistant"),
     (r"^da-skills", "Development tooling"),
 ]
 
