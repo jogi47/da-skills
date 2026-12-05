@@ -529,9 +529,11 @@ def cmd_scan(a):
                     + counts["dom_structure"] + counts["snapshot"] + counts["raised_timeout"] + counts["real_io"]
                     + counts["randomness"] + (5 if f["tests"] and asserts == 0 else 0))
             # Property-test lead: example tables and long runs of tests on logic. UI files score 0,
-            # files that already use a property library are judged as such and not re-proposed.
+            # files that already use a property library are judged as such and not re-proposed, and
+            # assertions on mock calls lower the score, since wiring tests are rarely candidates.
             ui = bool(UI_TEST.search(text))
-            pbt_lead = 0 if ui or counts["property_test"] else 3 * counts["example_table"] + f["tests"] // 5
+            pbt_lead = 0 if ui or counts["property_test"] else max(
+                0, 3 * counts["example_table"] + f["tests"] // 5 - counts["mock_interaction"])
             rows.append({"repo": r["repo"], "file": f["file"], "lang": f["lang"], "kind": f["kind"],
                          "tests": f["tests"], "assertions": asserts, "no_assert": int(f["tests"] > 0 and asserts == 0),
                          **counts, "fake_clock": int(fake), "ui": int(ui), "pbt_lead": pbt_lead, "risk": risk})

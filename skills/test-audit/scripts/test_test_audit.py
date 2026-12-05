@@ -198,11 +198,18 @@ class Pipeline(unittest.TestCase):
         (self.root / "web/src/__tests__/prop.test.ts").write_text(
             "import fc from 'fast-check'\n"
             "it.each([[1]])('x', () => { fc.assert(fc.property(fc.integer(), (n) => discount(n) <= n)) })\n")
+        (self.root / "web/src/__tests__/wiring.test.ts").write_text(
+            "it.each([[1], [2]])('saves %s', (x) => { save(x); expect(repo.save).toHaveBeenCalledWith(x) })\n"
+            "for (const [input] of cases) { it('calls', () => { run(input); expect(svc.call).toHaveBeenCalled();"
+            " expect(log.write).toHaveBeenCalled(); expect(svc.call.mock.calls).toEqual([]) }) }\n")
         self.run_cmd("inventory")
         out = self.run_cmd("scan")
         import csv
         rows = {r["file"]: r for r in csv.DictReader(open(self.out / "signals.tsv"), delimiter="\t")}
         logic, ui, prop = (rows[f"web/src/__tests__/{n}"] for n in ("discount.test.ts", "Card.test.tsx", "prop.test.ts"))
+        wiring = rows["web/src/__tests__/wiring.test.ts"]
+        self.assertGreater(int(wiring["mock_interaction"]), 0)
+        self.assertLess(int(wiring["pbt_lead"]), int(logic["pbt_lead"]))
         self.assertEqual(logic["example_table"], "2")
         self.assertGreater(int(logic["pbt_lead"]), 0)
         self.assertEqual((ui["ui"], ui["pbt_lead"]), ("1", "0"))

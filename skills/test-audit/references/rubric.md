@@ -115,15 +115,20 @@ All three hold:
 - The input space is tiny (a boolean, an enum with three members). Test every value as examples.
 - Building valid input needs so much setup that the generator becomes a second implementation.
 
+### Properties with nothing to replace
+
+Rule 2 above looks for groups of existing examples, but the strongest case for a property is often logic with few tests or none: a pricing, date or permission rule that matters and is barely tested. When rules 1 and 3 hold for such code, propose the property anyway, with `pbt_replace` 0 and `pbt_props` above 0, and list it among the gaps. Its value is the edges it will try, not the tests it removes.
+
 ### When the examples a property covers may be removed
 
-A property replaces example tests only when all five hold; otherwise it is added beside them and nothing is removed.
+A property replaces example tests only when all six hold; otherwise it is added beside them and nothing is removed.
 
 1. **Anchor examples stay.** Keep two or three examples per rule, with literal expected values taken from the requirement. An invariant such as "never negative" still passes for a formula that is wrong for every input; the anchors catch that. Keep every example that pins a past bug (by ticket or commit), either as an example test or as an input the property always tries (fast-check `examples`, Hypothesis `@example`).
 2. **The property implies each removed example.** The example's input is one the generator can produce, and the property's check fails on the wrong result the example catches. Name the boundaries the generator must reach (zero, empty list, month end, the largest amount) and check that it reaches them: a generator for 1 to 100 never tries 0.
-3. **Proof by mutation, not by argument.** Run mutation testing on the code under test with the old tests, then with the property plus anchors. The new suite must kill at least as many mutants, and every mutant the old suite killed. Where the stack has no usable mutation tool, break the code by hand in five to ten ways (off by one, wrong boundary operator, dropped branch, swapped arguments, wrong rounding) and show each one fails the new suite. Record the scores in the clean-up plan.
-4. **It is reproducible.** On CI the property runs with a fixed seed (or derandomised) and a bounded number of runs, and a failure prints the seed and the shrunk input. A property that picks a new seed on every CI run is FLAKY_RISK under the rule above: it can turn a build red with no code change. Run it with varying seeds in a scheduled or local job, and turn each failure found there into a fixed example.
-5. **It stays fast.** Keep the run count and generator sizes so the property costs about what the examples it replaces cost; a slow property is a raised timeout by another name.
+3. **Proof by mutation, not by argument.** Run mutation testing on the code under test with the old tests, then with the property plus anchors. The new suite must kill at least as many mutants, and every mutant the old suite killed. Where the stack has no usable mutation tool, break the code by hand in five to ten ways (off by one, wrong boundary operator, dropped branch, swapped arguments, wrong rounding) and show each one fails the new suite. Record the scores in the clean-up plan. Mutation runs are heavy: limit each run to the files under test (StrykerJS `--mutate <file>`, Stryker.NET `--mutate`, mutmut `--paths-to-mutate`), and ask the owner before a run on their own machine that would load it for long.
+4. **It is reproducible.** On CI the property runs with a fixed seed (or derandomised) and a bounded number of runs, and a failure prints the seed and the shrunk input. A property that picks a new seed on every CI run is FLAKY_RISK under the rule above: it can turn a build red with no code change.
+5. **Something still explores.** A fixed seed means CI tries the same inputs on every run, so on CI the property is a large fixed table of examples. New edges are found only by a run with varying seeds: a scheduled CI job, or local runs left random. At least one must exist and be named in the clean-up plan, and each failure it finds becomes a fixed example. Without one, most of the property's value is gone.
+6. **It stays fast.** Keep the run count and generator sizes so the property costs about what the examples it replaces cost; a slow property is a raised timeout by another name.
 
 The audit names candidates and estimates how many examples each would replace. It never claims the guard is proven: that happens in the clean-up, through point 3.
 
@@ -134,7 +139,9 @@ Judge them with the same two edits, plus:
 - The property re-implements the code, or only checks "no throw": WEAK.
 - The generator cannot reach the boundaries that matter: WEAK.
 - A filter or precondition (`fc.pre`, `assume`) discards most inputs, so few cases really run: WEAK.
-- No fixed seed on CI: FLAKY_RISK.
+- No fixed seed on CI: FLAKY_RISK. Check the shared test setup and runner config before judging a file: the seed is often set once for the whole suite (fast-check `configureGlobal`, a Hypothesis settings profile, an FsCheck config), not in each test.
+- A fixed seed with a low run count, and no explicit examples for the boundaries: WEAK. The same few inputs run forever, so the edges must come from explicit examples (fast-check `examples`, Hypothesis `@example`) or a generator biased towards them.
+- Report whether any job runs the properties with varying seeds (point 5 above); if none does, say so once per repo rather than per test.
 
 ### Libraries
 
