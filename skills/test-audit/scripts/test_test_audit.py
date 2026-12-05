@@ -164,6 +164,31 @@ class Pipeline(unittest.TestCase):
         self.assertEqual([k for k, _ in s["api"]["flipped"]], ["a::flaky"])
         self.assertEqual([k for k, _ in s["dotnet"]["flipped"]], ["T2"])
 
+    def test_compare_lists_inventoried_files_that_no_run_executed(self):
+        # A test file the runner's include pattern misses never runs, yet looks like a test.
+        self.run_cmd("inventory")
+        runs = self.out / "runs"
+        runs.mkdir(parents=True, exist_ok=True)
+        ran = str(self.root / "web/src/__tests__/price.test.ts")
+        body = {"testResults": [{"name": ran, "assertionResults": [{"fullName": "price adds VAT", "status": "passed"}]}]}
+        for i in (1, 2):
+            (runs / f"proj-{i}.json").write_text(json.dumps(body))
+        (self.root / "web/src/__tests__/never.test.ts").write_text("it('x', () => { expect(1).toBe(1) })\n")
+        self.run_cmd("inventory")
+        self.run_cmd("compare")
+        s = json.loads((self.out / "runs.json").read_text())
+        self.assertEqual(s["proj"]["never_ran"], ["web/src/__tests__/never.test.ts"])
+
+    def test_scan_flags_tests_skipped_only_in_some_environments(self):
+        (self.root / "web/src/__tests__/ci.test.ts").write_text(
+            "it.runIf(!process.env.CI)('local only', () => { expect(1).toBe(1) })\n")
+        self.run_cmd("inventory")
+        self.run_cmd("scan")
+        import csv
+        rows = {r["file"]: r for r in csv.DictReader(open(self.out / "signals.tsv"), delimiter="\t")}
+        self.assertEqual(rows["web/src/__tests__/ci.test.ts"]["conditional_skip"], "1")
+
+
     def test_aggregate_totals_and_flags_rows_that_do_not_add_up(self):
         rev = self.out / "reviews"
         rev.mkdir(parents=True)
@@ -174,6 +199,47 @@ class Pipeline(unittest.TestCase):
         self.assertIn("| web | 2 | 7 | 3 | 1 | 0 | 1 | 0 | 0 |", out)
         self.assertIn("categories sum 1 != tests 3", out)
         self.assertIn("3 tests (43%) were judged from titles and signals only", out)
+
+
+class GitAwareDiscovery(unittest.TestCase):
+    """Worktrees and git-ignored copies inside a repo must not be counted again."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "mono"
+        self.out = Path(self.tmp.name) / "out"
+        files = {
+            "pnpm-workspace.yaml": "packages:\n  - apps/*\n  - 'packages/*'\n",
+            "package.json": json.dumps({"name": "mono", "scripts": {"test:scripts": "node --test scripts/*.test.mjs"}}),
+            "apps/api/package.json": json.dumps({"name": "@m/api", "scripts": {"test": "vitest run"}, "devDependencies": {"vitest": "4"}}),
+            "apps/api/src/a.spec.ts": "it('a', () => { expect(1).toBe(1) })\n",
+            "packages/shared/package.json": json.dumps({"name": "@m/shared", "devDependencies": {"vitest": "4"}}),
+            "packages/shared/src/b.test.ts": "it('b', () => { expect(1).toBe(1) })\nit('c', () => { expect(1).toBe(1) })\n",
+            "scripts/x.test.mjs": "test('x', () => { assert.equal(1, 1) })\n",
+            ".gitignore": ".claude/\nignored/\n",
+            ".claude/worktrees/w1/apps/api/src/a.spec.ts": "it('a', () => { expect(1).toBe(1) })\n",
+            "ignored/old.test.ts": "it('old', () => { expect(1).toBe(1) })\n",
+            "node_modules/pkg/Thing.csproj": "<Project/>\n",
+        }
+        for rel, body in files.items():
+            p = self.root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(body)
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_one_row_per_workspace_and_ignored_copies_skipped(self):
+        subprocess.run([sys.executable, str(HERE / "test_audit.py"), "inventory", "--root", str(self.root), "--out", str(self.out)],
+                       capture_output=True, text=True, check=True)
+        inv = json.loads((self.out / "inventory.json").read_text())
+        got = {r["repo"]: (r["unit_files"], r["unit_tests"], r["stack"]) for r in inv["repos"] if r["unit_files"]}
+        self.assertEqual(got, {
+            "apps/api": (1, 1, ["vitest"]),
+            "packages/shared": (1, 2, ["vitest"]),
+            ".": (1, 1, ["node:test"]),
+        })
 
 
 if __name__ == "__main__":

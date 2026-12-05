@@ -19,8 +19,9 @@ Leads from the scanner: {SIGNALS} has one row per file (filter to repo `{REPO}`)
 Method (few wide steps; batch reads):
 1. Read every file in the slice at least far enough to classify each test from its title and its assertions. Read fully the risky files above and any file whose tests you cannot classify from a skim.
 2. For duplicates, search the rest of the repo's tests for the same behaviour before you call it unique.
-3. Check git history for flake fixes touching your files: `git log --oneline -i -E --grep='flak|timeout|intermittent|clock|freeze|retry'` on the slice's paths. A file that needed a timing fix before is a FLAKY_RISK candidate; find the root cause.
-4. Be honest about coverage: `read` is `full` (read every test), `partial` (titles and assertions) or `scan` (titles and signals only). Never mark a file GOOD with `read=full` unless you read it.
+3. Check git history for flake fixes touching your files: `git log --oneline -i -E --grep='flak|timeout|intermittent|clock|freeze|retry'` on the slice's paths. A file that needed a timing fix before is a FLAKY_RISK candidate; find the root cause. Commit subjects often miss the keywords, so also search the diffs of the test config and setup files: `git log --oneline -G'[Tt]imeout|retry|useFakeTimers|setSystemTime' -- <test config> <setup file>`.
+4. Check the runner config's include and exclude patterns and any `runIf`, `skipIf` or env-gated test: a file the pattern misses, or a test that skips on CI, goes in `skipped`, with a note saying where (if anywhere) it runs. Read the shared test helpers (fake API, render helpers) for doubles that fail open on an unmatched call.
+5. Be honest about coverage: `read` is `full` (read every test), `partial` (titles and assertions) or `scan` (titles and signals only). Never mark a file GOOD with `read=full` unless you read it.
 
 Output, both required:
 

@@ -27,6 +27,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -197,6 +198,9 @@ SIGNALS: dict[str, tuple[str, re.Pattern]] = {
         r"\{\s*(?:todo|skip)\s*:|\bt\.(?:skip|todo)\(|"
         r"Skip\s*=\s*\"|\[Ignore\b|\[Explicit\b|@pytest\.mark\.(?:skip|skipif|xfail)|@unittest\.skip|"
         r"\bskip:\s*(?:true|['\"])|\bt\.Skip(?:Now|f)?\(|@Disabled\b|@Ignore\b|(?m:^\s*pending\b)|markTestSkipped", re.M)),
+    "conditional_skip": ("runs only in some environments (CI flag, env var, optional sample file): a silent skip", re.compile(
+        r"\.(?:runIf|skipIf)\s*\(|@pytest\.mark\.skipif|\[SkippableFact|\[SkippableTheory|Skip\.If(?:Not)?\(|"
+        r"\bskip:\s*!?\s*process\.env\.|@EnabledIf|@DisabledIf|@EnabledOnOs|@DisabledOnOs")),
     "expected_fail_label": ("title or comment says the test is expected to fail or a bug is known", re.compile(
         r"(?i)expected to fail|known (?:bug|defect|issue)|currently fails|fails today|BUG:")),
     "source_as_text": ("reads application source as text instead of running it (belongs in lint)", re.compile(
@@ -271,7 +275,63 @@ def find_repos(root: Path, max_depth: int = 3) -> list[Path]:
     return repos or [root]
 
 
-def detect_stack(repo: Path) -> list[str]:
+def git_files(repo: Path) -> list[str] | None:
+    """Tracked and untracked-but-not-ignored files, relative to repo; None when git is unavailable.
+
+    Using git keeps worktree copies (.claude/worktrees, .git/worktrees), build output and other
+    ignored folders out of the counts, which a plain directory walk would count again."""
+    if not (repo / ".git").exists():
+        return None
+    try:
+        res = subprocess.run(["git", "-C", str(repo), "ls-files", "-co", "--exclude-standard", "-z"],
+                             capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    rels = []
+    for p in res.stdout.decode(errors="ignore").split("\0"):
+        if not p or p.endswith("/"):  # a trailing slash is a nested repo, listed as its own entry
+            continue
+        if any(part in EXCLUDE_DIRS for part in Path(p).parts[:-1]):
+            continue
+        rels.append(p)
+    return rels
+
+
+def workspace_dirs(repo: Path) -> list[Path]:
+    """Package folders of a JS monorepo (pnpm-workspace.yaml or package.json workspaces)."""
+    pats: list[str] = []
+    y = repo / "pnpm-workspace.yaml"
+    if y.exists():
+        in_pkgs = False
+        for ln in y.read_text(errors="ignore").splitlines():
+            if re.match(r"^packages\s*:", ln):
+                in_pkgs = True
+                continue
+            if in_pkgs:
+                m = re.match(r"^\s+-\s*['\"]?([^'\"#]+?)['\"]?\s*(?:#.*)?$", ln)
+                if m:
+                    pats.append(m.group(1))
+                elif ln.strip() and not ln.startswith((" ", "\t")):
+                    in_pkgs = False
+    pj = repo / "package.json"
+    if pj.exists():
+        try:
+            ws = json.loads(pj.read_text(errors="ignore")).get("workspaces", [])
+        except Exception:
+            ws = []
+        pats += ws.get("packages", []) if isinstance(ws, dict) else list(ws)
+    dirs = set()
+    for pat in pats:
+        if pat.startswith("!"):
+            continue
+        for d in glob.glob(str(repo / pat)):
+            dp = Path(d)
+            if dp.is_dir() and (dp / "package.json").exists() and not (set(dp.relative_to(repo).parts) & EXCLUDE_DIRS):
+                dirs.add(dp)
+    return sorted(dirs, key=lambda p: -len(p.parts))
+
+
+def detect_stack(repo: Path, rels: list[str] | None = None) -> list[str]:
     s = []
     pj = repo / "package.json"
     if pj.exists():
@@ -291,7 +351,12 @@ def detect_stack(repo: Path) -> list[str]:
             s.append("node:test")
         if not s:
             s.append("node")
-    if list(repo.glob("*.sln")) or list(repo.glob("**/*.csproj"))[:1]:
+    if rels is not None:
+        has_dotnet = any(r.endswith((".sln", ".csproj")) for r in rels)
+    else:
+        has_dotnet = bool(list(repo.glob("*.sln"))) or any(
+            not (set(p.relative_to(repo).parts) & EXCLUDE_DIRS) for p in repo.glob("**/*.csproj"))
+    if has_dotnet:
         s.append("dotnet")
     if (repo / "pubspec.yaml").exists():
         s.append("flutter/dart")
@@ -311,58 +376,84 @@ def detect_stack(repo: Path) -> list[str]:
 
 
 def iter_files(repo: Path, nested: set[Path]):
+    rels = git_files(repo)
+    if rels is not None:
+        for r in rels:
+            p = repo / r
+            if not any(n == p or n in p.parents for n in nested):
+                yield p
+        return
     for dirpath, dirnames, filenames in os.walk(repo):
         d = Path(dirpath)
-        dirnames[:] = [x for x in dirnames if x not in EXCLUDE_DIRS and not (d / x) in nested]
+        # Hidden folders hold tool state and worktree copies (.claude, .idea), not the project's tests.
+        dirnames[:] = [x for x in dirnames if x not in EXCLUDE_DIRS and not x.startswith(".") and not (d / x) in nested]
         for f in filenames:
             yield d / f
 
 
 def discover(root: Path, include_integration: bool) -> dict:
+    """One entry per repo, or per workspace package when the repo is a JS monorepo."""
     repos = find_repos(root)
     repo_set = set(repos)
     out = {"root": str(root), "generated": _dt.datetime.now().isoformat(timespec="seconds"), "repos": []}
     for repo in repos:
         nested = {r for r in repo_set if r != repo and repo in r.parents}
-        files = []
-        for f in iter_files(repo, nested):
-            rel = str(f.relative_to(repo))
-            text = None
-            if needs_text(rel):
-                try:
-                    text = f.read_text(errors="ignore")
-                except Exception:
-                    continue
-            lang = lang_of(rel, text)
-            if not lang:
-                continue
-            if text is None:
-                try:
-                    text = f.read_text(errors="ignore")
-                except Exception:
-                    continue
-            n, titles = count_tests(lang, text)
-            if n == 0 and lang in ("js",):
-                continue  # helper inside __tests__ or a test/ folder
-            kind = "integration" if INTEGRATION_HINT.search(rel) else "unit"
-            files.append({"file": rel, "lang": lang, "kind": kind, "tests": n, "titles": titles})
-        unit = [x for x in files if x["kind"] == "unit"]
-        integ = [x for x in files if x["kind"] == "integration"]
-        out["repos"].append({
-            "repo": str(repo.relative_to(root)) if repo != root else ".",
-            "path": str(repo),
-            "stack": detect_stack(repo),
-            "unit_files": len(unit), "unit_tests": sum(x["tests"] for x in unit),
-            "integration_files": len(integ), "integration_tests": sum(x["tests"] for x in integ),
-            "files": files if include_integration else unit,
-            "integration_paths": sorted({str(Path(x["file"]).parent) for x in integ})[:20],
-        })
+        all_files = list(iter_files(repo, nested))
+        units = [*workspace_dirs(repo), repo]  # deepest first; the repo takes what no package owns
+        owned: dict[Path, list[Path]] = collections.defaultdict(list)
+        for f in all_files:
+            owner = next(u for u in units if u == repo or u in f.parents)
+            owned[owner].append(f)
+        for unit in units:
+            entry = _discover_unit(root, unit, owned.get(unit, []), include_integration)
+            out["repos"].append(entry)
     return out
+
+
+def _discover_unit(root: Path, repo: Path, paths: list[Path], include_integration: bool) -> dict:
+    files = []
+    for f in paths:
+        rel = str(f.relative_to(repo))
+        text = None
+        if needs_text(rel):
+            try:
+                text = f.read_text(errors="ignore")
+            except Exception:
+                continue
+        lang = lang_of(rel, text)
+        if not lang:
+            continue
+        if text is None:
+            try:
+                text = f.read_text(errors="ignore")
+            except Exception:
+                continue
+        n, titles = count_tests(lang, text)
+        if n == 0 and lang in ("js",):
+            continue  # helper inside __tests__ or a test/ folder
+        kind = "integration" if INTEGRATION_HINT.search(rel) else "unit"
+        files.append({"file": rel, "lang": lang, "kind": kind, "tests": n, "titles": titles})
+    unit = [x for x in files if x["kind"] == "unit"]
+    integ = [x for x in files if x["kind"] == "integration"]
+    return {
+        "repo": str(repo.relative_to(root)) if repo != root else ".",
+        "path": str(repo),
+        "stack": detect_stack(repo, [str(p.relative_to(repo)) for p in paths]),
+        "unit_files": len(unit), "unit_tests": sum(x["tests"] for x in unit),
+        "integration_files": len(integ), "integration_tests": sum(x["tests"] for x in integ),
+        "files": files if include_integration else unit,
+        "integration_paths": sorted({str(Path(x["file"]).parent) for x in integ})[:20],
+    }
 
 
 # ---------------------------------------------------------------------------------------------
 # Commands
 # ---------------------------------------------------------------------------------------------
+
+def unit_tag(r: dict) -> str:
+    """File-name-safe label for an inventory entry: run files are named <tag>-<n>.<ext>."""
+    return re.sub(r"[^\w-]+", "-", r["repo"] if r["repo"] != "." else Path(r["path"]).name).strip("-")
+
 
 def default_out(root: Path) -> Path:
     return root / "tmp" / "skills" / "test-audit" / _dt.date.today().isoformat()
@@ -484,7 +575,7 @@ def cmd_slices(a):
             cur_n += f["tests"]
         if cur:
             chunks.append(cur)
-        base = re.sub(r"[^\w-]+", "-", r["repo"] if r["repo"] != "." else Path(r["path"]).name).strip("-")
+        base = unit_tag(r)
         for i, ch in enumerate(chunks):
             sid = base if len(chunks) == 1 else f"{base}-{i:02d}"
             lst = out / "slices" / f"{sid}.txt"
@@ -537,9 +628,18 @@ def cmd_commands(a):
     for r in inv["repos"]:
         if not r["files"]:
             continue
-        tag = re.sub(r"[^\w-]+", "-", r["repo"] if r["repo"] != "." else Path(r["path"]).name).strip("-")
+        tag = unit_tag(r)
         print(f"## {r['repo']}  ({', '.join(r['stack'])})  cd {r['path']}")
         shown = False
+        pj = Path(r["path"]) / "package.json"
+        if pj.exists():
+            try:
+                scripts = json.loads(pj.read_text(errors="ignore")).get("scripts", {})
+            except Exception:
+                scripts = {}
+            for k, v in scripts.items():
+                if k == "test" or k.startswith("test:"):
+                    print(f"   project script `{k}`: {v}")
         for st in r["stack"]:
             if st in RUN_HINTS:
                 print("   " + RUN_HINTS[st].format(out=out, repo=tag, i="{i}"))
@@ -621,6 +721,24 @@ def parse_result_file(p: Path) -> dict[str, str]:
     raise ValueError(f"unknown result format: {p}")
 
 
+def _never_ran(unit: dict | None, keys: set[str]) -> list[str] | None:
+    """Inventoried JS test files that appear in no run. Only Jest/Vitest JSON names files by
+    absolute path, so other formats return None rather than a false list. A file here usually
+    sits outside the runner's include pattern (wrong suffix, wrong folder) and has never run."""
+    if not unit:
+        return None
+    ran = set()
+    for k in keys:
+        f = k.split("::", 1)[0]
+        if os.path.isabs(f):
+            ran.add(str(Path(f).resolve()))
+    if not ran:
+        return None
+    base = Path(unit["path"])
+    return sorted(f["file"] for f in unit["files"]
+                  if f["lang"] == "js" and str((base / f["file"]).resolve()) not in ran)
+
+
 def cmd_compare(a):
     root = Path(a.root).resolve()
     out = Path(a.out).resolve() if a.out else default_out(root)
@@ -634,6 +752,8 @@ def cmd_compare(a):
         else:
             groups[tag].append(f)
     summary = {}
+    inv_path = out / "inventory.json"
+    units = {unit_tag(r): r for r in json.loads(inv_path.read_text())["repos"]} if inv_path.exists() else {}
     print("| Repo | Runs | Tests (runtime) | Always pass | Always fail | Flipped (flaky seen) | Failing todo | Skipped |\n|---|---|---|---|---|---|---|---|")
     for tag, fs in sorted(groups.items()):
         runs = []
@@ -666,11 +786,14 @@ def cmd_compare(a):
             else:
                 cat["flipped"].append((k, st))
         summary[tag] = {"runs": len(runs), "tests": len(keys), **{c: v for c, v in cat.items()}}
+        never = _never_ran(units.get(tag), keys)
+        if never is not None:
+            summary[tag]["never_ran"] = never
         print(f"| {tag} | {len(runs)} | {len(keys)} | {len(cat['always_pass'])} | {len(cat['always_fail'])} | "
               f"{len(cat['flipped'])} | {len(cat['failing_todo'])} | {len(cat['skipped'])} |")
     (out / "runs.json").write_text(json.dumps(summary, indent=1, default=list))
     for tag, s in summary.items():
-        for c in ("always_fail", "flipped", "failing_todo"):
+        for c in ("never_ran", "always_fail", "flipped", "failing_todo"):
             for item in s.get(c, [])[:20]:
                 print(f"  {tag} {c}: {item if isinstance(item, str) else item[0] + '  ' + str(item[1])}")
     print(f"\nwrote {out/'runs.json'}. One flip is proof of a flaky test; zero flips in 3 runs is not proof of none.")

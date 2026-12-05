@@ -96,5 +96,10 @@ A test that failed and then passed with no change in the repeated runs is proven
 ## Things to report beyond the categories
 
 - Tests whose title or comment says "expected to fail" or "known bug" but now pass (stale label), and the reverse: known defects parked as `todo` or `skip` that can never fail CI.
+- Test files that never run: outside the runner's include pattern, in a suite no pipeline or hook runs, or behind an opt-in flag nobody sets. Count them in `skipped`; a never-run test is UNNECESSARY with action REMOVE, or a rename so it runs if it is worth keeping.
+- Tests that skip on CI (`runIf(!CI)`, a git-ignored sample file): count them in `skipped` and say where they do run.
+- Test doubles that fail open: a fake HTTP layer that answers an unknown route with an empty success or a quiet 404 lets a test stub the wrong path and still pass, and lets "shows nothing about X" checks pass on a page that never loaded. The fake should fail the test on an unmatched call. Also check whether fake replies and request bodies are typed or validated by the schemas the real code uses; hand-written objects drift.
+- An expected value built with the same helper the code under test uses (a date helper, a formatter) is WEAK even when the helper is shared: an off-by-one in it moves both sides. Freeze the clock and write the literal value.
+- A monorepo package tested against another package's build output (`dist/`) rather than its source: a stale build fails or, worse, passes against old code.
 - Suite-level setup that causes flakiness: global timeouts, mock reset settings that wipe mock implementations without warning, missing time zone, shared caches.
 - Important behaviour with no test at all (payments, auth, webhooks, data writes), briefly. This is a gap list, not part of the counts.
