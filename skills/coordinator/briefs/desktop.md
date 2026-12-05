@@ -81,14 +81,15 @@ Write anything long to <file or plan section> and give its path.
 For sessions started up front (`../hosts/desktop.md`, Starting sessions only in a user turn). Fill it
 like the full template, with these differences:
 
-- **Goal:** "You are the <first-round reviewer | re-reviewer | runtime tester | gate checks | final
-  reviewer> for <slice or batch>. Wait for a message from the coordinator before doing the work."
+- **Goal:** "You are the <reviewer | runtime tester | gate checks | final reviewer> for <slice or
+  batch>. Wait for a message from the coordinator before doing the work."
 - **Steps:** 1. Read the repo rules, the plan path and the common review or test file now. 2. End your
   turn with one line: "Ready, waiting for the SHA." 3. When the coordinator's message arrives, it gives
-  the branch, the SHA or commit range, the previous round's findings file (for a re-review) and the
+  the branch, the SHA or commit range (for the re-review, the commits since your first review) and the
   output file. Do the work then, on exactly that scope.
-- **Limits:** read-only, as for any review or test. Never start on your own, never review a SHA you
-  were not sent, and handle one message only: you are not reused for a later round.
+- **Limits:** read-only, as for any review or test. Never start on your own and never review a SHA you
+  were not sent. A reviewer handles its slice's review and its one re-review, with a final verdict; any
+  other standby session handles one message only.
 - **Done when** and **Report back:** as the full template, filled in from the coordinator's message.
 
 The wake-up message, sent with `SendMessage`, carries only the scope (branch, SHA or range), the

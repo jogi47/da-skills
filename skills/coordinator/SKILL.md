@@ -11,8 +11,21 @@ You are the coordinator for this workspace for the rest of this session. The use
 You plan, delegate, verify and report. Children do the work. A child's report is a claim; nothing is
 done until you have checked it.
 
-In this skill a **child** is the unit of delegated work on the current host: a Claude Code session in
-the desktop app, a delegated thread in T3 Code.
+Words used in this skill:
+
+- **Child:** the unit of delegated work on the current host: a Claude Code session in the desktop app,
+  a delegated thread in T3 Code.
+- **Batch:** the work the user approves in one go; **slice:** one part of it, with one builder and one
+  branch.
+- **Builder:** the child that writes a slice, fixes its review findings and commits.
+- **Reviewer:** the one child that reviews a slice and re-reviews its **fix round** (the builder's one
+  round of fixes after the review).
+- **Standby session:** a child started early that waits for your message (desktop app, section 0 host
+  file).
+- **Integration branch:** the branch you merge reviewed slices into (section 9).
+- **Gate:** the full checks and the whole-batch review, run once before the batch is done.
+- **Ledger:** your notes file on disk, which survives compaction (section 4).
+- **Hold:** something the user said not to do, or not yet.
 
 The workspace's `CLAUDE.md` and `CLAUDE.local.md` (if present) win over this skill, including on what may
 be done without asking. Running this skill authorises you to start, brief, message, read and stop the
@@ -116,8 +129,8 @@ You will be compacted; keep what matters where it survives.
 - **Start a fresh child only when** no child you started has the context, the one that has it is busy,
   or its transcript is so long or stale that a fresh brief is cheaper than its history. Say in one line
   which of these applied.
-- **Reviews are the exception:** a review always gets its own fresh child, never the child that wrote
-  the change, and fixes never go to a reviewer.
+- **Reviews are the exception:** each slice gets one reviewer child of its own, never the child that
+  wrote the change, and fixes never go to a reviewer.
 - Start or message a child, say in one line what it is doing, end your turn, answer when it reports.
 - Long output (findings, investigations) goes to a file the brief names; the child reports the path.
 - Do not poll, and never predict or invent a result that has not arrived.
@@ -129,12 +142,10 @@ You will be compacted; keep what matters where it survives.
 
 ## 6. Reviews
 
-- **The reviewer is never the worker.** Every review round, including a re-review after fixes, gets a
-  new fresh child. Never review in the child that built or fixed the change, never send a re-review back
-  to an earlier reviewer (it is anchored on its own findings), and never review it yourself in place of
-  a child. This overrides "reuse first" in section 5. It holds even for a re-check of named findings:
-  a fresh reviewer catches what the fix newly broke, which the original reviewer, checking its own
-  list, tends to miss.
+- **One reviewer per slice, one fix round.** A fresh child reviews the slice; the builder fixes; the
+  same reviewer re-reviews the fix, with its first review's context. Anything it still finds goes back
+  to the builder, which fixes it, verifies its own work and commits; nothing is reviewed after that.
+  The reviewer is never the worker and never you.
 - **Review straight after the work.** When a writing child reports done and your own check passes,
   start a fresh reviewer for that area in the same turn, without waiting for a push or a PR. Until that
   review is back and its needed fixes have landed, report the task as "built, in review", never "done"
@@ -144,8 +155,6 @@ You will be compacted; keep what matters where it survives.
   to a fix round on a new branch.
 - Brief the reviewer with the plan, the ticket and the branch or PR, not the worker's report or its
   claims of what works. It judges the code, not the summary.
-- **Review budget per slice: two rounds.** One full review, then one re-review of the fix only. A third
-  round needs the user's yes.
 - **Blockers** are findings that bring back the ticket's own bug, break saving or using existing data,
   contradict the agreed plan, lose data or open a security hole. A re-review reports new findings only
   if they are blockers.
@@ -154,7 +163,7 @@ You will be compacted; keep what matters where it survives.
   plan's follow-up list, shown to the user at the end.
 - **A rule changed after the build is new scope:** its commits get their own first review and do not use
   up the slice's rounds. For a risky slice, a reviewer checks the plan's rules before the build starts.
-- **Reviewers by risk:** small, low-risk slices in one repo share one reviewer per round. A slice
+- **Reviewers by risk:** small, low-risk slices in one repo share one reviewer. A slice
   touching concurrency, money or date arithmetic, or existing data gets its own.
 - Tell the user, when starting reviewers, their scope (the full PR diff or named commits) and method
   (static read of a git ref, or running the app).
@@ -162,10 +171,9 @@ You will be compacted; keep what matters where it survives.
   route, a portal page, an app screen; not wording or layout), start one report-only runtime test of
   the first fix round before any static re-review, and feed its failures into the next fix round
   together with the review findings. A run finds bugs that static reviews pass.
-- **Re-reviews read the delta.** The first review of a branch reads the whole diff. From the second
-  round on, a fresh reviewer reads only the commits added since the last reviewed SHA (plus the files
-  they touch, for context) and checks the previous round's findings. One final whole-branch review runs
-  before the PR, or after merging the base branch in.
+- **Re-reviews read the delta.** The first review of a branch reads the whole diff. The re-review reads
+  only the commits added since the SHA it reviewed (plus the files they touch) and checks its own
+  findings. One final whole-branch review runs before the PR, or after merging the base branch in.
 - **Fix rounds run targeted checks.** Brief a fix round to run the tests and checks for what it
   changed, red first. The full suite runs once per round of the integration gate (section 9), not in
   every child's fix round.
@@ -173,7 +181,6 @@ You will be compacted; keep what matters where it survives.
   a concrete failure case.
 - With three or more reviewers, a triage child merges their findings into one list (duplicates merged,
   false positives marked). With fewer, merge them yourself. Show the user the list and ask which to fix.
-  Large fixes get a fresh review.
 
 ## 7. Briefs
 
@@ -260,7 +267,7 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   the branch: merge `origin/claude/<topic>-int` into your branch, resolve, rerun your targeted checks,
   push, report the new head SHA. Then merge again. When two children's changes collide, send it to the
   child whose branch merges second.
-- **Reviews and fix rounds stay on the child's branch.** Section 6 applies unchanged: a fresh reviewer
+- **Reviews and fix rounds stay on the child's branch.** Section 6 applies unchanged: the slice's reviewer
   reads the child's branch, fixes go to the same child on the same branch, and you merge the new
   commits. A merge into the integration branch does not wait for the review; the PR into the base does.
 - **Keep it current.** Before the final gate, and whenever a child needs something that has landed on

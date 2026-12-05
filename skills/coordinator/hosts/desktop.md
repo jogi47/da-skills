@@ -38,15 +38,13 @@ and gate starts fall in those turns, so without planning ahead the user clicks a
 So start every session the batch will need while the user is present, in the turn that starts the batch:
 
 - **Builders** with their full brief, as usual.
-- **Standby sessions** for every later step: one first-round reviewer and one re-reviewer per slice (or
-  per group of small slices that share a reviewer), one runtime tester, and the gate pair (full checks
-  and the final whole-branch review). Each gets the standby brief from `../briefs/desktop.md`: it reads
+- **Standby sessions** for every later step: one reviewer per slice (or per group of small slices that
+  share a reviewer), one runtime tester per slice that may need one, and the gate pair (full checks and
+  the final whole-branch review). Each gets the standby brief from `../briefs/desktop.md`: it reads
   the rules, says it is ready, and does nothing more until the coordinator messages it a SHA and scope.
 - Later, in any turn, wake a standby session with `SendMessage`, which the app allows in every turn.
-  Each standby session is used for one round only and never reused, so the budget of two review rounds
-  per slice (`../SKILL.md` section 6) and the rule that a reviewer is never the worker both hold.
-- A slice that needs no re-review leaves its re-reviewer unused; offer to archive it with the others at
-  the end.
+  A reviewer takes its slice's review and its one re-review (`../SKILL.md` section 6); every other
+  standby session is used once.
 - New scope that arrives mid-batch (a rule the user adds) has its first review folded into the slice's
   re-review where the timing allows. Start an extra session for it only in a turn the user started, or
   say plainly that it will need one card.
