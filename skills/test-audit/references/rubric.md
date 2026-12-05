@@ -82,6 +82,76 @@ The same behaviour, same inputs class and same outcome is asserted by another te
 
 A test that failed and then passed with no change in the repeated runs is proven flaky: always list it, whatever its category.
 
+## Property-test candidates
+
+A second verdict, separate from the category. A property test states a rule that must hold for every input of a kind, lets a library generate many inputs (including the edges people forget: zero, empty, negative, very large, month end, odd text), and shrinks a failure to the smallest input that breaks the rule. For code with a large input space it guards more than a list of examples, with fewer tests. It does not make example tests obsolete in general: it is a different tool, and it is better only for a particular kind of code.
+
+The category says whether a test is good; this verdict says whether a group of tests would be better as a property. A GOOD test can still be a candidate, and so can a WEAK or DUPLICATE one (converting it is then its fix).
+
+### When a group of tests is a candidate
+
+All three hold:
+
+1. The code under test is deterministic given its inputs: a pure function, or one whose clock, ids and outside calls are injected. Typical areas: calculation, money and date arithmetic, parsing, formatting, validation, sorting and ranking, state transitions, serialisation, permission matrices.
+2. Several tests (usually three or more) exercise the same function with different inputs and the same kind of check: a list of prices, a table of dates, an `it.each` or `[Theory]` table, a loop over cases, or a run of near-identical `it` blocks.
+3. A rule can be written that holds for every valid input, in one of these shapes:
+
+| Shape | Rule | Example |
+|---|---|---|
+| Invariant | every output satisfies a condition | a discounted price is between 0 and the full price |
+| Round trip | decoding what was encoded gives back the input | `parse(format(d))` equals `d` |
+| Oracle | the result equals a simpler, obviously correct version | the optimised ranking equals a plain sort by points, then wins, then name |
+| Metamorphic | changing the input in a known way changes the output in a known way | adding a child never lowers a family plan's price; shuffling the entrants does not change the ranking |
+| Idempotence | doing it twice equals doing it once | normalising a phone number twice |
+| Model-based | random sequences of commands against the real code and a simple model end in the same state | booking and cancelling slots against an in-memory set of taken slots |
+| Error contract | every input of an invalid class is refused the same way | any end date before the start date is rejected with the same error |
+
+### When it is not a candidate
+
+- The test checks one requirement with one literal answer and no rule generalises it ("the Gold plan costs £40"). Keep it as an example.
+- What matters is a call to an outside system, a rendered screen, wording, or wiring between components. Most UI, route and handler tests are here.
+- The only rule you can write repeats the implementation (`expect(f(x)).toBe(sameFormula(x))`). That oracle moves with the bug, so it is WEAK, for the same reason as an expected value computed by the code under test.
+- The only rule is "does not throw" or "returns something". That is WEAK too, unless crashing on odd input is the real risk (a parser or validator fed by users).
+- The input space is tiny (a boolean, an enum with three members). Test every value as examples.
+- Building valid input needs so much setup that the generator becomes a second implementation.
+
+### When the examples a property covers may be removed
+
+A property replaces example tests only when all five hold; otherwise it is added beside them and nothing is removed.
+
+1. **Anchor examples stay.** Keep two or three examples per rule, with literal expected values taken from the requirement. An invariant such as "never negative" still passes for a formula that is wrong for every input; the anchors catch that. Keep every example that pins a past bug (by ticket or commit), either as an example test or as an input the property always tries (fast-check `examples`, Hypothesis `@example`).
+2. **The property implies each removed example.** The example's input is one the generator can produce, and the property's check fails on the wrong result the example catches. Name the boundaries the generator must reach (zero, empty list, month end, the largest amount) and check that it reaches them: a generator for 1 to 100 never tries 0.
+3. **Proof by mutation, not by argument.** Run mutation testing on the code under test with the old tests, then with the property plus anchors. The new suite must kill at least as many mutants, and every mutant the old suite killed. Where the stack has no usable mutation tool, break the code by hand in five to ten ways (off by one, wrong boundary operator, dropped branch, swapped arguments, wrong rounding) and show each one fails the new suite. Record the scores in the clean-up plan.
+4. **It is reproducible.** On CI the property runs with a fixed seed (or derandomised) and a bounded number of runs, and a failure prints the seed and the shrunk input. A property that picks a new seed on every CI run is FLAKY_RISK under the rule above: it can turn a build red with no code change. Run it with varying seeds in a scheduled or local job, and turn each failure found there into a fixed example.
+5. **It stays fast.** Keep the run count and generator sizes so the property costs about what the examples it replaces cost; a slow property is a raised timeout by another name.
+
+The audit names candidates and estimates how many examples each would replace. It never claims the guard is proven: that happens in the clean-up, through point 3.
+
+### Existing property tests
+
+Judge them with the same two edits, plus:
+
+- The property re-implements the code, or only checks "no throw": WEAK.
+- The generator cannot reach the boundaries that matter: WEAK.
+- A filter or precondition (`fc.pre`, `assume`) discards most inputs, so few cases really run: WEAK.
+- No fixed seed on CI: FLAKY_RISK.
+
+### Libraries
+
+Check that a library is maintained and fits the project's runner before proposing it; adding a dependency belongs to the clean-up plan, not the audit.
+
+| Stack | Property tests | Mutation testing |
+|---|---|---|
+| JS/TS | fast-check | StrykerJS |
+| C# | FsCheck, CsCheck | Stryker.NET |
+| Python | Hypothesis | mutmut, cosmic-ray |
+| Dart/Flutter | glados | mutation_test |
+| Go | rapid, gopter (`testing/quick` is frozen) | gremlins, go-mutesting |
+| Java/Kotlin | jqwik, Kotest property testing | PIT |
+| Ruby | rantly, pbt | mutant |
+| PHP | Eris | Infection |
+| Swift | SwiftCheck | Muter |
+
 ## Actions per file
 
 | Action | When |

@@ -13,7 +13,8 @@ Commands (run with --help on any of them):
   commands    print the run command per repo with machine-readable output
   compare     compare repeated run result files (JUnit XML, TRX, Jest/Vitest JSON,
               flutter --reporter json, go test -json)
-  aggregate   merge reviewer TSVs, run results and signals into report.md and stats.json
+  aggregate   merge reviewer TSVs, run results and signals into report.md and stats.json,
+              including the property-test candidates (tests a property would replace)
 
 Every command writes under --out (default: <root>/tmp/skills/test-audit/<YYYY-MM-DD>).
 """
@@ -237,7 +238,20 @@ SIGNALS: dict[str, tuple[str, re.Pattern]] = {
         r"new HttpClient\(\)|\bfetch\(['\"`]https?://(?!localhost|127\.0\.0\.1)|axios\.(?:get|post)\(['\"`]https?://|"
         r"requests\.(?:get|post)\(|net\.connect\(|createConnection\(|mongoose\.connect\(|new SqlConnection\(|"
         r"child_process|spawnSync|execSync|Process\.Start\(|subprocess\.")),
+    "example_table": ("table of examples run through one test (a property-test lead)", re.compile(
+        r"\b(?:it|test|describe)\.each\b|@pytest\.mark\.parametrize|\[InlineData\(|\[TestCase\(|\[MemberData\(|"
+        r"\[ClassData\(|@ParameterizedTest|@CsvSource|@ValueSource|@MethodSource|"
+        r"for\s*\(\s*const\s*[\[{][^)]*\bof\b|\.forEach\(\s*\(?\s*[\[{]|for\s+_,\s*tt\s*:=\s*range|"
+        r"for\s+\(final\s+\w+\s+in\s+(?:cases|examples|table)")),
+    "property_test": ("existing property-based test (check seed, generator boundaries, oracle)", re.compile(
+        r"\bfc\.(?:assert|property|asyncProperty|check)\(|from\s+['\"]fast-check['\"]|require\(['\"]fast-check['\"]\)|"
+        r"@given\(|from\s+hypothesis\b|\[Property\b|Prop\.ForAll|Gen\.Select|\bGen\.\w+\.Sample\(|"
+        r"@Property\b|\bcheckAll\(|\bforAll\(|rapid\.Check\(|quick\.Check\(|gopter\.|\bGlados\b|package:glados|"
+        r"\bRantly\b|\bEris\\|SwiftCheck|\bproperty\(\s*['\"]")),
 }
+
+# Markers of UI tests, which are almost never property-test candidates (used for pbt_lead only).
+UI_TEST = re.compile(r"\brender\(|\bpumpWidget\(|\btestWidgets\(|\bmount\(|\bscreen\.|\bshallow\(")
 
 READ_CALL = re.compile(
     r"readFileSync|readFile\(|ReadAllText|ReadAllLines|readAsString|Files\.readString|file_get_contents|"
@@ -514,9 +528,13 @@ def cmd_scan(a):
                     + 2 * counts["skipped"] + 2 * counts["expected_fail_label"] + counts["loose_assert"]
                     + counts["dom_structure"] + counts["snapshot"] + counts["raised_timeout"] + counts["real_io"]
                     + counts["randomness"] + (5 if f["tests"] and asserts == 0 else 0))
+            # Property-test lead: example tables and long runs of tests on logic. UI files score 0,
+            # files that already use a property library are judged as such and not re-proposed.
+            ui = bool(UI_TEST.search(text))
+            pbt_lead = 0 if ui or counts["property_test"] else 3 * counts["example_table"] + f["tests"] // 5
             rows.append({"repo": r["repo"], "file": f["file"], "lang": f["lang"], "kind": f["kind"],
                          "tests": f["tests"], "assertions": asserts, "no_assert": int(f["tests"] > 0 and asserts == 0),
-                         **counts, "fake_clock": int(fake), "risk": risk})
+                         **counts, "fake_clock": int(fake), "ui": int(ui), "pbt_lead": pbt_lead, "risk": risk})
     dups = {t: fs for t, fs in title_index.items() if len(fs) > 1}
     dup_by_file = collections.Counter()
     for fs in dups.values():
@@ -524,7 +542,8 @@ def cmd_scan(a):
             dup_by_file[x] += 1
     for row in rows:
         row["dup_titles"] = dup_by_file.get(f"{row['repo']}/{row['file']}", 0)
-    cols = ["repo", "file", "lang", "kind", "tests", "assertions", "no_assert", *names, "fake_clock", "dup_titles", "risk"]
+    cols = ["repo", "file", "lang", "kind", "tests", "assertions", "no_assert", *names, "fake_clock", "ui", "dup_titles",
+            "pbt_lead", "risk"]
     with open(out / "signals.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols, delimiter="\t")
         w.writeheader()
@@ -544,17 +563,24 @@ def cmd_scan(a):
     for x in sorted(rows, key=lambda x: -x["risk"])[:15]:
         hot = ", ".join(f"{k}={x[k]}" for k in [*names, "no_assert"] if x[k])
         print(f"  {x['risk']:>4}  {x['repo']}/{x['file']}  ({hot})")
+    print("\nStrongest property-test leads (example tables and long runs of logic tests; a lead, not a verdict):")
+    for x in [x for x in sorted(rows, key=lambda x: -x["pbt_lead"]) if x["pbt_lead"]][:15]:
+        print(f"  {x['pbt_lead']:>4}  {x['repo']}/{x['file']}  (tests={x['tests']}, example_table={x['example_table']})")
+    existing = [x for x in rows if x["property_test"]]
+    print(f"\nFiles that already use a property-test library: {len(existing)}"
+          + ("".join(f"\n  {x['repo']}/{x['file']}" for x in existing[:15])))
 
 
 def cmd_slices(a):
     root = Path(a.root).resolve()
     out = Path(a.out).resolve() if a.out else default_out(root)
     inv = load_inventory(out)
-    sig = {}
+    sig, lead = {}, {}
     sp = out / "signals.tsv"
     if sp.exists():
         for row in csv.DictReader(open(sp), delimiter="\t"):
             sig[(row["repo"], row["file"])] = int(row["risk"])
+            lead[(row["repo"], row["file"])] = int(row.get("pbt_lead") or 0)
     tmpl = (SKILL_DIR / "references" / "reviewer-brief.md").read_text()
     tmpl = tmpl.split("<!-- BRIEF START -->", 1)[-1].strip()
     (out / "slices").mkdir(exist_ok=True)
@@ -582,6 +608,10 @@ def cmd_slices(a):
             lst.write_text("\n".join(f["file"] for f in ch) + "\n")
             n = sum(f["tests"] for f in ch)
             risky = sorted(ch, key=lambda f: -sig.get((r["repo"], f["file"]), 0))[:15]
+            leads = [f for f in sorted(ch, key=lambda f: -lead.get((r["repo"], f["file"]), 0))
+                     if lead.get((r["repo"], f["file"]), 0)][:10]
+            leads_txt = ("\n".join(f"  - {f['file']} (lead {lead[(r['repo'], f['file'])]}, {f['tests']} tests)" for f in leads)
+                         or "  (none flagged by the scanner; still look for runs of same-function tests)")
             brief = (tmpl.replace("{SLICE_ID}", sid).replace("{REPO_PATH}", r["path"])
                      .replace("{STACK}", ", ".join(r["stack"]) or "unknown")
                      .replace("{FILE_LIST}", str(lst)).replace("{N_FILES}", str(len(ch))).replace("{N_TESTS}", str(n))
@@ -589,6 +619,7 @@ def cmd_slices(a):
                      .replace("{RUBRIC}", str(SKILL_DIR / "references" / "rubric.md"))
                      .replace("{SIGNALS}", str(sp) if sp.exists() else "(no signals.tsv; run scan)")
                      .replace("{RISKY}", "\n".join(f"  - {f['file']} (risk {sig.get((r['repo'], f['file']), 0)})" for f in risky))
+                     .replace("{PBT_LEADS}", leads_txt)
                      .replace("{REPO}", r["repo"]))
             (out / "briefs" / f"{sid}.md").write_text(brief + "\n")
             manifest.append({"slice": sid, "repo": r["repo"], "repo_path": r["path"], "files": len(ch), "tests": n,
@@ -804,6 +835,9 @@ def cmd_compare(a):
 CATS = ["good", "weak", "impl_pinned", "unnecessary", "duplicate", "flaky_risk"]
 CAT_LABEL = {"good": "Good", "weak": "Weak", "impl_pinned": "Impl-pinned", "unnecessary": "Unnecessary",
              "duplicate": "Duplicate", "flaky_risk": "Flaky risk"}
+# Second verdict, separate from the categories: example tests a property would replace, and properties to add.
+# Optional in the TSV so reviews written before these columns existed still aggregate.
+PBT_COLS = ["pbt_replace", "pbt_props"]
 
 
 def cmd_aggregate(a):
@@ -817,18 +851,26 @@ def cmd_aggregate(a):
     actions = collections.defaultdict(collections.Counter)
     reads = collections.defaultdict(collections.Counter)
     worst = []
+    pbt = []
     problems = []
     for t in tsvs:
         sid = Path(t).stem
         repo = manifest.get(sid, {}).get("repo", sid)
         for i, row in enumerate(csv.DictReader(open(t), delimiter="\t"), 2):
             try:
-                vals = {c: int(row.get(c) or 0) for c in ["tests", *CATS, "skipped"]}
+                vals = {c: int(row.get(c) or 0) for c in ["tests", *CATS, "skipped", *PBT_COLS]}
             except ValueError:
                 problems.append(f"{sid}:{i} non-numeric count")
                 continue
             if sum(vals[c] for c in CATS) != vals["tests"]:
                 problems.append(f"{sid}:{i} {row.get('file')} categories sum {sum(vals[c] for c in CATS)} != tests {vals['tests']}")
+            if vals["pbt_replace"] > vals["tests"]:
+                problems.append(f"{sid}:{i} {row.get('file')} pbt_replace {vals['pbt_replace']} > tests {vals['tests']}")
+            if vals["pbt_replace"] and not vals["pbt_props"]:
+                problems.append(f"{sid}:{i} {row.get('file')} pbt_replace {vals['pbt_replace']} with no property proposed")
+            if vals["pbt_replace"] or vals["pbt_props"]:
+                per_repo[repo]["pbt_files"] += 1
+                pbt.append((vals["pbt_replace"], vals["pbt_props"], repo, row.get("file"), row.get("note", "")))
             per_repo[repo]["files"] += 1
             per_repo[repo].update(vals)
             act = (row.get("action") or "").strip().upper() or "?"
@@ -867,6 +909,23 @@ def cmd_aggregate(a):
               "|---|" + "---|" * 6]
     for repo in sorted(actions):
         lines.append(f"| {repo} | " + " | ".join(str(actions[repo].get(x, 0)) for x in ["KEEP", "FIX", "MERGE", "SPLIT", "REMOVE", "MOVE"]) + " |")
+    lines += ["", "## Property-test candidates", "",
+              "Example tests that one property each (plus kept anchor and past-bug examples) would replace. An estimate "
+              "from reading: removal waits until mutation testing shows the new suite kills at least every mutant the "
+              "old one did (rubric, \"When the examples a property covers may be removed\").", "",
+              "| Repo | Candidate files | Tests replaceable | Properties to add | Net change in tests |", "|---|---|---|---|---|"]
+    for repo in sorted(per_repo):
+        c = per_repo[repo]
+        lines.append(f"| {repo} | {c['pbt_files']} | {c['pbt_replace']} | {c['pbt_props']} | "
+                     f"{c['pbt_props'] - c['pbt_replace']:+d} |")
+    lines.append(f"| **Total** | **{total['pbt_files']}** | **{total['pbt_replace']}** | **{total['pbt_props']}** | "
+                 f"**{total['pbt_props'] - total['pbt_replace']:+d}** |")
+    if pbt:
+        lines += ["", "| Replaceable | Properties | Repo | File | Rule |", "|---|---|---|---|---|"]
+        for rep, props, repo, f, note in sorted(pbt, key=lambda x: (-x[0], -x[1]))[:a.top]:
+            lines.append(f"| {rep} | {props} | {repo} | `{f}` | {note.replace('|', '/')} |")
+    else:
+        lines += ["", "No reviewer proposed a property test (or the TSVs predate the `pbt_replace` and `pbt_props` columns)."]
     scan_only = total["tests_scan_only"]
     lines += ["", "## Confidence", ""]
     for repo in sorted(reads):

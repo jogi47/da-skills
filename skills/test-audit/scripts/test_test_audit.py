@@ -189,6 +189,52 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(rows["web/src/__tests__/ci.test.ts"]["conditional_skip"], "1")
 
 
+    def test_scan_scores_property_leads_but_not_ui_or_existing_property_files(self):
+        (self.root / "web/src/__tests__/discount.test.ts").write_text(
+            "it.each([[100, 90], [0, 0]])('applies 10%% to %s', (a, b) => { expect(discount(a)).toBe(b) })\n"
+            "for (const [input, want] of cases) { it('case', () => { expect(f(input)).toBe(want) }) }\n")
+        (self.root / "web/src/__tests__/Card.test.tsx").write_text(
+            "it.each([['a'], ['b']])('shows %s', (x) => { render(<Card name={x} />); expect(screen.getByText(x)).toBeTruthy() })\n")
+        (self.root / "web/src/__tests__/prop.test.ts").write_text(
+            "import fc from 'fast-check'\n"
+            "it.each([[1]])('x', () => { fc.assert(fc.property(fc.integer(), (n) => discount(n) <= n)) })\n")
+        self.run_cmd("inventory")
+        out = self.run_cmd("scan")
+        import csv
+        rows = {r["file"]: r for r in csv.DictReader(open(self.out / "signals.tsv"), delimiter="\t")}
+        logic, ui, prop = (rows[f"web/src/__tests__/{n}"] for n in ("discount.test.ts", "Card.test.tsx", "prop.test.ts"))
+        self.assertEqual(logic["example_table"], "2")
+        self.assertGreater(int(logic["pbt_lead"]), 0)
+        self.assertEqual((ui["ui"], ui["pbt_lead"]), ("1", "0"))
+        self.assertEqual((prop["property_test"] != "0", prop["pbt_lead"]), (True, "0"))
+        self.assertIn("discount.test.ts", out.split("Strongest property-test leads")[1])
+        self.assertIn("Files that already use a property-test library: 1", out)
+
+    def test_slices_brief_lists_property_leads(self):
+        (self.root / "web/src/__tests__/discount.test.ts").write_text(
+            "it.each([[100, 90]])('applies %s', (a, b) => { expect(discount(a)).toBe(b) })\n")
+        self.run_cmd("inventory")
+        self.run_cmd("scan")
+        self.run_cmd("slices")
+        brief = next((self.out / "briefs").glob("*.md")).read_text()
+        self.assertIn("web/src/__tests__/discount.test.ts (lead", brief.split("property-test leads")[-1])
+        self.assertIn("pbt_replace\tpbt_props", brief)
+
+    def test_aggregate_reports_property_candidates_and_flags_bad_counts(self):
+        rev = self.out / "reviews"
+        rev.mkdir(parents=True)
+        header = ("file\ttests\tgood\tweak\timpl_pinned\tunnecessary\tduplicate\tflaky_risk\tskipped\t"
+                  "pbt_replace\tpbt_props\taction\tread\tnote\n")
+        (rev / "api.tsv").write_text(header
+                                     + "discount.test.js\t20\t18\t2\t0\t0\t0\t0\t0\t14\t2\tFIX\tfull\tPBT invariant: price within 0..full\n"
+                                     + "rank.test.js\t5\t5\t0\t0\t0\t0\t0\t0\t9\t1\tKEEP\tfull\ttoo many\n"
+                                     + "dates.test.js\t6\t6\t0\t0\t0\t0\t0\t0\t3\t0\tKEEP\tfull\tno property\n")
+        out = self.run_cmd("aggregate")
+        self.assertIn("| api | 3 | 26 | 3 | -23 |", out)
+        self.assertIn("| 14 | 2 | api | `discount.test.js` | PBT invariant: price within 0..full |", out)
+        self.assertIn("pbt_replace 9 > tests 5", out)
+        self.assertIn("pbt_replace 3 with no property proposed", out)
+
     def test_aggregate_totals_and_flags_rows_that_do_not_add_up(self):
         rev = self.out / "reviews"
         rev.mkdir(parents=True)
