@@ -64,6 +64,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `tappable-doc` | Installed (both) | yes | yes | yes | no (manual) |
 | `tdd` | Installed (both) | yes | yes | yes | yes |
 | `teach` | Installed (both) | yes | yes | yes | no (manual) |
+| `test-audit` | Installed (both) | yes | yes | yes | no (manual) |
 | `tidy-tmp` | Installed (both) | yes | yes | yes | yes |
 | `timesheet-report` | Installed (both) | yes | yes | yes | no (manual) |
 | `trap-hunt` | Installed (both) | yes | yes | yes | no (manual) |

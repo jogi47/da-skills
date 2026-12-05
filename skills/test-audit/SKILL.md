@@ -1,0 +1,66 @@
+---
+name: test-audit
+description: Audit a project's unit tests and report statistics: how many are good, weak, pinned to the implementation, unnecessary, duplicate or flaky, and what to keep, fix, merge, split, remove or move to lint, so that every test that runs on CI protects behaviour and guides coding agents. Language-neutral (JavaScript and TypeScript, C# and .NET, Python, Dart and Flutter, Go, Java and Kotlin, Ruby, PHP, Swift) and works on one repo or a folder of repos. A standard-library script finds the test files, counts tests, scans for smells, splits the work into slices with ready briefs for parallel read-only reviewers, compares three repeated suite runs to catch flaky and always-failing tests, and merges everything into one report. Use when asked to evaluate, audit, grade or clean up a project's unit tests, to find flaky, weak, redundant or unnecessary tests, or for test-quality statistics before planning a clean-up.
+disable-model-invocation: true
+---
+
+# Test audit
+
+The output is one statistics report for the whole project: per repo, how many unit tests are good and how many are weak, pinned to the implementation, unnecessary, duplicate or at risk of flaking; what each file needs (keep, fix, merge, split, remove, move to lint); which tests failed or flipped across three real runs; and how much of the verdict was read rather than inferred. It is the input to a clean-up plan, not the clean-up itself.
+
+Why the bar is high: unit tests run on every CI build and every agent change. A good test tells an agent what the code promises, fails when that promise breaks, and stays green through a refactor that keeps behaviour. A test that does none of that costs run time and attention on every build and protects nothing. The rubric that turns this into categories is [references/rubric.md](references/rubric.md); read it before judging any test.
+
+## The script
+
+`scripts/test_audit.py`, Python 3 standard library, no install. Call it by full path from anywhere: `python3 <this skill>/scripts/test_audit.py <command> --root <project>`. Every command writes to `--out`, which defaults to `<root>/tmp/skills/test-audit/<date>/` (the `tidy-tmp` layout; make sure `tmp/` is gitignored, or pass `--out` to a scratch folder).
+
+| Command | Does | Writes |
+|---|---|---|
+| `inventory [--include-integration]` | Finds every git repo under the root (or the root itself), its stack, its unit test files and test counts. Files under e2e, integration, functional, smoke or similar folders are counted apart and not audited unless asked. | `inventory.json` |
+| `scan` | Per-file smell signals: skipped and todo tests, "expected to fail" labels, tests that open source files and search their text, real sleeps, real clock, unseeded randomness, raised timeouts, loose assertions, mock-call assertions, snapshots, DOM-structure queries, real I/O, files with no assertion, repeated test titles. Prints the highest-risk files. | `signals.tsv`, `duplicate-titles.json` |
+| `slices [--max-tests 900] [--max-files 120]` | Splits each repo's files into review slices and writes one filled-in brief per slice from [references/reviewer-brief.md](references/reviewer-brief.md), each listing its riskiest files first. | `slices/`, `briefs/`, `slices.json` |
+| `commands` | Prints, per repo, a run command with machine-readable output (JUnit XML, TRX, Jest or Vitest JSON, Flutter JSON, `go test -json`). | `runs/` folder |
+| `compare` | Reads `runs/<repo>-<n>.<ext>` and lists, per suite, tests that always fail, tests that flipped between runs, `todo` tests that fail but cannot fail the build, and skipped tests. | `runs.json` |
+| `aggregate [--top 25]` | Merges the reviewers' TSVs, the run results and the confidence figures into the report. Flags any TSV row whose categories do not add up. | `report.md`, `stats.json` |
+
+Test counts are definitions: a parameterised test (`it.each`, `[Theory]`, `@pytest.mark.parametrize`, a loop that generates tests) counts once. The runtime count from `compare` is higher; say so when both appear.
+
+## Steps
+
+1. **Learn the project.** Read the agent rule files (CLAUDE.md, AGENTS.md, repo rule files) for the test conventions, where tests live, how they run (scripts, Node or SDK versions, helper wrappers) and how CI runs them. Note anything the project's own rules say about test style; reviewers judge against those too.
+2. **Inventory.** `inventory`. Check the table against reality: spot-check one file per repo for the count, and add `--include-integration` only if the user asked for integration tests as well. A repo with no tests, or one whose tests never run on CI, is a finding in itself.
+3. **Start the repeated runs, in the background.** `commands`, then run each repo's suite three times in one background script, writing `runs/<repo>-1`, `-2`, `-3`. Use the project's own test command and environment; change only the reporter and the output path. Run suites one after another, not in parallel, unless you want to stress them (say which you did: load makes timing flakes more likely, which is useful, but report it).
+4. **Scan.** `scan`. Read the signal table and the top of the risk list. Signals are leads for reviewers, never verdicts.
+5. **Review in parallel.** `slices`, then start one read-only reviewer agent per slice, all at once, each given its brief file as the prompt. Keep the agent count to what the session allows (merge small repos into one agent if needed). Reviewers write `reviews/<slice>.tsv` and `reviews/<slice>.md`. While they work, do nothing that duplicates them.
+6. **Compare runs.** When the runs finish, `compare`. Any test that flipped is a proven flaky test, whatever a reviewer called it. Tests that always fail on the main branch, and `todo` tests that fail, go to the top of the report.
+7. **Aggregate and check.** `aggregate`. Fix any "categories do not add up" rows by asking that reviewer, not by editing numbers. Read each slice's `.md` for the biggest findings and cross-repo patterns.
+8. **Report** (format below). Publish it as a page or document when the user's setup prefers one; otherwise give it in the reply and point to `report.md`.
+
+## The report
+
+Lead with the statistics, because the user plans from them:
+
+1. **Statistics table** from `report.md`: per repo files, tests, each category, good %, files read in full, and a total row.
+2. **What needs doing**: tests to remove, rewrite, fix for timing, and decide on (disabled or todo); file actions per repo.
+3. **Confidence**: how many tests were judged from titles and signals only. State plainly that their good count is an upper bound. Never present a scan-only verdict as read.
+4. **Runs**: always failing, flipped, failing todo. Name each one.
+5. **Main problems, ranked**, each with the repos it affects, a count and one example file. Typical ones: tests that search source text (move to lint), internal query or mock-call assertions, real clock and sleeps, raised timeouts hiding a slow render, stale "expected to fail" labels, wording-only tests, untested critical paths.
+6. **Suggested order** for the clean-up, cheapest and most protective first: red tests on the main branch and suites CI never runs; known defects hidden as todo; flaky causes in shared setup; moving source-text checks to lint; deleting unnecessary and duplicate tests; rewriting pinned and weak ones; filling gaps in critical paths.
+7. Where the per-file detail lives (`reviews/*.tsv`, `reviews/*.md`, `report.md`).
+
+## Rules
+
+- Read-only on the product. The audit never edits, stages or commits a test; the clean-up is a separate, planned piece of work.
+- Every category count comes from a reviewer's reading or, where marked `scan`, from titles and signals. Say which, per repo.
+- Three green runs do not prove a suite is free of flakes; one flip proves a flake. Say both.
+- A failing test on the main branch is reported as a failure, not as flaky, and before anything else.
+- A source-text test that guards a real rule (security, architecture) is MOVE, not REMOVE: the rule is kept, in lint or a static check step.
+- Do not trust "expected to fail", "known bug" or skip labels: check the run results and say which are stale.
+- Keep to the project's own rules on where scratch files, reports and plans go; the default output folder is only a default.
+
+## Related skills
+
+- `principle-test-behavior-not-implementation`: the principle the rubric applies.
+- `tdd`: how the rewritten tests should be written.
+- `agent-proof-architecture`: where moved source-text checks belong (lint, static baseline, CI gates).
+- `trap-hunt`: traps beyond tests (soft CI gates, drifted copies).

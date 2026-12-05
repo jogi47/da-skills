@@ -44,6 +44,7 @@ Agent coordination and handoffs (manual):
 
 Codebase health (manual):
 
+- [test-audit](skills/test-audit/SKILL.md): grade every unit test in a project (one repo or a folder of repos, any of JavaScript and TypeScript, C# and .NET, Python, Dart, Go, Java and Kotlin, Ruby, PHP, Swift) as good, weak, pinned to the implementation, unnecessary, duplicate or flaky, with a keep, fix, merge, split, remove or move action per file. A standard-library script finds the tests, scans for smells, writes briefs for parallel read-only reviewers, compares three repeated runs to catch flaky and always-failing tests, and merges it all into one statistics report.
 - [trap-hunt](skills/trap-hunt/SKILL.md): find and fix traps (drifted copies, magic codes, docs that contradict code, silent failures, soft CI gates, misleading names, dead config) across every repo of a project. Standard-library scanner with a ratchet baseline and a `diff` mode for branches; each project keeps only `docs/traps/config.json`, `register.json` and `baseline.json`.
 - [improve-codebase-architecture](skills/improve-codebase-architecture/SKILL.md): scan for deepening opportunities, present them as an HTML report, then work through the one you pick.
 - [doc-tidy](skills/doc-tidy/SKILL.md): keep a project's Markdown plans, audits and explainers in order, each with a status from a fixed set.
