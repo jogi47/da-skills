@@ -28,7 +28,7 @@ PROJECT_PATTERNS = [
     'CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md', 'AGENTS.local.md', 'GEMINI.md', '.cursorrules',
     '.claude/settings.json', '.claude/settings.local.json', '.claude/launch.json',
     '.claude/hooks/*', '.claude/skills/*/SKILL.md', '.claude/agents/*.md', '.claude/commands/*.md',
-    '.github/copilot-instructions.md', 'opencode.json',
+    '.github/copilot-instructions.md', 'opencode.json', '.mcp.json',
 ]
 # Only in the project root.
 ROOT_PATTERNS = ['repo-rules/**/*.md', 'repo-rules/**/*.py', 'repo-rules/**/*.txt', 'repo-rules/**/pre-commit',
@@ -182,9 +182,12 @@ def alignment(root, files, summary):
                          'detail': f'global hook on {hook["matcher"] or hook["event"]}: `{hook["command"]}` protects this machine only'})
 
     # 6. Allow entries for actions the written rules say to ask about every time.
+    project = summary.get('project') or {}
     for word, pattern in (('git push', r'Bash\(git (?:-C \* )?push'), ('gh pr create', r'Bash\(gh pr create')):
-        allowed = [a for a in (summary.get('project') or {}).get('allow', []) if re.match(pattern, a)]
-        if allowed and re.search(r'(?i)ask every time[\s\S]{0,400}' + re.escape(word.split()[0]), written):
+        allowed = [a for a in project.get('allow', []) if re.match(pattern, a)]
+        narrowed = [a for a in project.get('ask', []) + project.get('deny', [])
+                    if word.split()[-1] in a and re.search(r'\b(dev|main|master|stag|production)\b', a)]
+        if allowed and not narrowed and re.search(r'(?i)ask every time[\s\S]{0,400}' + re.escape(word.split()[0]), written):
             findings.append({'kind': 'allowed-but-ask', 'level': 'check', 'where': '.claude/settings.json',
                              'detail': f'`{word}` runs without a prompt ({", ".join(allowed)}); rules that say to ask before '
                                        'some of these rely on judgment alone'})

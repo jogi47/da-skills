@@ -18,4 +18,6 @@ installed, retired or archived; [README.md](README.md) describes the installed o
   the same commit.
 - A skill used by one project belongs in that project's workspace (`<workspace>/.claude/skills`), not
   here.
+- Global Claude Code hooks live in `hooks/`, each linked from `~/.claude/hooks/<name>`; edit them here
+  only. [hooks/README.md](hooks/README.md) lists them and how to install them on a new machine.
 - Commit on `main`; this repository uses no branches.

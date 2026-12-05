@@ -36,6 +36,8 @@ hold credentials (`.mcp.json`, `.env*`) are listed by name only.
 
 `stamp` rewrites the file outside the Edit tool: Read the page again before the next edit.
 
+After changing the script, run its tests from this skill's folder: `python3 -m unittest discover -s tests`.
+
 ## Create
 
 1. **Gather.** Run `discover` on the project root (a multi-repo workspace counts as one project). Then read, in

@@ -86,6 +86,10 @@ Tools and diagnostics (manual):
 - [wizard](skills/wizard/SKILL.md): generate an interactive bash wizard for steps only a human can do.
 - [tutor](skills/tutor/SKILL.md): teach the user a new topic over several sessions, keeping a mission, short HTML lessons, reference sheets and learning records in `tmp/keep/tutor/<topic>/` of the current repository (ignored through `.git/info/exclude` if needed), or `~/tutor/<topic>/` outside one. From [mattpocock/skills](https://github.com/mattpocock/skills) (`teach`), renamed because `teach` here explains code changes. MIT licence kept in the skill folder.
 
+## Global hooks
+
+[hooks/](hooks/README.md) holds the Claude Code hooks that apply on every project (today `block-dangerous-git.sh`), linked from `~/.claude/hooks/`.
+
 ## Link a skill on this machine
 
 Link a skill from both global folders (replace `<name>`):
