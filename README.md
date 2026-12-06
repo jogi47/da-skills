@@ -20,6 +20,7 @@ Principles and code design (model can load):
 
 - [agent-proof-architecture](skills/agent-proof-architecture/SKILL.md): repo rules so a contributor with a narrow view (an agent or a new starter) makes the globally correct change, and unsafe shortcuts fail with an error that names the right path. Includes a per-stack static baseline checklist (strict compiler, type-aware lint, CI gates). Reuses the `codebase-design` vocabulary. Based on the Dune framework's agent-friendly architecture rules (Lauren Tan).
 - [codebase-design](skills/codebase-design/SKILL.md): shared vocabulary for designing deep modules, seams and testable interfaces.
+- [code-comments](skills/code-comments/SKILL.md): no comment by default; keep only the why, outside constraints and warnings. Bans restating comments, change narration, dates, ticket numbers, authorship, commented-out code and dividers. `scripts/check_comments.py` checks only the lines a change adds (working tree, a branch against its base, a diff on stdin, or whole files for an audit).
 - [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md): diagnosis loop for hard bugs and performance regressions.
 - [tdd](skills/tdd/SKILL.md): red-green-refactor test-driven development. From [mattpocock/skills](https://github.com/mattpocock/skills), MIT licence kept in the skill folder.
 - [principle-prove-it-works](skills/principle-prove-it-works/SKILL.md): check the real artifact before saying done.

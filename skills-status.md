@@ -18,7 +18,7 @@ retired and archived skill is manual, so none can load by itself if it is ever l
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`
 lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 
-## Installed (52)
+## Installed (53)
 
 | Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `bro` | Installed (both) | yes | yes | yes | no (manual) |
 | `bug-hunt` | Installed (both) | yes | yes | yes | no (manual) |
 | `client-page` | Installed (both) | yes | yes | yes | no (manual) |
+| `code-comments` | Installed (both) | yes | yes | yes | yes |
 | `codebase-design` | Installed (both) | yes | yes | yes | yes |
 | `coordinator` | Installed (both) | yes | yes | yes | no (manual) |
 | `correct` | Installed (both) | yes | yes | yes | no (manual) |
