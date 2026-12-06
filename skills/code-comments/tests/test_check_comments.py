@@ -118,6 +118,9 @@ class KeepsGoodComments(unittest.TestCase):
         self.assertEqual([], rules("// Changed from 1 to 2", "README.md"))
         self.assertEqual([], rules("// Changed from 1 to 2", "lib/a.g.dart"))
         self.assertEqual([], rules("// Changed from 1 to 2", "node_modules/x/a.js"))
+        self.assertEqual([], rules("// Changed from 1 to 2", "lib/gen/assets.gen.dart"))
+        self.assertEqual([], rules("// Changed from 1 to 2", "packages/ui/lib/gen/colors.dart"))
+        self.assertNotEqual([], rules("// Changed from 1 to 2", "lib/general/a.dart"))
 
 
 class DiffMode(unittest.TestCase):

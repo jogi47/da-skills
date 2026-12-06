@@ -57,6 +57,7 @@ SQL = {".sql"}
 SKIP_PARTS = {"node_modules", "dist", "build", ".dart_tool", "vendor", "Pods", ".next", "coverage"}
 SKIP_SUFFIXES = (".min.js", ".g.dart", ".freezed.dart", ".gr.dart", ".pb.go", ".lock")
 SKIP_PREFIXES = ("app_localizations",)
+SKIP_DIRS = ("lib/gen/",)
 
 DIRECTIVE = re.compile(
     r"^\s*(eslint|@ts-|tslint|prettier-ignore|istanbul|c8 |noqa|type:\s*ignore|pylint|mypy|"
@@ -86,7 +87,8 @@ def skipped(path):
     parts = set(Path(path).parts)
     name = Path(path).name
     return (bool(parts & SKIP_PARTS) or path.endswith(SKIP_SUFFIXES)
-            or name.startswith(SKIP_PREFIXES))
+            or name.startswith(SKIP_PREFIXES)
+            or any(path.startswith(d) or f"/{d}" in path for d in SKIP_DIRS))
 
 
 # ----------------------------------------------------------------------------- comment extraction
