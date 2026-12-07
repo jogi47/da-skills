@@ -347,9 +347,30 @@ own call ("needs your call": a project rule to change, a `soft_deny` line to rew
 cannot be scoped) and say what each choice gets and costs. Under the table, one line each for kept and
 not-a-settings-problem rows. Ask once; the user may strike rows. Apply nothing before the answer.
 
-### 7. Apply
+### 7. Stage, then hand the user one command
 
-- Edit the source settings file (never a generated copy). Add, narrow or remove rules as approved.
+The agent never edits a live settings file or hook folder itself: that would widen its own permissions.
+It stages the approved change and the user applies it with one command.
+
+```sh
+T=<this-skill>/scripts/stage_settings.py
+python3 $T stage --project . [--user]   # copies the live settings into tmp/skills/tune-permissions/staged/
+#   edit staged/project/settings.json (and staged/user/settings.json with --user) with the file-edit tool;
+#   put new hook files under staged/project/hooks/ (installed into .claude/hooks/)
+python3 $T build --project .            # checks, prints the diff, writes apply.sh and an undo script
+```
+
+`build` refuses when a staged file is not valid JSON, when a live file changed after staging (restage and
+redo the edits), and when the change removes a deny entry or a hook, turns the sandbox off, removes a
+sandbox read or write restriction, turns on a bypass mode or drops `"$defaults"` from an auto-mode list.
+`apply.sh` checks the live files are still the staged ones, backs them up, copies the staged files in,
+runs the project's generator and its check mode and settings tests when they exist, and prints the undo
+command. Give the user the diff `build` printed and the `bash …/apply.sh` line, then wait for them to
+run it before step 9.
+
+What goes into the staged files:
+
+- Add, narrow or remove rules as approved, in the source settings file (never a generated copy).
   **Never** remove a deny entry, a hook, a sandbox restriction, or an ask the project's rules require,
   and never turn on a bypass or skip-permissions mode.
 - Write each hook with its tests, run the tests, replay it, then register it.
@@ -358,12 +379,11 @@ not-a-settings-problem rows. Ask once; the user may strike rows. Apply nothing b
   table, a sandbox explainer), update that text in the same change.
 - Auto-mode sentences go in the `autoMode` block of `~/.claude/settings.json`, keeping `"$defaults"`
   first. Edit only what the user approved.
-- Run the generator if the project has one, so OpenCode and repo copies follow; port or note hooks for
-  OpenCode.
-- Update the settings tests: freed commands to must-not-ask, restricted forms to must-ask or must-deny,
-  and every risky spelling a narrowed rule must still catch.
-- Settings files and hook folders may be write-protected by the sandbox; edit them with the file-edit
-  tool, and run a generator outside the sandbox only when the project says so.
+- `apply.sh` runs the generator if the project has one, so OpenCode and repo copies follow; port or note
+  hooks for OpenCode.
+- Update the settings tests (they are ordinary project files, edited in place): freed commands to
+  must-not-ask, restricted forms to must-ask or must-deny, and every risky spelling a narrowed rule must
+  still catch. Do this before `build`, so `apply.sh` runs the updated tests.
 
 ### 8. Record the ledger
 
@@ -399,7 +419,7 @@ Keys are the scan's signatures, or `risk:<category>` for tighten decisions. A ro
   blocks what it should and nothing routine.
 - Report what is now free, what is now guarded, and where (Claude, OpenCode, auto-mode text, hooks,
   which projects); what still stops and why; what the user must do (restart Claude and OpenCode); and
-  how to undo it (revert the settings and hook files, re-run the generator).
+  how to undo it (the undo script `apply.sh` printed).
 - Commit only when the user asks or the project's rules allow it, and only the files this run changed.
 
 ## Notes
