@@ -59,6 +59,18 @@ Touch nothing else. If another file needs changing, stop and say which and why.
 1. ...
 Skills to load: <name, or none>
 
+## Checks while you work
+Run only what your change can reach until the commit you report:
+- unit tests: <the repo's scoped command, for example `test-affected <repo> --slice`>, and the one
+  failing test until it passes;
+- static analysis and lint on the changed files only (whole-repo analysis repeats the same old
+  findings and tells you nothing new);
+- end-to-end or API scenarios: only the ones that cover your change (<for example `cmx impact`, then
+  `cmx replay <scenario>`>).
+Run every full suite once, on the commit you report: <the full commands>. A second full run on the
+same commit, or a full run after each small fix, wastes minutes and machine time that other sessions
+share. If a fix round follows, run its targeted checks, then the full suites once more at its end.
+
 ## Done when
 - <checkable condition>
 - <command to run and the expected result>

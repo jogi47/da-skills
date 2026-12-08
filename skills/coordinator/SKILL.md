@@ -177,6 +177,12 @@ You will be compacted; keep what matters where it survives.
 - **Fix rounds run targeted checks.** Brief a fix round to run the tests and checks for what it
   changed, red first. The full suite runs once per round of the integration gate (section 9), not in
   every child's fix round.
+- **Builders loop on scoped checks.** Every builder brief fills in the template's "Checks while you
+  work" section with the repo's own scoped commands: affected unit tests, analysis on changed files,
+  only the scenarios that cover the change. Each full suite runs once, on the commit the builder
+  reports. Repo rule files often list only the full commands, and a builder that reads them as the
+  loop reruns thousands of tests after every small fix, which slows every session sharing the
+  machine.
 - Each reviewer reports the branch and head SHA it reviewed, and findings with file, line, severity and
   a concrete failure case.
 - With three or more reviewers, a triage child merges their findings into one list (duplicates merged,
