@@ -44,7 +44,7 @@ BANNED_WORDS = [
     r"delv(?:e|es|ed|ing)", r"div(?:e|es|ing) into", r"deep[- ]dives?", r"foster(?:s|ed|ing)?",
     r"harness(?:es|ed|ing)?", r"streamlin(?:e|es|ed|ing)", r"holistic(?:ally)?", r"game[- ]changers?",
     r"game[- ]changing", r"mov(?:e|es|ed|ing) the needle", r"doubl(?:e|es|ed|ing) down",
-    r"tapestr(?:y|ies)", r"testament", r"ever-evolving",
+    r"tapestr(?:y|ies)", r"testament", r"ever-evolving", r"vibrant",
 ]
 
 # Banned at the start of a sentence, clause or list item.
@@ -60,6 +60,7 @@ BANNED_PHRASES = [
     r"(?:we're|we are|i'm|i am) (?:so |really )?(?:excited|thrilled|delighted) to (?:share|announce|introduce|unveil|present)",
     r"a whole new level", r"look no further", r"i hope this helps", r"food for thought",
     r"what am i missing\?", r"in the spirit of transparency", r"let me be straight with you",
+    r"great question", r"good question", r"(?:you're|you are) (?:absolutely|completely|totally) right",
 ]
 
 # American spelling -> UK, matched as whole words. Kept to forms whose UK spelling is not in doubt.
@@ -143,6 +144,21 @@ LOOK_PHRASES = [
     (r"\bessential\b|\bunderscor(?:e|es|ed|ing)\b|\bshowcas(?:e|es|ed|ing)\b|\bboasts?\b", "puffed-up word: say it plainly"),
     (r"\bat its core\b|\bwhen it comes to\b|\bwhether you're\b|\bfeel free to\b|\bdon't hesitate to\b",
      "stock phrase: start with the statement"),
+    (r"\b(?:serv(?:e|es|ed|ing)|stand(?:s|ing)?|stood) as\b|\bacts as an?\b", "copula dodge: say \"is\""),
+    (r", (?:highlighting|underscoring|reflecting|showcasing|emphasi[sz]ing|demonstrating|signall?ing|ensuring)\b",
+     "trailing -ing phrase: cut it, or make it a sentence that says who does what"),
+    (r"\bexperts (?:say|believe|agree|suggest)\b|\b(?:studies|research) (?:shows?|suggests?)\b|\bmany (?:believe|argue)\b",
+     "vague attribution: name the source or drop the claim"),
+    (r"\benhanc(?:e|es|ed|ing|ement)\b", "substitution word: say what gets better and by how much"),
+    (r"\bin order to\b", "\"in order to\": use \"to\""),
+    (r"\b(?:may|might|could) (?:potentially|possibly|perhaps)\b", "stacked hedge: keep one"),
+    (r"(?:^|[.!?]\s+)(?:in conclusion|in summary|to summari[sz]e|all in all|overall),",
+     "generic conclusion: stop when the point is made"),
+    (r"\blet me know if\b|\bhappy to help\b", "chatbot phrase: cut it"),
+    (r"\b(?:substrate|wedge|vector|nexus|primitives?|scaffolding|paradigm|ratchet|north star|flywheel)s?\b",
+     "abstract metaphor noun: say the concrete thing, unless it is literal"),
+    (r"→|(?<=\S) -> (?=\S)", "arrow in prose: write the sentence (\"then\", \"leads to\")"),
+    (r"[“”‘’]", "curly quote: use straight quotes"),
     (r"(?<=\S) -{2,3} (?=\S)", "double hyphen used as a dash: use a colon, comma or two sentences"),
     (r"(?<=[A-Za-z,]) - (?=[A-Za-z])", "spaced hyphen used as a dash? use a colon, comma or two sentences"),
 ]
@@ -329,6 +345,16 @@ def layout_findings(raw, kind, lines):
     return found
 
 
+def title_case_heading(line, proper_nouns):
+    """True for a Markdown heading that capitalises every longer word after the first."""
+    m = re.match(r"\s*#{1,6}\s+(.*)", line)
+    if not m:
+        return False
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", m.group(1))[1:]
+    longer = [w for w in words if len(w) >= 4 and w.lower() not in proper_nouns and not w.isupper()]
+    return len(longer) >= 2 and all(w[0].isupper() for w in longer)
+
+
 def _allowed(match, allowed):
     m = match.lower()
     return any(t in m or m in t for t in allowed)
@@ -350,6 +376,9 @@ def check_text(raw, kind, products=(), product_table=None):
                 continue
             context = re.sub(r"\s+", " ", line).strip()
             findings.append((number, level, rule, match, context[:110]))
+        if kind == "md" and title_case_heading(line, {name.lower() for name in table}):
+            findings.append((number, "LOOK", "title case heading: use sentence case", line.strip(),
+                             line.strip()[:110]))
     for level, rule, match in layout_findings(raw, kind, lines):
         findings.append((0, level, rule, match, ""))
     return findings

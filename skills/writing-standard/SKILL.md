@@ -48,14 +48,15 @@ Break one of these and the text isn't ready.
 - **None of these words:** leverage, elevate, unlock, unleash, empower, robust, seamless,
   cutting-edge, world-class, rocket fuel, synergy, crucial, vital, pivotal, delve, dive into, deep
   dive, foster, harness, streamline, holistic, game-changer, game-changing, move the needle, double
-  down, tapestry, testament, ever-evolving. Nor navigate, ecosystem, journey, realm or landscape as
+  down, tapestry, testament, ever-evolving, vibrant. Nor navigate, ecosystem, journey, realm or landscape as
   metaphors (a train journey is fine, and so is navigating away from a page in a product). A literal
   use (unlock a door, a test harness) can be marked as allowed: see **The checker**.
 - **None of these openers, transitions or stock phrases:** "In today's fast-paced world", "In the
   modern era", "Ultimately", "Fundamentally", "At the end of the day", "It is worth noting", "It is
   important to note", "That said", "Here's the thing", "Let's dive in", "We're excited (thrilled,
   delighted) to share", "a whole new level", "Look no further", "I hope this helps", "Food for
-  thought", "What am I missing?".
+  thought", "What am I missing?". Nor praise or agreement before the answer: "Great question", "Good
+  question", "You're absolutely right".
 
 ## Sentence shapes to avoid
 
@@ -76,6 +77,14 @@ Each of these sounds machine-written. The fix is nearly always to make the plain
 | Candour pat on the back | "It won't catch everything, and we won't pretend it will." | "It won't catch everything." Then say what happens to the ones it misses. |
 | Corporate honesty label | "honest trade-off", "being transparent", "let me be straight with you" | State the trade-off. |
 | Stacked connectives | "Furthermore,", "Moreover,", "Additionally," opening sentence after sentence | Join the sentences or start with the subject. |
+| Trailing "-ing" phrase | "The release adds exports, highlighting our focus on schools." | Cut the tail, or make it a sentence that says who does what. |
+| Copula dodge | "serves as", "stands as", "acts as a", "features" for "has" | "is", "has". |
+| Vague attribution | "Experts believe", "Studies show", "Many argue" | Name the source, or drop the claim. |
+| Forced three | "fast, simple and reliable" when only one is true | List what is there, whether that is one item or five. |
+| False range | "from small clubs to national bodies" | Use "from X to Y" only when X and Y sit on a real scale (dates, sizes, prices). |
+| Stacked hedge | "may potentially", "could possibly" | One hedge at most: "may". |
+| Generic conclusion | "In conclusion,", "Overall,", "The future looks bright" | Stop, or end on the next concrete step. |
+| Chatbot phrase | "Let me know if you have questions", "Happy to help" | Delete it. |
 
 ## Words to cut on sight
 
@@ -86,12 +95,19 @@ Each of these sounds machine-written. The fix is nearly always to make the plain
   literally reading something.
 - **Intensifiers that add nothing:** genuinely, truly, honestly, incredibly. Keep "honestly" only in
   a quote of how someone talks.
+- **Other adverbs** that a stronger verb or a number would replace: "significantly faster" becomes
+  "40% faster".
+- **"In order to"** becomes "to".
+- **Abstract metaphor nouns:** substrate, wedge, vector, nexus, primitive, surface, scaffolding,
+  paradigm, ratchet, north star, flywheel. Use the concrete word ("the billing table", "the first
+  release"). The literal meaning (a vector image, a north star in a star chart) is fine.
 
 ## The substitution trap
 
 Removing a banned word must not bring in its cousin. These are not banned, but each usually signals
 the same habit: utilise (use), facilitate (help, let), comprehensive (say what it covers), ensure
-(check, make sure, or say what happens), "a key feature", various, a range of. The checker lists
+(check, make sure, or say what happens), enhance (say what gets better and by how much), "a key
+feature", various, a range of. The checker lists
 them as `LOOK`.
 
 ## Write it this way instead
@@ -107,6 +123,13 @@ Rules that only say "don't" produce a different kind of filler. Aim for these:
   reader is in another time zone, say what that means for them.
 - One term per thing. Pick the product's own word and keep it (see **Product wording**).
 - Active voice when the actor matters: "The portal sends the email", not "The email is sent".
+- Say what it does, not how it feels. A sentence that could appear unchanged in another project's
+  documents says nothing about this one: cut it or replace it with the mechanism or the number.
+- One idea per sentence. Split a sentence the reader has to read twice.
+- Literal words over figures of speech. Code does not "want", "know" or "decide": "the import
+  rejects rows without a date", not "the import refuses to trust rows without a date".
+- Whole sentences, with their articles and verbs. Spell out arrows ("upload, then check" rather
+  than "upload → check") and abbreviations the reader may not know.
 
 ## Openings, closings and layout
 
@@ -115,8 +138,15 @@ Rules that only say "don't" produce a different kind of filler. Aim for these:
   is needed, propose it directly: "Can we get 30 minutes on this? I'll send an invite."
 - No house rule on length: the content sets it. Don't pad to look thorough or compress to look sharp.
 - Prose by default. Bullets only for genuinely separate items: steps, options, named things.
-- Bold and italics are for real emphasis, and that is rare.
-- Headers once a document is long enough that people will scan it. Not on short notes.
+- Bold and italics are for real emphasis, and that is rare. Don't bold every product name or
+  acronym. A bold label is fine when it adds detail ("**Literal uses.** When a banned word..."), not
+  when it repeats its line ("**Performance:** Performance improved...").
+- A colon introduces a list, an example or an explanation of what came before. It is not a
+  general-purpose pause between two loosely linked clauses.
+- Headers once a document is long enough that people will scan it. Not on short notes. Headings in
+  sentence case: "How the import works", not "How The Import Works".
+- Straight quotes ("like this"), not curly ones, in Markdown, code-adjacent text and anything that
+  may be pasted into a terminal. A typeset document may use the typesetter's quotes.
 
 ## Register
 
@@ -176,7 +206,7 @@ neither is there). Each finding comes with its line number:
 | --- | --- | --- |
 | `HARD` | em-dashes, en-dashes outside a number range, emoji, banned words, openers and stock phrases, American spellings, a product's hard wording rules | 1 if any |
 | `CUT` | quietly, silently, deliberately, "earns its place", "reads as", "my read", empty intensifiers | 0 |
-| `LOOK` | phrases that often start a banned shape, rhetorical questions, stacked connectives, substitution words, metaphor words, spellings that depend on meaning, a spaced hyphen used as a dash, and layout warnings (bold density, bullet share, headings on a short page) | 0 |
+| `LOOK` | phrases that often start a banned shape, rhetorical questions, stacked connectives, trailing "-ing" phrases, vague attributions, stacked hedges, generic conclusions, chatbot phrases, "in order to", substitution words, metaphor words and abstract metaphor nouns, arrows and curly quotes in prose, title case Markdown headings, spellings that depend on meaning, a spaced hyphen used as a dash, and layout warnings (bold density, bullet share, headings on a short page) | 0 |
 
 Fix every `HARD`. Rewrite every `CUT` unless the word is literal. Look at each `LOOK` and decide.
 The script cannot judge meaning, register or whether a list should have been a paragraph, so the
@@ -205,3 +235,11 @@ ahead. It is registered in `~/.claude/settings.json`:
 
 **Tests.** After changing the checker or the hook, run `python3 -m unittest discover -s tests` from
 this skill's folder.
+
+## Credit
+
+Several rules (trailing "-ing" phrases, copula dodges, vague attributions, forced threes, false
+ranges, stacked hedges, abstract metaphor nouns, sentence case headings, straight quotes, spelled-out
+arrows) are adapted from the `unslop` skill by Lauren Tan, MIT licence. Where the two differ, this
+standard keeps its own rule: en-dashes stay allowed in number ranges, brackets stay allowed in place
+of a dash, and a colon may introduce an explanation as well as a list or an example.

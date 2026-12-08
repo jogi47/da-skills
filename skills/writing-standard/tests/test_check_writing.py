@@ -65,6 +65,39 @@ class SlopIsCaught(unittest.TestCase):
         self.assertIn("honestly", {m for _, m in rules_hit(self.found, "CUT")})
 
 
+class UnslopRulesAreCaught(unittest.TestCase):
+    def looks(self, text, kind="md"):
+        return " | ".join(f"{f[2]}: {f[3].lower()}" for f in findings(text, kind) if f[1] == "LOOK")
+
+    def test_hard_additions(self):
+        for text in ["A vibrant community of clubs.", "Great question. The fix is in.",
+                     "You're absolutely right, the date is wrong."]:
+            self.assertTrue(any(f[1] == "HARD" for f in findings(text)), text)
+
+    def test_look_additions(self):
+        cases = {
+            "The page serves as the home screen.": "serves as",
+            "The release adds exports, highlighting our focus on schools.": "highlighting",
+            "Experts believe the change helps.": "experts believe",
+            "We wrote a script in order to save time.": "in order to",
+            "The result may potentially change.": "may potentially",
+            "In conclusion, the import works.": "in conclusion",
+            "Let me know if you need more.": "let me know if",
+            "Billing is the flywheel for growth.": "flywheel",
+            "The update will enhance the report.": "enhance",
+            "Upload → check → review.": "→",
+            "The audit’s owner signs it.": "’",
+            "She said “yes”.": "“",
+        }
+        for text, expected in cases.items():
+            self.assertIn(expected, self.looks(text), text)
+
+    def test_title_case_heading_is_looked_at(self):
+        self.assertIn("sentence case", self.looks("## How The Import Works\n\nText.\n"))
+        self.assertNotIn("sentence case", self.looks("## How the import works\n\nText.\n"))
+        self.assertNotIn("sentence case", self.looks("## Veridate and Clubmatch\n\nText.\n"))
+
+
 class CleanTextPasses(unittest.TestCase):
     def test_no_findings(self):
         self.assertEqual(findings(CLEAN), [])
