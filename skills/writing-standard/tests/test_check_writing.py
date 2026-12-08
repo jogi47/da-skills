@@ -106,6 +106,10 @@ class CleanTextPasses(unittest.TestCase):
         self.assertEqual(findings("Pages 4–6."), [])
         self.assertEqual(findings("It works – mostly.")[0][1], "HARD")
 
+    def test_markdown_table_separator_is_not_a_dash(self):
+        self.assertEqual(findings("| Name | Type |\n| --- | :---: |\n| id | uuid |\n"), [])
+        self.assertEqual(findings("|---|---|\n"), [])
+
     def test_uk_ize_exceptions(self):
         self.assertEqual(findings("Resize the image to win a prize, then seize the day."), [])
 

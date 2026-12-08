@@ -262,6 +262,7 @@ def visible_lines(raw, kind):
         text = re.sub(r"~~~.*?~~~", _blank, text, flags=re.S)
         text = re.sub(r"`[^`\n]*`", " ", text)
         text = re.sub(r"\]\([^)]*\)", "]", text)  # Markdown link targets
+        text = re.sub(r"^[ \t]*\|?(?:[ \t]*:?-{3,}:?[ \t]*\|)+(?:[ \t]*:?-{3,}:?[ \t]*)?$", "", text, flags=re.M)
         text = html.unescape(text)
     return text.split("\n")
 
