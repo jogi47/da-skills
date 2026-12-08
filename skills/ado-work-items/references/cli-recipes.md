@@ -1,6 +1,6 @@
 # Azure DevOps CLI recipes
 
-For Clubmatch and Inspection Worx, `scripts/ado.py` already covers sprint lists, reading tickets,
+For Clubmatch, Inspection Worx and ERIK, `scripts/ado.py` already covers sprint lists, reading tickets,
 board links, state changes, the QA hand-off and comments. Use the recipes below for what it does not.
 
 ## Errors earlier sessions hit, and the fix

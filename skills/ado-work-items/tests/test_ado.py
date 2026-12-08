@@ -122,6 +122,40 @@ class HandoffRules(unittest.TestCase):
         self.assertTrue(any("no profile" in n for n in notes))
 
 
+class ErikHandoff(unittest.TestCase):
+    S3 = "ERIK\\Sprint 3 (07 Dec-11 Dec)"
+
+    def test_bug_in_sprint_gets_fix_for_jigar_and_qa_for_mark_in_parent_sprint(self):
+        steps, _ = plan([item(1, "Bug", project="ERIK", iteration=self.S3)], [])
+        self.assertEqual(moves(steps), [(1, "In Review", None)])
+        self.assertEqual(creates(steps), [
+            (1, "Fix", "jigar@tappable.co.uk", self.S3, "In Review"),
+            (1, "QA", "mark@tappable.co.uk", self.S3, None)])
+
+    def test_bug_outside_a_sprint_moves_state_but_creates_no_tasks(self):
+        steps, notes = plan([item(1, "Bug", project="ERIK", iteration="ERIK")], [])
+        self.assertEqual(moves(steps), [(1, "In Review", None)])
+        self.assertEqual(creates(steps), [])
+        self.assertTrue(any("not in a sprint" in n for n in notes))
+
+    def test_bug_in_an_old_sprint_is_flagged(self):
+        old = "ERIK\\Sprint 2 (30 Nov-04 Dec)"
+        steps, notes = ado.handoff_plan([item(1, "Bug", project="ERIK", iteration=old)], {}, {"erik": self.S3})
+        self.assertEqual(creates(steps)[0][3], old)
+        self.assertTrue(any("not the current sprint" in n for n in notes))
+
+    def test_erik_profile_from_project_and_folder(self):
+        self.assertEqual(ado.profile_for(item(1, "Bug", project="ERIK")), "erik")
+        with mock.patch("os.getcwd", return_value="/Users/x/tappable-repos/erik-platform"):
+            self.assertEqual(ado.profile_for(None, None), "erik")
+
+    def test_erik_link_uses_item_sprint(self):
+        it = item(29090, "Bug", project="ERIK", iteration=self.S3)
+        self.assertEqual(ado.board_link(it, "erik"),
+                         "https://dev.azure.com/Tappable/ERIK/_sprints/taskboard/ERIK%20Team/ERIK/"
+                         "Sprint%203%20%2807%20Dec-11%20Dec%29?workitem=29090")
+
+
 class Links(unittest.TestCase):
     def setUp(self):
         ado._sprint_cache.clear()

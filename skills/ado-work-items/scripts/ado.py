@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast Azure DevOps ticket helper for the projects that have a profile (Clubmatch, Inspection Worx).
+"""Fast Azure DevOps ticket helper for the projects that have a profile (Clubmatch, Inspection Worx, ERIK).
 
 Wraps the az CLI (already signed in) so an agent can read and update tickets in one call each,
 without hand-writing WIQL, JMESPath or HTML parsing. Reads batch many tickets into one request.
@@ -54,6 +54,19 @@ PROFILES = {
         "qa": "mark@tappable.co.uk",
         "qa_name": "Mark",
         "folder_hint": "inspection-worx",
+    },
+    "erik": {
+        "project": "ERIK",
+        "team": "ERIK Team",
+        "link_host": "https://dev.azure.com/Tappable",
+        "board_sprint": "item",
+        "task_iteration": "parent",
+        # Many ERIK bugs sit in the backlog with no sprint; tasks made there never reach the taskboard.
+        "tasks_need_sprint": True,
+        "dev": "jigar@tappable.co.uk",
+        "qa": "mark@tappable.co.uk",
+        "qa_name": "Mark",
+        "folder_hint": "erik-platform",
     },
 }
 PROJECT_TO_PROFILE = {p["project"]: k for k, p in PROFILES.items()}
@@ -279,7 +292,7 @@ def print_table(items, profile_key, links=True):
 
 
 def cmd_sprint(a):
-    k = profile_for(explicit=a.profile) or die("no profile: pass --profile clubmatch|inspection-worx")
+    k = profile_for(explicit=a.profile) or die("no profile: pass --profile clubmatch|inspection-worx|erik")
     p = PROFILES[k]
     cur = current_sprint(k) or die("no current sprint for the team")
     print(f"{p['project']} current sprint: {cur['name']}  ({cur['path']})")
@@ -486,6 +499,13 @@ def handoff_plan(items, related, cur_paths):
         dev_tasks = [c for c in kids if DEV_TASK_RE.match(f(c, "System.Title")) and not QA_TASK_RE.match(f(c, "System.Title"))]
         qa_tasks = [c for c in kids if QA_TASK_RE.match(f(c, "System.Title"))]
         iteration = f(it, "System.IterationPath") if p["task_iteration"] == "parent" else cur_paths.get(k)
+        if p.get("tasks_need_sprint") and "\\" not in (iteration or "").lstrip("\\"):
+            notes.append(f"{it['id']}: not in a sprint, so no Fix or QA task planned; ask which sprint "
+                         f"it belongs in, move it there, then run handoff again")
+            continue
+        if p.get("tasks_need_sprint") and cur_paths.get(k) and iteration != cur_paths[k]:
+            notes.append(f"{it['id']}: its sprint {iteration} is not the current sprint {cur_paths[k]}; "
+                         f"ask whether to move it before applying")
         if dev_tasks:
             for t in dev_tasks:
                 if f(t, "System.State") in ("Done", "Removed"):
@@ -517,7 +537,7 @@ def cmd_handoff(a):
     keys = {profile_for(it) for it in items.values()} - {None}
     cur_paths = {}
     for k in keys:
-        if PROFILES[k]["task_iteration"] == "current":
+        if PROFILES[k]["task_iteration"] == "current" or PROFILES[k].get("tasks_need_sprint"):
             cur = current_sprint(k)
             cur_paths[k] = cur["path"] if cur else None
     ordered = [items[int(i)] for i in a.ids if int(i) in items]

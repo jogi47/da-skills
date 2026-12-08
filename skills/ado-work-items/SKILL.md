@@ -1,6 +1,6 @@
 ---
 name: ado-work-items
-description: Read Azure DevOps sprints, work items, comments, wiki pages and pull requests, draft questions for tickets, and make explicitly requested ticket changes. Use for sprint summaries, ticket investigation, ticket questions, status changes and QA handoffs across Azure DevOps projects. Has profiles for Clubmatch and Inspection Worx (Veridate) and a helper script, scripts/ado.py, that reads, links, moves and hands off their tickets in one call each. Read-only by default.
+description: Read Azure DevOps sprints, work items, comments, wiki pages and pull requests, draft questions for tickets, and make explicitly requested ticket changes. Use for sprint summaries, ticket investigation, ticket questions, status changes and QA handoffs across Azure DevOps projects. Has profiles for Clubmatch, Inspection Worx (Veridate) and ERIK, and a helper script, scripts/ado.py, that reads, links, moves and hands off their tickets in one call each. Read-only by default.
 ---
 
 # Azure DevOps work items
@@ -19,6 +19,8 @@ it. A profile holds that project's fixed values, tool gotchas, ticket-link forma
 its finished-work workflow, and it replaces the discovery steps below for the things it states.
 - Clubmatch (Tappable org, project Clubmatch): [references/projects/clubmatch.md](references/projects/clubmatch.md)
 - Inspection Worx / Veridate: [references/projects/inspection-worx.md](references/projects/inspection-worx.md)
+- ERIK (Tappable org, project ERIK, repository `erik-platform`): [references/projects/erik.md](references/projects/erik.md).
+  On ERIK the QA hand-off of a fixed ticket is a standing instruction, not a separate ask: see its profile.
 
 For a project with no profile, discover the team's current iteration, work item types, fields, valid
 states, relations and identities before drafting a transition or creating tasks. Project process rules
@@ -28,7 +30,7 @@ headings as the existing ones and link it here.
 
 ## Fast path: `scripts/ado.py` (profiled projects)
 
-For a project with a profile (Clubmatch, Inspection Worx), use the bundled helper before writing any
+For a project with a profile (Clubmatch, Inspection Worx, ERIK), use the bundled helper before writing any
 `az` command by hand. It picks the profile from each ticket's own project (else `--profile`, else the
 current folder), batches reads into one request, parses HTML and relations for you, prints board links
 in the profile's format, and turns the profile's finished-work rules into a plan. Every write is a dry
