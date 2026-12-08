@@ -42,6 +42,8 @@ h2 { font-size:12.5pt; font-weight:600; color:var(--ink); margin:7mm 0 2mm; lett
 h2 span.n { color:var(--pink); font-weight:600; margin-right:9px; }
 h3 { font-size:10.5pt; font-weight:600; color:var(--ink); margin:5mm 0 1.5mm; break-after:avoid; }
 p { margin:0 0 3.2mm; orphans:3; widows:3; }
+/* A one-line intro under a heading would otherwise stay with the heading and strand both above a table pushed to the next page. */
+section.h1 + p, h2 + p, h3 + p { break-after:avoid; }
 strong { color:var(--ink); font-weight:600; }
 a { color:var(--pink); text-decoration:none; border-bottom:1px solid rgba(236,24,94,.35); }
 code { font-family:Consolas, monospace; font-size:9pt; background:var(--soft); padding:0 4px; border-radius:3px; }
