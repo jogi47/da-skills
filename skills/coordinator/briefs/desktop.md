@@ -106,3 +106,7 @@ like the full template, with these differences:
 
 The wake-up message, sent with `SendMessage`, carries only the scope (branch, SHA or range), the
 previous findings file if any, decisions made since the batch began, and the output file path.
+
+A runtime check on a shared environment (after a deploy) points the tester at the project's own guide for that
+environment when it has one, instead of restating its rules, and names the deployed commits. The tester confirms the
+environment runs those commits before its first click; a local build pointed at the shared API is not a result there.
