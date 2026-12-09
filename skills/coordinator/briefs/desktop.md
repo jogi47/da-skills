@@ -45,8 +45,9 @@ this session may drive; use your own browser tab and touch no other>.
   `git -C <repo> push origin claude/<topic>-<slice>`, each in a call of its own, never chained with
   edits or scripts. Every branch you create starts with claude/; never commit to one that does not.
 - Never open a PR, and never push to, merge into or rebase the integration branch
-  claude/<topic>-int; the coordinator merges your pushed branch. If it reports a conflict, merge
-  origin/claude/<topic>-int into your own branch, resolve, rerun your targeted checks and push.
+  claude/<topic>-int; the coordinator merges your pushed branch. If it reports a conflict,
+  <the profile's conflict step; by default: merge origin/claude/<topic>-int into your own branch>,
+  resolve, rerun your targeted checks and push.
 - Holds on this area: <none | the hold, for example "do not run script X on any shared DB">.
 - Never copy secrets or personal data into files or your report.
 <For a review or investigation: read-only. Edit nothing and run nothing that changes state.>

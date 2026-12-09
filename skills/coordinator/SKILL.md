@@ -267,11 +267,13 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   `origin/claude/<topic>-int` with `--no-track`; commit and push only that branch; never open a PR;
   never push to or merge into the integration branch.
 - **You merge, one branch at a time.** When a child reports done and your own check (section 12)
-  passes, fetch, merge its remote branch into the integration branch with `--no-ff`, and push. Only you
+  passes, fetch, bring its remote branch into the integration branch with the profile's merge style
+  (`git merge --no-ff` when the profile names none), and push. Only you
   merge, so two merges never race for the same branch. The ledger lists each child's branch and the last
   SHA you merged from it.
 - **Conflicts go back to the child.** If a merge conflicts, abort it and message the child that owns
-  the branch: merge `origin/claude/<topic>-int` into your branch, resolve, rerun your targeted checks,
+  the branch, giving the profile's conflict step (by default: merge `origin/claude/<topic>-int` into your
+  branch), resolve, rerun your targeted checks,
   push, report the new head SHA. Then merge again. When two children's changes collide, send it to the
   child whose branch merges second.
 - **Reviews and fix rounds stay on the child's branch.** Section 6 applies unchanged: the slice's reviewer

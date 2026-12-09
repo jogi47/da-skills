@@ -24,6 +24,10 @@ in full; this file only fills in what the skill leaves to the workspace.
   `--no-track`.
 - Which pushes start a pipeline (the trigger files, read on <date>). Pushes to `claude/*` must start none.
 - What enforces "agents commit, merge and push `claude/*` freely" (a hook, allow rules).
+- Merge style: how a child's branch comes into the integration branch, and the conflict step a child's
+  brief gives it. Leave it out to keep the default, `git merge --no-ff` and "merge the integration branch
+  into your own branch". Name another when merge commits must stay out of the history the base feeds (for
+  example `git merge --ff-only`, else `git cherry-pick`).
 - How the gated integration head comes back to the base: the exact commands, the checks before them, and
   whether that needs a further word from the user.
 - What still needs the user's message (merging the upstream branch in, rebase, force push, deleting a

@@ -87,9 +87,10 @@ In a workspace that frees `claude/*` branches, these merges and pushes run witho
   `git -C <repo> fetch origin` and
   `git -C <repo> switch --no-track -c claude/<topic>-<slice> origin/claude/<topic>-int`. It cannot check
   out the integration branch itself, because your worktree holds it.
-- Merge a child: `git -C <worktree> fetch origin`, then
+- Merge a child: `git -C <worktree> fetch origin`, then the profile's merge style, by default
   `git -C <worktree> merge --no-ff origin/claude/<topic>-<slice>`, then
-  `git -C <worktree> push origin claude/<topic>-int`. On a conflict, `git -C <worktree> merge --abort`.
+  `git -C <worktree> push origin claude/<topic>-int`. On a conflict, `git -C <worktree> merge --abort`
+  (or `cherry-pick --abort`).
 - Before each merge, confirm `git -C <worktree> branch --show-current` is the integration branch and
   `git -C <worktree> status --short` is empty.
 
