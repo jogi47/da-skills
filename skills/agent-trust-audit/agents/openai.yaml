@@ -1,0 +1,3 @@
+interface:
+  display_name: "Agent Trust Audit"
+  short_description: "Rate a repository out of 10 on the seven layers that make agents trustworthy"

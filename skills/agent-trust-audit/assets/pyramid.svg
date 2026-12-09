@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" font-family="Helvetica, Arial, sans-serif">
+  <title>Trust pyramid: seven layers ordered by cost</title>
+  <rect width="760" height="560" fill="#ffffff"/>
+  <text x="400" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2328">How far can you trust your agents?</text>
+  <text x="400" y="66" text-anchor="middle" font-size="14" fill="#b5677a">seven layers, cheapest and most trusted at the top</text>
+
+  <line x1="60" y1="90" x2="60" y2="520" stroke="#1f2328" stroke-width="2"/>
+  <polyline points="52,508 60,522 68,508" fill="none" stroke="#1f2328" stroke-width="2"/>
+  <text x="44" y="310" text-anchor="middle" font-size="14" fill="#1f2328" transform="rotate(-90 44 310)">cost and lateness</text>
+
+  <g stroke="#1f2328" stroke-width="2">
+    <polygon points="110,90 690,90 652,150 148,150" fill="#e8f3ec"/>
+    <polygon points="148,150 652,150 614,210 186,210" fill="#e8f3ec"/>
+    <polygon points="186,210 614,210 576,270 224,270" fill="#eef2fb"/>
+    <polygon points="224,270 576,270 538,330 262,330" fill="#f2eefb"/>
+    <polygon points="262,330 538,330 500,390 300,390" fill="#fdf3e6"/>
+    <polygon points="300,390 500,390 462,450 338,450" fill="#fdf3e6"/>
+    <polygon points="338,450 462,450 400,520" fill="#fbe9ea"/>
+  </g>
+
+  <g text-anchor="middle" fill="#1f2328">
+    <text x="400" y="117" font-size="17" font-weight="700">1 codebase shape</text>
+    <text x="400" y="137" font-size="11">types, illegal states unwritable, deep modules, codemods, no dead code</text>
+    <text x="400" y="177" font-size="17" font-weight="700">2 static analysis</text>
+    <text x="400" y="197" font-size="11">type checks, custom lint, boundaries, unused code</text>
+    <text x="400" y="237" font-size="17" font-weight="700">3 testing</text>
+    <text x="400" y="257" font-size="11">integration, e2e, property, contract, mutation</text>
+    <text x="400" y="297" font-size="17" font-weight="700">4 formal methods</text>
+    <text x="400" y="317" font-size="11">TLA+, Lean, Z3, contracts</text>
+    <text x="400" y="357" font-size="17" font-weight="700">5 runtime</text>
+    <text x="400" y="377" font-size="11">invariants, tracing, flags, canaries</text>
+    <text x="400" y="417" font-size="16" font-weight="700">6 feedback loop</text>
+    <text x="400" y="437" font-size="11">CI gates, fast loops, evals</text>
+    <text x="400" y="470" font-size="12" font-weight="700">7 agent</text>
+    <text x="400" y="485" font-size="12" font-weight="700">judgment</text>
+  </g>
+
+  <text x="720" y="545" text-anchor="end" font-size="11" fill="#8c959f">after the "poteto pyramid" by Lauren Tan (@poteto)</text>
+</svg>
