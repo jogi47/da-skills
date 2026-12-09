@@ -70,6 +70,11 @@ SKIP_DIRS = {".git", "node_modules", "build", ".dart_tool", "Pods", "tmp", "work
              "__pycache__", ".cmx"}
 EMPTY_CHARS = 30
 COPY_SIMILARITY = 0.8  # same filename in two repos and at least this alike: one copy of a doc that drifted
+DEFAULT_VAGUE_WORDS = ["sweep", "bugfix", "bugs", "fix", "fixes", "misc", "wip", "followup", "tweaks", "cleanup",
+                       "round", "part", "batch"]
+NAME_STOPWORDS = {"a", "an", "the", "of", "for", "in", "on", "from", "with", "by", "its", "their", "plan", "ticket",
+                  "tickets"}
+NAME_WORDS_MAX = 8
 
 
 # ----------------------------------------------------------------------------------------------------- basics
@@ -115,6 +120,7 @@ def load_config(start: Path) -> dict:
             cfg.setdefault("out_dir", "tmp/skills/doc-tidy")
             cfg.setdefault("name_prefix", "")
             cfg.setdefault("enforce_status", False)
+            cfg.setdefault("vague_name_words", [])
             return cfg
     raise SystemExit(f"doc-tidy: no {CONFIG_REL} in {here} or its parents; run `init` first")
 
@@ -433,7 +439,8 @@ def collect_docs(cfg: dict) -> list[dict]:
             if r in seen:
                 continue
             seen.add(r)
-            docs.append({"path": r, "kind": a["kind"], "area": a["path"], "repo": a["prefix"]})
+            kind = "links-only" if a["kind"] in STATUS_KINDS and p.name.lower() in {"readme.md", "index.md"} else a["kind"]
+            docs.append({"path": r, "kind": kind, "area": a["path"], "repo": a["prefix"]})
     return docs
 
 
@@ -555,6 +562,14 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
                 targets = [n for n in MD_NAME.findall(value or "") if n != Path(d["path"]).name]
                 if not any(n in all_names for n in targets):
                     sig({"type": "superseded-target-missing", "detail": "superseded must name the replacing doc"})
+            problem = name_problem(cfg, d["path"])
+            if problem:
+                stem = name_from_title(text, cfg["vague_name_words"])
+                dest = f"{Path(d['path']).parent.as_posix()}/{stem}.md" if stem else None
+                clash = bool(dest) and ((root / dest).exists() or (p.parent / "archive" / Path(dest).name).exists())
+                sig({"type": "vague-name", "detail": problem, "dest": dest, "clash": clash})
+            if (p.parent / "archive" / p.name).exists():
+                sig({"type": "name-reused", "detail": f"archive/{p.name} has the same name"})
             if d["held"] or effective in NEVER_TOUCH:
                 d["signals"] = [s for s in d["signals"] if s["type"] in {"invalid-status", "missing-status"}
                                 and effective not in NEVER_TOUCH]
@@ -672,6 +687,29 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
     return {"date": today().isoformat(), "root": str(root), "scope": scope, "docs": docs, "counts": counts}
 
 
+def name_problem(cfg: dict, path: str) -> str | None:
+    vague = cfg["vague_name_words"]
+    if not vague:
+        return None
+    words = Path(path).stem.lower().split("-")
+    hit = next((w for w in words[:2] if w in vague), None)
+    if hit:
+        return f"starts with the vague word '{hit}'"
+    if len(words) > 1 and len(words[-1]) == 1:
+        return f"ends in a bare '-{words[-1]}'"
+    return None
+
+
+def name_from_title(text: str, vague: list[str]) -> str | None:
+    m = re.search(r"^#\s+(.+)$", frontmatter(text)[1], re.M)
+    if not m:
+        return None
+    words = [w for w in re.findall(r"[a-z0-9]+", m.group(1).lower()) if w not in NAME_STOPWORDS]
+    while words and words[0] in vague:
+        words.pop(0)
+    return "-".join(words[:NAME_WORDS_MAX]) or None
+
+
 def topic_of(cfg: dict, path: str) -> str:
     stem = Path(path).stem
     if cfg["name_prefix"] and stem.startswith(cfg["name_prefix"]):
@@ -739,6 +777,19 @@ def proposals(d: dict) -> list[tuple[str, str, str, str]]:
         rows.append(("flag", "status looks stale, confirm", types["stale-status"]["detail"] + "; " + ev, "low"))
     if "superseded-target-missing" in types:
         rows.append(("flag", "name the replacing doc", d["status"] or "", "low"))
+    if "vague-name" in types:
+        s = types["vague-name"]
+        if s["dest"]:
+            note = (f"name {s['detail']}; built from the title, so check it leads with the area; links outside "
+                    "the repository (tickets, chat, pull requests) keep the old name")
+            if s["clash"]:
+                note += "; that name is taken, pick another"
+            rows.append(("move", s["dest"], note, "low" if s["clash"] else "medium"))
+        else:
+            rows.append(("flag", "rename after what the plan changes", f"name {s['detail']}, no title to build from",
+                         "-"))
+    if "name-reused" in types:
+        rows.append(("flag", "rename: an archived doc has this name", types["name-reused"]["detail"], "-"))
     if "stray-root" in types:
         rows.append(("move", types["stray-root"]["dest"], "stray doc at the docs root", "high"))
     if "duplicate" in types:
@@ -1156,7 +1207,8 @@ def init(root: Path) -> Path:
     cfg = {"areas": areas_in(root), "stray_root": "docs", "repos": repos,
            "index_files": [], "link_roots": ["docs"], "repo_link_roots": ["docs", "README.md"],
            "memory_index": "", "hold_section": "Live holds", "holds": [], "name_prefix": "",
-           "archive_after_days": 14, "stale_after_days": 30, "out_dir": "tmp/skills/doc-tidy", "enforce_status": False}
+           "archive_after_days": 14, "stale_after_days": 30, "out_dir": "tmp/skills/doc-tidy", "enforce_status": False,
+           "vague_name_words": DEFAULT_VAGUE_WORDS}
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     return f

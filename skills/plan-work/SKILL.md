@@ -21,6 +21,13 @@ plan convention: a template (often `docs/implementation-plans/README.md`, `docs/
 When it has a Skills section, fill that; when it has none, add one as section "Skills" before the
 steps. When the project has no template at all, use [assets/plan-template.md](assets/plan-template.md).
 
+Name the file by the project's naming rule, which usually sits in the same README. When the project has
+none, use `<area>-<what changes>.md`: the area first (a feature or module name, so plans for one area sort
+together), then what the plan changes, then the ticket number when there is one. Never start with a word
+that only makes sense this week (`sweep`, `bugfix`, `fixes`, `misc`, `wip`, `round`, `part`), never end in
+a bare letter or number (`-a`, `-2`), and put no date in the name: the front matter holds it. Before saving,
+check the name is not already used in the plans folder or its `archive/`; if it is, make it more specific.
+
 The project's plan README may list **project skills** (skills kept in the repository, such as a run or
 verification skill) with when a plan names each. Use them alongside the global ones.
 

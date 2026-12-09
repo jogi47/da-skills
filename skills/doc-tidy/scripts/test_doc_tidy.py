@@ -19,6 +19,7 @@ import doc_tidy  # noqa: E402
 TODAY = "2026-11-28"
 OLD = "2026-09-01T12:00:00"
 RECENT = "2026-11-25T12:00:00"
+BODY = "\nWords about this plan that make a body long enough.\n"
 
 
 def git(root: Path, *args: str, date: str | None = None) -> None:
@@ -167,6 +168,37 @@ class StatusTests(unittest.TestCase):
         d = self.p.doc(r, "docs/implementation-plans/held-plan.md")
         self.assertTrue(d["held"])
         self.assertNotIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/held-plan.md"))
+
+    def test_a_vague_or_reused_plan_name_is_proposed_for_a_rename(self):
+        self.p.config["vague_name_words"] = ["sweep", "bugfix"]
+        self.p.write_config()
+        plans = "docs/implementation-plans"
+        self.p.write(f"{plans}/sweep-a.md", "# Upload and file handling bugs (tickets 29028 to 29033)\n\n"
+                                            "Status: built, 1 Nov 2026\n" + BODY)
+        self.p.write(f"{plans}/upload-2.md", "# Plan: The second upload change\n\nStatus: draft, 1 Nov 2026\n" + BODY)
+        self.p.write(f"{plans}/bugfix-parked.md", "# Parked work\n\nStatus: parked, 1 Nov 2026\n" + BODY)
+        self.p.write(f"{plans}/review-layout.md", "# R\n\nStatus: draft, 1 Nov 2026\n" + BODY)
+        self.p.write(f"{plans}/share-links.md", "# Share links again\n\nStatus: draft, 1 Nov 2026\n" + BODY)
+        self.p.write(f"{plans}/archive/share-links.md", "# Share links\n\nStatus: done, 1 Oct 2026\n" + BODY)
+        self.p.commit(RECENT)
+        r = self.p.scan()
+        sweep = self.p.doc(r, f"{plans}/sweep-a.md")
+        self.assertIn("vague-name", {s["type"] for s in sweep["signals"]})
+        [move] = [row for row in doc_tidy.proposals(sweep) if row[0] == "move"]
+        self.assertEqual(move[1], f"{plans}/upload-and-file-handling-bugs-29028-to-29033.md")
+        self.assertIn("outside", move[2])
+        second = self.p.doc(r, f"{plans}/upload-2.md")
+        self.assertIn("vague-name", {s["type"] for s in second["signals"]})
+        self.assertEqual([row[1] for row in doc_tidy.proposals(second) if row[0] == "move"],
+                         [f"{plans}/second-upload-change.md"])
+        self.assertEqual(self.p.signals(r, f"{plans}/bugfix-parked.md"), set())
+        self.assertEqual(self.p.signals(r, f"{plans}/review-layout.md"), set())
+        self.assertIn("name-reused", self.p.signals(r, f"{plans}/share-links.md"))
+
+    def test_a_plans_readme_is_not_a_plan(self):
+        self.p.write("docs/implementation-plans/README.md", "# Plans\n\nHow plans are written, with no status.\n")
+        self.p.commit(RECENT)
+        self.assertEqual(self.p.signals(self.p.scan(), "docs/implementation-plans/README.md"), set())
 
     def test_superseded_must_name_a_doc_that_exists(self):
         self.p.write("docs/implementation-plans/new-plan.md", "# N\n\nStatus: draft, 1 Nov 2026\n")

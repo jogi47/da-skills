@@ -23,6 +23,7 @@ with `~` or `/`.
 | `ignore_path_prefixes` | list | Backticked paths never checked (default `tmp/`) |
 | `out_dir` | string | Where scans and triages are written (default `tmp/skills/doc-tidy`, keep it gitignored) |
 | `enforce_status` | bool | Whether `check` (and any project test reading this key) fails on status problems |
+| `vague_name_words` | list | Words that make a plan or audit name vague when they are its first or second word (`sweep`, `bugfix`, `fixes`). With the list set, a name ending in a bare letter or number (`-a`, `-2`) is vague too. Empty or missing turns the name check off; `init` writes a starter list. A doc whose name is already used in its folder's `archive/` is flagged either way |
 
 ## Decisions: `docs/doc-tidy/decisions.json`
 
