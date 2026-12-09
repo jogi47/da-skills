@@ -1,0 +1,3 @@
+interface:
+  display_name: "Plan Work"
+  short_description: "Write and carry out a plan whose every step names the skill it needs"
