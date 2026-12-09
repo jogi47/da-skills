@@ -23,8 +23,7 @@ with `~` or `/`.
 | `ignore_path_prefixes` | list | Backticked paths never checked (default `tmp/`) |
 | `out_dir` | string | Where scans and triages are written (default `tmp/skills/doc-tidy`, keep it gitignored) |
 | `enforce_status` | bool | Whether `check` (and any project test reading this key) fails on status problems |
-| `vague_name_words` | list | Words that make a plan or audit name vague when they are its first or second word (`sweep`, `bugfix`, `fixes`). With the list set, a name ending in a bare letter or number (`-a`, `-2`) is vague too. Empty or missing turns the name check off; `init` writes a starter list. A doc whose name is already used in its folder's `archive/` is flagged either way |
-
+| `vague_name_words` | list | Words that make a plan or audit name vague when they are its first or second word (`sweep`, `bugfix`, `fixes`). With the list set, a name ending in a bare letter or number (`-a`, `-2`) is vague too. Empty or missing turns the name check off; `init` writes a starter list. A doc whose name is already used in its folder's `archive/` is flagged either way. The list itself is decided in the `plan-work` skill's `references/naming.md` (rule 4); `init`'s starter list is a copy, and a test fails when the two differ. A project test that checks names should read this key rather than keep its own list |
 ## Decisions: `docs/doc-tidy/decisions.json`
 
 Written by `apply`, beside the config, and tracked in git the same way. It records each row a person declined (`n`)

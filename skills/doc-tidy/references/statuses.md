@@ -28,7 +28,8 @@ triage, a status value is still written `word, date, evidence`; `apply` turns it
 
 When `apply` or `migrate` writes the frontmatter, it retires the body line. A one-line status is removed. One that
 wraps onto the next line usually holds the approval record, so it stays in the body relabelled `Approval note:` rather
-than losing its first line and leaving the rest dangling.
+than losing its first line and leaving the rest dangling. Every project works this way: the status lives only in the
+frontmatter, and context that a body line used to carry goes in `evidence` or the plan's Review.
 
 Quiet days are counted from the doc's last content change. A commit that only sets or retires a status (frontmatter
 `status`, `updated` and `evidence`, a body `Status:` line, its `Approval note:` relabel) or records a review

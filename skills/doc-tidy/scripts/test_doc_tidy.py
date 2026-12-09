@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -194,6 +195,13 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(self.p.signals(r, f"{plans}/bugfix-parked.md"), set())
         self.assertEqual(self.p.signals(r, f"{plans}/review-layout.md"), set())
         self.assertIn("name-reused", self.p.signals(r, f"{plans}/share-links.md"))
+
+    def test_the_default_vague_words_match_plan_works_naming_rule(self):
+        naming = Path(__file__).resolve().parents[2] / "plan-work" / "references" / "naming.md"
+        if not naming.is_file():
+            self.skipTest("plan-work is not beside doc-tidy")
+        rule = re.search(r"^4\. No word.*?(?=^\d\. )", naming.read_text(), re.S | re.M).group(0)
+        self.assertEqual(re.findall(r"`([a-z]+)`", rule), doc_tidy.DEFAULT_VAGUE_WORDS)
 
     def test_a_plans_readme_is_not_a_plan(self):
         self.p.write("docs/implementation-plans/README.md", "# Plans\n\nHow plans are written, with no status.\n")

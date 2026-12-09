@@ -1,11 +1,10 @@
 ---
 status: draft
 updated: YYYY-MM-DD
+evidence: ''
 ---
 
 # <What the change does, in a plain sentence>
-
-Status: <where the work stands, on which branch>.
 
 Read before starting: <the docs, requirements and code the change depends on>.
 
