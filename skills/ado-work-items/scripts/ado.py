@@ -12,6 +12,7 @@ every touched item back.
   ado.py query "<WIQL WHERE clause>" [--profile P]   items matching a clause, same table as sprint
   ado.py state "<state>" <ids...> [--apply]          status only: change state, nothing else
   ado.py handoff <ids...> [--apply]                  finished work to QA, per the profile's rules
+  ado.py block <ids...> [--apply]                    park a ticket waiting on an answer: Blocked, same tasks
   ado.py comment <id> --file body.html|.txt [--apply]
   ado.py attach <id> <files...> [--apply]            upload screenshots/files to the ticket's Attachments
   ado.py profiles                                    show the profiles and their fixed values
@@ -42,6 +43,7 @@ PROFILES = {
         "dev": "jigar@tappable.co.uk",
         "qa": "ryan@tappable.co.uk",
         "qa_name": "Ryan",
+        "blocked_types": {"Bug"},
         "folder_hint": "clubmatch",
     },
     "inspection-worx": {
@@ -53,6 +55,7 @@ PROFILES = {
         "dev": "jigar@tappable.co.uk",
         "qa": "mark@tappable.co.uk",
         "qa_name": "Mark",
+        "blocked_types": {"Bug", "Product Backlog Item", "Task"},
         "folder_hint": "inspection-worx",
     },
     "erik": {
@@ -66,6 +69,7 @@ PROFILES = {
         "dev": "jigar@tappable.co.uk",
         "qa": "mark@tappable.co.uk",
         "qa_name": "Mark",
+        "blocked_types": {"Bug", "Product Backlog Item", "Story Bug", "Infrastructure Change", "Task"},
         "folder_hint": "erik-platform",
     },
 }
@@ -470,8 +474,12 @@ def cmd_state(a):
     readback([it["id"] for it in plan], a.profile)
 
 
-def handoff_plan(items, related, cur_paths):
-    """Return a list of steps: (kind, target, detail dict)."""
+def handoff_plan(items, related, cur_paths, target="In Review"):
+    """Return a list of steps: (kind, target, detail dict).
+
+    target "In Review" hands finished work to QA; "Blocked" parks a ticket that waits on an answer.
+    Both give the ticket the same work and QA tasks, so the board shows who owns it either way.
+    """
     steps, notes = [], []
     for it in items:
         k = profile_for(it)
@@ -488,8 +496,16 @@ def handoff_plan(items, related, cur_paths):
         if state == "Done":
             notes.append(f"{it['id']}: already Done; not moved back. Skipped")
             continue
-        if state != "In Review":
-            steps.append(("state", it["id"], {"from": state, "to": "In Review", "title": f(it, "System.Title")}))
+        blocked_types = p.get("blocked_types", set())
+        if target == "Blocked" and typ not in blocked_types:
+            notes.append(f"{it['id']}: a {typ} has no Blocked state in {p['project']}; nothing planned, ask the user")
+            continue
+        task_state = target if target != "Blocked" or "Task" in blocked_types else None
+        if task_state is None:
+            notes.append(f"{it['id']}: a Task has no Blocked state in {p['project']}; the work task stays as it is "
+                         f"(new ones in To Do)")
+        if state != target:
+            steps.append(("state", it["id"], {"from": state, "to": target, "title": f(it, "System.Title")}))
         if typ in NO_TASK_TYPES or parent_type in NO_TASK_PARENT_TYPES:
             why = typ if typ in NO_TASK_TYPES else f"parent is a {parent_type}"
             notes.append(f"{it['id']}: {why}, so no Fix or QA task (taskboard would hide it)")
@@ -512,13 +528,14 @@ def handoff_plan(items, related, cur_paths):
                     notes.append(f"{t['id']}: dev task already {f(t, 'System.State')}; left alone")
                     continue
                 assign = p["dev"] if not f(t, "System.AssignedTo") else None
-                if f(t, "System.State") != "In Review" or assign:
-                    steps.append(("state", t["id"], {"from": f(t, "System.State"), "to": "In Review",
+                to = task_state or f(t, "System.State")
+                if f(t, "System.State") != to or assign:
+                    steps.append(("state", t["id"], {"from": f(t, "System.State"), "to": to,
                                                       "assign": assign, "title": f(t, "System.Title")}))
         else:
             title = "Implement" if typ == "Product Backlog Item" else "Fix"
             steps.append(("create", it["id"], {"title": title, "assign": p["dev"], "iteration": iteration,
-                                               "state": "In Review"}))
+                                               "state": task_state}))
         if qa_tasks:
             notes.append(f"{it['id']}: QA task {', '.join(str(q['id']) for q in qa_tasks)} exists; not touched")
         else:
@@ -541,8 +558,9 @@ def cmd_handoff(a):
             cur = current_sprint(k)
             cur_paths[k] = cur["path"] if cur else None
     ordered = [items[int(i)] for i in a.ids if int(i) in items]
-    steps, notes = handoff_plan(ordered, related, cur_paths)
-    print("Hand-off plan:")
+    target = getattr(a, "target", "In Review")
+    steps, notes = handoff_plan(ordered, related, cur_paths, target=target)
+    print("Hand-off plan:" if target == "In Review" else f"{target} plan:")
     for kind, target, d in steps:
         if kind == "state":
             extra = f", assign {d['assign']}" if d.get("assign") else ""
@@ -712,6 +730,9 @@ def main():
 
     s = sub.add_parser("handoff"); s.add_argument("ids", nargs="+", type=int)
     s.add_argument("--apply", action="store_true"); s.set_defaults(fn=cmd_handoff)
+
+    s = sub.add_parser("block"); s.add_argument("ids", nargs="+", type=int)
+    s.add_argument("--apply", action="store_true"); s.set_defaults(fn=cmd_handoff, target="Blocked")
 
     s = sub.add_parser("comment"); s.add_argument("id", type=int); s.add_argument("--file", required=True)
     s.add_argument("--apply", action="store_true"); s.set_defaults(fn=cmd_comment)

@@ -14,7 +14,7 @@ Anything not stated here is still discovered. Checked against the live project o
 | Sprints | `ERIK\Sprint 3 (07 Dec-11 Dec)` and so on; one week each. Read the current one, never guess the name. Sprint 4 onwards had no dates in the name on 8 Dec 2026. |
 | Ticket link | the sprint taskboard of the item's own sprint: `https://dev.azure.com/Tappable/ERIK/_sprints/taskboard/ERIK%20Team/ERIK/<sprint name, URL-encoded>?workitem=<id>`. Encode the brackets as `%28` and `%29`. An item with no sprint (iteration `ERIK`) gets `https://dev.azure.com/Tappable/ERIK/_workitems/edit/<id>`. `ado.py links` builds both. |
 | Repo | Azure DevOps `erik-platform`. Pull requests go through `pnpm pr:create` and `pnpm pr:merge` in the repository, never raw `az repos pr create`: a hook in the repository refuses it. |
-| Helper | `scripts/ado.py` (profile `erik`): `sprint`, `show`, `links`, `query`, `state`, `handoff`, `comment`, `attach`. Its `handoff` applies the rules under "Marking finished work" with Jigar (`jigar@tappable.co.uk`) and Mark Dickens (`mark@tappable.co.uk`), new tasks in the parent's sprint. It plans no tasks for an item that is not in a sprint. |
+| Helper | `scripts/ado.py` (profile `erik`): `sprint`, `show`, `links`, `query`, `state`, `handoff`, `block`, `comment`, `attach`. Its `handoff` applies the rules under "Marking finished work" with Jigar (`jigar@tappable.co.uk`) and Mark Dickens (`mark@tappable.co.uk`), new tasks in the parent's sprint. It plans no tasks for an item that is not in a sprint. |
 
 ## How the board is laid out
 

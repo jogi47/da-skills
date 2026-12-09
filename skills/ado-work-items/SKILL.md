@@ -44,6 +44,7 @@ $A links <ids...>                                         # board links, ready t
 $A query "[System.State] = 'In Review'" --profile inspection-worx
 $A state "In Review" <ids...>            # status only: dry run; add --apply after approval
 $A handoff <ids...>                      # finished work to QA per the profile: dry run; --apply after approval
+$A block <ids...>                        # ticket waiting on an answer: Blocked, with work and QA tasks; dry run first
 $A comment <id> --file <body.html|.txt>  # shows the text as it will read; --apply after an explicit yes
 $A attach <id> <files...>                # screenshots onto the ticket's Attachments: dry run; --apply after approval
 ```
@@ -158,6 +159,25 @@ don't inflate it into a formal note.
 
 Verify the available comment format (HTML or Markdown) and escape literal content accordingly. Use
 verified identity ids for mentions and do not claim a notification was delivered without evidence.
+
+## Blocked work (every profiled project)
+
+When the user asks to block a ticket that waits on an answer (a question posted on it, a client
+decision, a missing service), it gets the same child tasks as finished work, so the board shows who
+owns it. `$A block <ids...>` plans this, using the profile's people and states:
+
+- The ticket to **Blocked**.
+- The work task (**Fix**, or **Implement** for a PBI) for the developer, set to **Blocked**. An
+  existing work task is moved to Blocked rather than duplicated.
+- A **QA** task for the profile's QA person, left in **To Do**. An existing QA task is never touched.
+- New tasks go in the sprint the profile names (the parent's or the current one). Story Bugs, and items
+  under a PBI or Story Bug, get the state change only, as in a hand-off.
+- Where the project has no Blocked state for a type, the plan says so: a ticket type without one gets
+  nothing (ask the user), and a Task without one stays as it is (new ones in To Do).
+
+Post the question on the ticket first, as "Questions on tickets" describes. Once the answer comes and
+the work is done, `handoff` moves the same tasks to In Review. Show the dry run and apply only on the
+user's yes for those tickets.
 
 ## Make only requested changes
 

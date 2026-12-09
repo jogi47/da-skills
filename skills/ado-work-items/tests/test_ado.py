@@ -122,6 +122,43 @@ class HandoffRules(unittest.TestCase):
         self.assertTrue(any("no profile" in n for n in notes))
 
 
+class BlockRules(unittest.TestCase):
+    S3 = "ERIK\\Sprint 3 (07 Dec-11 Dec)"
+
+    def block(self, items, related=()):
+        return ado.handoff_plan(items, {r["id"]: r for r in related}, {"erik": self.S3}, target="Blocked")
+
+    def test_erik_bug_blocked_with_blocked_fix_and_qa_to_do(self):
+        steps, _ = self.block([item(1, "Bug", state="New", project="ERIK", iteration=self.S3)])
+        self.assertEqual(moves(steps), [(1, "Blocked", None)])
+        self.assertEqual(creates(steps), [
+            (1, "Fix", "jigar@tappable.co.uk", self.S3, "Blocked"),
+            (1, "QA", "mark@tappable.co.uk", self.S3, None)])
+
+    def test_existing_fix_is_blocked_and_qa_left_alone(self):
+        fix = item(2, "Task", state="In Progress", title="Fix", project="ERIK", assigned="j")
+        qa = item(3, "Task", state="To Do", title="QA", project="ERIK", assigned="m")
+        steps, _ = self.block([item(1, "Bug", project="ERIK", iteration=self.S3, children=(2, 3))], [fix, qa])
+        self.assertEqual(moves(steps), [(1, "Blocked", None), (2, "Blocked", None)])
+        self.assertEqual(creates(steps), [])
+
+    def test_clubmatch_task_has_no_blocked_so_fix_stays_to_do(self):
+        steps, notes = self.block([item(1, "Bug", iteration=f"{CM}\\Sprint 3")])
+        self.assertEqual(moves(steps), [(1, "Blocked", None)])
+        self.assertEqual([(c[1], c[4]) for c in creates(steps)], [("Fix", None), ("QA", None)])
+        self.assertTrue(any("no Blocked state" in n for n in notes))
+
+    def test_type_without_blocked_state_plans_nothing(self):
+        steps, notes = self.block([item(1, "Product Backlog Item", iteration=f"{CM}\\Sprint 3")])
+        self.assertEqual(steps, [])
+        self.assertTrue(any("no Blocked state" in n for n in notes))
+
+    def test_story_bug_is_blocked_with_no_tasks(self):
+        steps, _ = self.block([item(1, "Story Bug", project="ERIK", iteration=self.S3)])
+        self.assertEqual(moves(steps), [(1, "Blocked", None)])
+        self.assertEqual(creates(steps), [])
+
+
 class ErikHandoff(unittest.TestCase):
     S3 = "ERIK\\Sprint 3 (07 Dec-11 Dec)"
 
