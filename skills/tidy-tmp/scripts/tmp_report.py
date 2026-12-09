@@ -74,6 +74,19 @@ def days(age):
     return f"{age / DAY:.1f}d"
 
 
+def landed_by_patch(path):
+    """The integration branch that holds every commit of HEAD as a copy with a new id (a cherry-pick or a
+    rebase), or None. `git cherry` marks a commit `-` when an equal change is already upstream."""
+    _, refs = sh(["git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"], path)
+    for ref in refs.splitlines():
+        if ref.removeprefix("origin/").split("/")[0] not in INTEGRATION:
+            continue
+        code, out = sh(["git", "cherry", ref, "HEAD"], path)
+        if code == 0 and out and all(line.startswith("-") for line in out.splitlines()):
+            return ref
+    return None
+
+
 def worktree_row(path, now):
     if not os.path.exists(os.path.join(path, ".git")):
         return "REMOVE", "not a git worktree (leftover folder)", {}
@@ -99,12 +112,15 @@ def worktree_row(path, now):
         extra["prs"] = nums
     if pr in ("unknown", "none"):
         # No GitHub PR (Azure DevOps, or merged without a PR): merged if another remote branch
-        # already contains the tip. A squash merge is not detected; that row stays KEEP.
+        # already contains the tip, or holds a copy of each of its commits. A squash merge is
+        # not detected; that row stays KEEP.
         _, remotes = sh(["git", "branch", "-r", "--contains", "HEAD"], path)
         into = [r.strip() for r in remotes.splitlines()
                 if r.strip().removeprefix("origin/").split("/")[0] in INTEGRATION]
         if into:
             pr, extra["prs"] = "MERGED", "into " + ",".join(into[:3])
+        elif (copied := landed_by_patch(path)):
+            pr, extra["prs"] = "MERGED", f"copied into {copied}"
     extra["pr"] = pr
     desc = f"branch {branch}, PR {pr.lower()} {extra.get('prs', '')}".strip()
     if dirty:

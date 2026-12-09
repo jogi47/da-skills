@@ -53,7 +53,7 @@ What the rules say (the script follows them; you can judge a row by hand with th
 
 | Where | REMOVE when |
 | --- | --- |
-| `worktrees/<topic>/<repo>` | no uncommitted changes, no commits missing from the remote, and the branch's PR is merged or closed (GitHub), or its tip is already in another remote branch (Azure DevOps and others; a squash merge is not detected, so that row stays KEEP for you to judge) |
+| `worktrees/<topic>/<repo>` | no uncommitted changes, no commits missing from the remote, and the branch's PR is merged or closed (GitHub), or its tip is already in an integration branch on the remote, or every one of its commits is there as a copy (`git cherry`: a cherry-pick or a rebase) (Azure DevOps and others; a squash merge is not detected, so that row stays KEEP for you to judge) |
 | `worktrees/...` on a detached HEAD | never: usually a standing worktree a scheduled job reuses |
 | `worktrees/...` not a worktree, or empty | always (leftover folder) |
 | `tasks/<topic>` | nothing changed in it for 7 days and no `worktrees/<topic>` exists |
