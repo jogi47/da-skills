@@ -114,7 +114,9 @@ Do the reading once and write both manuals from it. Most facts feed both, seen f
    small codebase, send read-only `sonnet-scout` subagents one area each and spot-check their main
    claims in the code yourself before you write them down. For the developer manual, ask scouts for
    how each area works; for the product manual, ask for what a user meets (labels, buttons,
-   confirmations, limits, error text), each with `file:line`, and nothing about internals. A UI
+   confirmations, limits, error text), each with `file:line`, and nothing about internals. Ask each
+   scout also for every statement in the project's own docs for its area that the code contradicts,
+   with both locations; these feed the developer manual's sharp-edges section. A UI
    file too big to read whole: grep it for headings, tab names and button labels first, then read
    the render functions those point to.
 3. **Check every claim against the code.** Where a doc and the code disagree, the code wins, and the
@@ -138,6 +140,10 @@ Do the reading once and write both manuals from it. Most facts feed both, seen f
 
 Run this for both manuals. A change usually touches both from different sides (a new setting is a
 code path in one and a screen in the other), so do the reading once and apply it to both.
+
+A page written before the code existed (from scope documents or a prototype, describing plans
+rather than code) is not diffed: rewrite it from the code with Create's reading steps, keep its open
+points and confidentiality notices, and say in the report that it was rewritten.
 
 1. **A page with no sources block** needs one first:
    - Run `init` with every repository the page covers. It records the commit the page names when you
