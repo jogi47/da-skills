@@ -1,6 +1,7 @@
 ---
 name: fast-feedback-loop
 description: How a coding agent keeps its edit-check loop fast without lowering quality, in any repository and any language. While working on a bug fix or feature, run only the checks the change can reach (the affected unit tests, lint and type checks on the changed files, the one failing test after a failure), widen when a shared file changes, and run every full suite once on the final commit before a PR or hand-off. Includes an audit script that reads one repository or a folder of repositories and lists what to change on the repository side (rule-file lines, scoped test scripts, a selection helper, watch-mode traps, tests a selection would miss, a reminder hook) so agents can loop faster. Use at the start of any implementation or bug-fix task, before running tests, lint, type checks or builds while working, before declaring a task done, and when asked to make agents work faster in a repository or to audit its test loop.
+disable-model-invocation: true
 ---
 
 # Fast feedback loop

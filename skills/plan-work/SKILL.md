@@ -37,7 +37,9 @@ verification skill) with when a plan names each. Use them alongside the global o
 2. Choose the skills. Go through [references/skill-map.md](references/skill-map.md) and the project's
    own list, and keep a skill only when its trigger applies to this work. A plan that builds a screen
    needs the on-screen verification skill; a plan that changes only a script does not. Use only skills
-   available in this session (they appear in the skill list); name a missing one in the Review instead.
+   that are installed: in the session's skill list, or listed in the skill map and present in the global
+   skill folder (`~/.claude/skills/<name>/` or `~/.agents/skills/<name>/`). Name a missing one in the
+   Review instead.
 3. Write the **Skills** section: one row per chosen skill with where it applies (a step number, or a stage
    such as "writing the plan", "proof", "hand-off") and the one rule to follow from it, written for this
    plan ("watch the new access test fail for a section user before writing the guard", not "use TDD").
@@ -56,7 +58,9 @@ When the user asked only for a plan, stop here and report it.
    resuming in a new session: the plan, not memory, says which skill comes next.
 2. Before each step, load the skills its line names, unless that skill is already loaded in this session
    and its detail is still in view. A step that only needs the rule in the Skills table can follow that
-   line without loading the whole skill.
+   line without loading the whole skill. Load a skill with the Skill tool when it is in the session's
+   skill list. A manual skill (marked so in the skill map) is not, because the Skill tool cannot load
+   it: read its `SKILL.md` from the global skill folder instead, and follow it the same way.
 3. Tick the step when it is done and proved, and change the plan's status when the work moves on, as
    the project's template says.
 4. At the proof stage, load the project's run and verification skills named in the plan and prove each

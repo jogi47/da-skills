@@ -31,7 +31,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `bug-hunt` | Installed (both) | yes | yes | yes | no (manual) |
 | `client-page` | Installed (both) | yes | yes | yes | no (manual) |
 | `code-comments` | Installed (both) | yes | yes | yes | yes |
-| `codebase-design` | Installed (both) | yes | yes | yes | yes |
+| `codebase-design` | Installed (both) | yes | yes | yes | no (manual) |
 | `coordinator` | Installed (both) | yes | yes | yes | no (manual) |
 | `correct` | Installed (both) | yes | yes | yes | no (manual) |
 | `create-formal-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
@@ -39,8 +39,8 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `create-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
 | `defuddle` | Installed (both) | yes | yes | yes | no (manual) |
 | `dev-progress-page` | Installed (both) | yes | yes | yes | yes |
-| `diagnosing-bugs` | Installed (both) | yes | yes | yes | yes |
-| `fast-feedback-loop` | Installed (both) | yes | yes | yes | yes |
+| `diagnosing-bugs` | Installed (both) | yes | yes | yes | no (manual) |
+| `fast-feedback-loop` | Installed (both) | yes | yes | yes | no (manual) |
 | `doc-tidy` | Installed (both) | yes | yes | yes | no (manual) |
 | `grilling` | Installed (both) | yes | yes | yes | no (manual) |
 | `handoff` | Installed (both) | yes | yes | yes | no (manual) |
@@ -59,15 +59,15 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `maintain-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
 | `orchestrate` | Installed (both) | yes | yes | yes | no (manual) |
 | `plan-work` | Installed (both) | yes | yes | yes | yes |
-| `principle-fix-root-causes` | Installed (both) | yes | yes | yes | yes |
+| `principle-fix-root-causes` | Installed (both) | yes | yes | yes | no (manual) |
 | `principle-prove-it-works` | Installed (both) | yes | yes | yes | yes |
-| `principle-test-behavior-not-implementation` | Installed (both) | yes | yes | yes | yes |
+| `principle-test-behavior-not-implementation` | Installed (both) | yes | yes | yes | no (manual) |
 | `reflect` | Installed (both) | yes | yes | yes | no (manual) |
 | `session-report` | Installed (both) | yes | yes | yes | no (manual) |
 | `slack-digest` | Installed (both) | yes | yes | yes | no (manual) |
 | `statechart` | Installed (both) | yes | yes | yes | no (manual) |
 | `tappable-doc` | Installed (both) | yes | yes | yes | no (manual) |
-| `tdd` | Installed (both) | yes | yes | yes | yes |
+| `tdd` | Installed (both) | yes | yes | yes | no (manual) |
 | `teach` | Installed (both) | yes | yes | yes | no (manual) |
 | `test-audit` | Installed (both) | yes | yes | yes | no (manual) |
 | `tidy-tmp` | Installed (both) | yes | yes | yes | yes |

@@ -1,6 +1,7 @@
 ---
 name: tdd
 description: Test-driven development as a red → green loop, with refactoring left to a later cleanup pass. Use when the user wants to build features or fix bugs test-first, mentions TDD or "red-green-refactor", or wants integration tests.
+disable-model-invocation: true
 ---
 
 # Test-Driven Development
