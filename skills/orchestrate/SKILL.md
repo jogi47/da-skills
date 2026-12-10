@@ -83,7 +83,8 @@ rule that applies. At minimum, in every brief:
 - touch only the files the brief names; if another file needs changing, stop and report it;
 - do not start dev servers, install dependencies or run repo-wide formatters unless the brief says so.
 
-Name any skill the subagent should use (for example `tdd`) in the brief.
+Name any skill the subagent should use in the brief. For a manual skill (for example `tdd`) give its path,
+`~/.claude/skills/<name>/SKILL.md`, and tell the subagent to read it: the Skill tool cannot load a manual skill.
 
 ## 5. Dispatch
 

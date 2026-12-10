@@ -71,7 +71,9 @@ Lead with the statistics, because the user plans from them:
 
 ## Related skills
 
-- `principle-test-behavior-not-implementation`: the principle the rubric applies.
-- `tdd`: how the rewritten tests should be written.
+Skills marked manual cannot be loaded with the Skill tool: read `~/.claude/skills/<name>/SKILL.md` instead.
+
+- `principle-test-behavior-not-implementation` (manual): the principle the rubric applies.
+- `tdd` (manual): how the rewritten tests should be written.
 - `agent-proof-architecture`: where moved source-text checks belong (lint, static baseline, CI gates).
 - `trap-hunt`: traps beyond tests (soft CI gates, drifted copies).

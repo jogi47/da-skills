@@ -55,8 +55,8 @@ A detector hit is a lead, not a trap. Only a hit you have read and judged harmfu
    3. check: a lint rule, test or pipeline step whose failure message names the fix;
    4. nudge: the scanner's ratchet or a closeout warning;
    5. note: a line in the repo's rules, only when nothing above fits.
-   The `agent-proof-architecture` skill holds the rules behind levels 1 to 3, `codebase-design` the vocabulary when a fix reshapes a module.
-5. **Fix in the owning repo**, under that repo's rules as `fix_route` names them: a plan doc where the project puts plans when the fix spans files or changes behaviour, a failing test first (`tdd`), and proof at the layer the change runs in with the project's verify skills. A gate the repo needs in CI goes into that repo as its own test or lint, with no reference to the scanner or the workspace; the scanner stays the cross-repo view. Prefer the smallest fix that removes the trap; do not refactor around it.
+   The `agent-proof-architecture` skill holds the rules behind levels 1 to 3, `codebase-design` (manual) the vocabulary when a fix reshapes a module.
+5. **Fix in the owning repo**, under that repo's rules as `fix_route` names them: a plan doc where the project puts plans when the fix spans files or changes behaviour, a failing test first (`tdd`, manual), and proof at the layer the change runs in with the project's verify skills. A gate the repo needs in CI goes into that repo as its own test or lint, with no reference to the scanner or the workspace; the scanner stays the cross-repo view. Prefer the smallest fix that removes the trap; do not refactor around it.
 6. **Ratchet and record.** `ratchet` to lock the lower count, set the entry to `fixed` with its new `enforcer`, and update the project's trap doc or rule file when what an agent must know has changed.
 
 ## Rules
@@ -75,7 +75,9 @@ Run `diff` for the project. Every hit on an added line is either fixed, or expla
 
 ## Related skills
 
+Skills marked manual cannot be loaded with the Skill tool: read `~/.claude/skills/<name>/SKILL.md` instead.
+
 - `agent-proof-architecture`: the rules for making the wrong change fail; the static baseline per stack.
-- `correct`: turn a mistake agents keep repeating into a guard; mines transcripts.
-- `codebase-design`, `improve-codebase-architecture`: when the fix is deepening a module.
-- `tdd`, `principle-prove-it-works`, `principle-fix-root-causes`: how the fix itself is made and proved.
+- `correct` (manual): turn a mistake agents keep repeating into a guard; mines transcripts.
+- `codebase-design` (manual), `improve-codebase-architecture` (manual): when the fix is deepening a module.
+- `tdd` (manual), `principle-prove-it-works`, `principle-fix-root-causes` (manual): how the fix itself is made and proved.
