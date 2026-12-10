@@ -136,9 +136,12 @@ You will be compacted; keep what matters where it survives.
   which of these applied.
 - **Reviews are the exception:** each slice gets one reviewer child of its own, never the child that
   wrote the change, and fixes never go to a reviewer.
-- Start or message a child, say in one line what it is doing, end your turn, answer when it reports.
+- Start or message a child, say in one line what it is doing, and keep the host's watcher running
+  while any child works (host file, "Staying awake"), so a finished child never waits for the user to
+  nudge you. Then end your turn and act when the watcher or a report wakes you.
 - Long output (findings, investigations) goes to a file the brief names; the child reports the path.
-- Do not poll, and never predict or invent a result that has not arrived.
+- No foreground polling, sleep loops or "are you done?" messages to children; the background watcher is
+  the one exception. Never predict or invent a result that has not arrived.
 - **A note is not the whole report.** Completion notes arrive cut short. Read the child's latest events
   or messages before acting on one. A finished turn can mean the child is waiting on a background job
   (a test run, a build); then report "waiting on X", never "done".

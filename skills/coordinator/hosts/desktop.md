@@ -25,8 +25,25 @@ reply by its `local_…` id.
 - `context: "fresh"`, with `background` of at least 80 characters, and a complete brief from
   `../briefs/desktop.md`.
 - `model`: the current Sonnet id; `effort: "medium"`. Change only when the user names another model or
-  effort for that task.
+  effort for that task, or the workspace profile names a model for that role (for example runtime testers).
 - `permission_mode`: omit, so the child inherits yours. Never pass a higher one.
+
+## Staying awake
+
+A child's report reaches you as a note, and when you are idle the app continues you with it. That is not
+reliable: after many notes in a row with no message from the user, the app stops continuing you and holds
+the notes for your next turn. Standby sessions each send a "ready" note when they start, so a batch with
+many standby sessions uses that allowance up at once, and later "done" notes then wait until the user
+writes. `SendMessage` with `notify_when_idle` is refused for desktop sessions, so it cannot replace notes.
+
+So while any child is working, keep one watcher running in the background:
+
+`bash <skill folder>/scripts/watch-children.sh <workspace> <branch glob> <report folder> <repo> [<repo> ...]`
+
+with `run_in_background: true`. It checks the children's remote branch heads and the report folder once a
+minute and exits as soon as either changes, or after 40 minutes; its exit wakes you. On waking, read what
+changed, act on it, and start the watcher again in the same turn. Stop restarting it once no child is
+working. One watcher at a time.
 
 ## Starting sessions only in a user turn
 
