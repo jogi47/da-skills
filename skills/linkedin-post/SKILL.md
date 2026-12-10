@@ -10,7 +10,8 @@ One run makes one post: `post.md` and `image.png` (with its `image.svg` source) 
 and an updated topic list. Jigar posts it himself. Never post, schedule or open LinkedIn.
 
 Arguments are optional: a topic name or a few words about a new topic. With none, take the next
-topic from the list.
+topic from the list. `posted` followed by a week number or topic (for example `posted 1`) only
+records that week as posted and makes no new post.
 
 ## The posts folder
 
@@ -29,17 +30,22 @@ topic from the list.
 If the folder or `topics.md` is missing, create them from `assets/topics-template.md` and tell
 Jigar.
 
-`topics.md` has one table. Status is `todo`, `drafted` (files made, not posted yet) or `posted`.
-Jigar changes `drafted` to `posted` himself; when he says a week went out, change it for him.
+`topics.md` has one table with the columns Status, Topic, Angle, Drafted, Posted and Folder.
+Status is `todo`, `drafted` (files made, not on LinkedIn yet) or `posted`. Only Jigar knows when a
+post went out, so the skill never sets `posted` on its own guess: it asks (step 1) or acts on
+`posted <week>`, and writes the date he gives, or today's date when he gives none, in Posted.
 
 ## Steps
 
-1. **Read the folder.** Read `topics.md` and the `post.md` of the last three weeks. Note how each
-   one opened, its format (list, short story, before and after, one rule) and its image layout, so
-   this week is different in at least two of those.
-2. **Pick the topic.** The one in the arguments, else the first `todo` row. If an earlier week is
-   still `drafted`, mention it in one line and carry on. If fewer than three `todo` rows would be
-   left, add new ones from the sources in step 3 and list them in the closing message.
+1. **Read the folder and settle what went out.** Read `topics.md`. If any row is `drafted`, ask
+   Jigar one question naming those weeks: which of them are on LinkedIn now? Mark the ones he names
+   `posted` with their date, and leave the rest `drafted`. Then read the `post.md` of the last three
+   weeks. Note how each one opened, its format (list, short story, before and after, one rule) and
+   its image layout, so this week is different in at least two of those.
+2. **Pick the topic.** The one in the arguments, else the first `todo` row. If two or more weeks
+   are still `drafted` after step 1, say so in one line before writing another, since the queue is
+   growing. If fewer than three `todo` rows would be left, add new ones from the sources in step 3
+   and list them in the closing message.
 3. **Collect real facts.** Only from Jigar's own setup: `~/.claude/CLAUDE.md`, the skill folders
    in `~/playgrounds/da-skills/skills/` (and the skills linked in `~/.claude/skills/`), the memory
    folder of the current project, project `CLAUDE.md` files, `~/.claude/settings.json` hooks and
@@ -56,7 +62,7 @@ Jigar changes `drafted` to `posted` himself; when he says a week went out, chang
    Render it with `scripts/render_png.sh <folder>/image.svg` (writes `image.png` beside it), then
    open the PNG and look at it: clipped text, collapsed spacing and overlaps only show there. Check
    its words too: `python3 <checker> --format html - < <folder>/image.svg`.
-7. **Record it.** Set the row to `drafted`, with the date and folder name. Folder name:
+7. **Record it.** Set the row to `drafted`, with today's date in Drafted and the folder name. Folder name:
    `week-NN-<short-slug>`, NN one higher than the last week.
 8. **Hand it over.** Send `image.png` and `post.md` to Jigar, and put the post text in the reply
    so he can copy it. Say which topic is next.
