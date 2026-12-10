@@ -301,7 +301,8 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   reads the child's branch, fixes go to the same child on the same branch, and you merge the new
   commits. A merge into the integration branch does not wait for the review; the PR into the base does.
 - **Keep it current.** Before the final gate, and whenever a child needs something that has landed on
-  the base since, merge `origin/<base>` into the integration branch. A conflict there goes to the child
+  the base since, bring the base in with the profile's keep-current step (by default, merge
+  `origin/<base>` into the integration branch). A conflict there goes to the child
   that owns the files, on a short branch cut from the integration branch, which you then merge.
 - **Gate before the PR.** CI has not run on any of this, so on the integration branch's head:
   - a fresh report-only child runs each repo's full checks in your integration worktree (the profile's
@@ -310,6 +311,8 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   - a fresh reviewer does the one final whole-branch review (section 6).
   Failures go to the child that owns the files. After its fix merges, the next gate reads only the delta,
   run by the same gate checks child.
+  Before landing or opening the PR, read the final review file itself, not its note: each should-fix
+  finding goes to a fix round, or to the follow-up list with the user's OK.
   The plan's `Ran` line names the gate run and its SHA.
 - **One draft PR per repo**, integration branch into the base, opened under the workspace's PR rule.
   Its source is `claude/<topic>-int` itself, never a copy under another prefix. If the repo's PR
