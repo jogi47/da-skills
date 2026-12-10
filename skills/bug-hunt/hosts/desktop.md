@@ -22,7 +22,7 @@ in a reply by its `local_…` id.
 ## Child settings
 
 - `context: "fresh"`, a `background` of at least 80 characters, and the filled brief.
-- `model`: the current Haiku id, unless the user names another.
+- `model`: the current Sonnet id, unless the user names another.
 - `effort`: omit. Never raise it.
 - `permission_mode`: omit, so the child inherits yours. Never pass a higher one.
 - `use_worktree`: omit. Hunters write nothing in any repo; they share the main checkout read-only and
