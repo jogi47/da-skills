@@ -209,7 +209,9 @@ Then give each confirmed bug its final id (`BUG-001` onwards, ordered by severit
    self-contained file with every screenshot embedded, so it can be shared as it is.
 3. If the `writing-standard` skill is installed, run its checker on both files and fix the
    wording it flags.
-4. Open the HTML and look at it (the browser pane or a screenshot) before handing it over.
+4. Open the HTML and look at it (the browser pane or a screenshot) before handing it over. If the
+   browser pane refuses the local file, take the screenshot with headless Chrome
+   (`--headless=new --window-size=1200,1600 --screenshot=<scratch png> file://<report>`) and look at that.
 5. Tell the user: counts by severity, the top bugs in one line each, the areas not covered and why, and
    a clickable link to each local file: `[bug-report.html](<absolute path>)` and
    `[bug-report.md](<absolute path>)`. Do not offer to publish it (section 0).

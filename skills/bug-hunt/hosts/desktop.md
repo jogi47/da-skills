@@ -19,6 +19,13 @@ The session tools may be deferred. Load them with one `ToolSearch` call:
 Use only visible sessions. Never hidden Agent-tool subagents for hunting or confirming. Link each child
 in a reply by its `local_…` id.
 
+The app starts a child only on a turn that the user's own message began. On a turn that a finished
+background task, a side-session event or another session's message began, `start_session` is refused.
+So start a stack in the foreground, or start children in the same user turn that asked for them; if a
+stack is only ready on a background turn, end that turn with one question ("Start the hunters?") rather
+than a proposal card. A proposal card the user clicks starts its own session: find it with
+`list_sessions` (`linked: true`) instead of calling `start_session` with its `proposal_id`.
+
 ## Child settings
 
 - `context: "fresh"`, a `background` of at least 80 characters, and the filled brief.
