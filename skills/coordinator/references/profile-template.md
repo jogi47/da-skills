@@ -56,6 +56,14 @@ in full; this file only fills in what the skill leaves to the workspace.
 
 Plus how a child proves behaviour from the outside, and the project skills that carry the steps.
 
+## Machine capacity
+
+- Which machine the children run on (this Mac, a worker), and the most heavy children at once there
+  (full suites, builds, emulators, local app stacks). The skill's default is two.
+- The volume the worktrees use and the free-disk floor below which no new worktree is made. The skill's
+  default is 20 GB.
+- What else runs there and takes a share (a CI poller, the user's own runs).
+
 ## Shared local services
 
 - Each shared database, server, port, emulator or session, and who may own it at a time.

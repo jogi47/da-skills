@@ -219,6 +219,15 @@ The host file says how a child gets its own worktree. These rules apply on both 
   user turn (the desktop app), also list the standby sessions for every later review, test and gate
   step, so the user's one yes covers the whole batch. The user should never have to ask "how are you
   going to work?".
+- **Capacity.** Before starting a batch, count the children that will run heavy work at the same time:
+  full test suites, builds, emulators or simulators, local app stacks. Take the limit from the profile's
+  "Machine capacity" section; without one, run at most two heavy children at once. Check the machine
+  first: load average (`uptime`) and free disk on the volume the worktrees use (`df -h`). Start as many
+  heavy children as the limit allows and queue the rest; in the desktop app the queued ones start as
+  standby sessions that you wake one at a time as a heavy child reports done. The batch preview lists the
+  limit, the load, the free disk and the queue, so the user's one yes covers it. Below the profile's
+  free-disk floor (default 20 GB), create no new worktree until finished ones are removed (offer it, as
+  below). Read-only children and standby sessions waiting for a message do not count.
 - Read-only children share the main checkout. Never let two writers touch the same files at once.
 - Two writers sharing one checkout and branch must each stage and commit only their own paths
   (`git commit -- <paths>`), never `git add -A` or `git commit -a`.
@@ -333,6 +342,16 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
 Check the diff or files changed, that branch and SHA match the report, the quoted test or build output
 (rerun the narrow check if cheap), and a PR's state and checks. If something does not match, say so and
 start a fix round. If you could not check it, say that instead of calling it done.
+
+- **Status from the source, never from memory.** Before a message says a PR is open, merged or waiting
+  on the user, a branch is pushed, or gives a count of children, tickets or PRs, re-read it in the same
+  turn: the PR's state, the remote branch, the ledger or a fresh listing. This holds most of all before
+  asking the user to act: a PR they already merged is not "ready for you to merge".
+- **No "done" without a run.** A slice that changes behaviour someone can run (an API route, a page, an
+  app screen) is done only when a runtime test of its final commit has passed, by a tester child or a
+  reviewer that runs it. When a batch ends with any such change not run, the report lists each one under
+  "not run" with the reason and calls the batch "built and reviewed", never "done". Leaving a run out to
+  keep the batch lean is the user's decision, asked before the batch closes.
 
 - **Deploys:** verify from the pipeline and its run history first (the CI/CD config, the latest run,
   the deployed image or build), not by probing URLs by hand. Say what you could not see.
