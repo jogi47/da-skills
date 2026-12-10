@@ -36,3 +36,5 @@ Pick the shape that fits the topic and differs from last week's:
 - Runs of spaces collapse in SVG. Use `xml:space="preserve"` on a text element that needs them.
 - Same wording rules as the post: the checker runs on the SVG too.
 - No logos, product names or real screenshots.
+- Labels in everyday words, three to five words each, with the same no-jargon rule as the post
+  (`references/voice.md`): "B's test breaks", not "Migration changes B's tables".
