@@ -93,6 +93,10 @@ Tools and diagnostics (manual):
 - [wizard](skills/wizard/SKILL.md): generate an interactive bash wizard for steps only a human can do.
 - [tutor](skills/tutor/SKILL.md): teach the user a new topic over several sessions, keeping a mission, short HTML lessons, reference sheets and learning records in `tmp/keep/tutor/<topic>/` of the current repository (ignored through `.git/info/exclude` if needed), or `~/tutor/<topic>/` outside one. From [mattpocock/skills](https://github.com/mattpocock/skills) (`teach`), renamed because `teach` here explains code changes. MIT licence kept in the skill folder.
 
+Security:
+
+- [security-audit](skills/security-audit/SKILL.md): read-only security audit of a web product the user owns, outside in. Checks transport, headers, cookies, the client bundle and storage, the API surface and the third-party back end, then reports each weakness with the evidence, how it would be used and the smallest durable fix. Holds the authorisation gate, safe-testing limits (no other tenant's data, bounded traffic, no secrets in the report), a per-layer probe list, `scripts/passive_scan.sh` for the no-account half and `scripts/render_report.py` for a self-contained HTML report. Use for a security audit, scan, penetration test, vulnerability report or 360 review of a site or API, and for making that check repeatable per product.
+
 ## Global hooks
 
 [hooks/](hooks/README.md) holds the Claude Code hooks that apply on every project (today `block-dangerous-git.sh`), linked from `~/.claude/hooks/`.
