@@ -82,6 +82,10 @@ Skip steps 2 and 3 when the argument does not need the state of the children: a 
 skill, a request to edit it, or anything else answerable without the list. Step 1 still runs. Run steps
 2 and 3 the first time a later request needs them.
 
+Other workspaces use this same skill. Before proposing an edit to it, read each workspace's
+`.claude/coordinator-profile.md`, keep the wording generic (commands and tool names stay in the
+profiles), and say in the proposal which workspaces the change reaches.
+
 ## 4. State on disk
 
 You will be compacted; keep what matters where it survives.
