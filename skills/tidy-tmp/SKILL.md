@@ -67,16 +67,25 @@ never deletes its branch; the branch and its commits stay in the repo.
 
 ## Keeping other skills in line
 
-When cleaning, also check that skills and project rules point inside the layout:
+When cleaning, also check that skills, project rules and the project's own tools point inside the
+layout:
 
 ```
-rg -n '\btmp/[A-Za-z]' -g '*.md' -g '*.json' <project> <global-skills-folder> ~/.claude/scheduled-tasks
+rg -n '\btmp/[A-Za-z]' -t md -t json -t js -t ts -t py -t sh \
+  <project> <global-skills-folder> ~/.claude/scheduled-tasks
+rg -n --no-ignore '\btmp/[A-Za-z]' -t md -t json -t js -t ts -t py -t sh \
+  -g '!node_modules' -g '!tmp/**' <project>/.claude <project>/CLAUDE.local.md
 ```
 
-That covers the project's rule files (`CLAUDE.md`, `AGENTS.md`, repo rules), its docs and guides, its
-own skills, global skills and scheduled jobs.
+The first covers the project's rule files (`CLAUDE.md`, `AGENTS.md`, repo rules), its docs, scripts
+and tools, global skills and scheduled jobs. The second covers what `.gitignore` hides from the first:
+the project's own skills, hooks and local rule files under `.claude/`.
 
 Ignore `/tmp/...` (the system temp folder) and shell variables named `$tmp`. For each skill that
 writes to `tmp/<something>` outside the layout, change it to `tmp/skills/<skill-name>/` (state the
 skill keeps) or `tmp/tasks/<topic>/` (files for one task), and move its existing files to match.
 Historic plans and reports that mention old paths are records: leave them.
+
+A script or doc tracked in the project's git repository is not part of the clean-up: report it with
+file and line and offer the change, which then goes through that repository's own rules for changes
+(branch or worktree, commit, landing).
