@@ -111,6 +111,11 @@ In a workspace that frees `claude/*` branches, these merges and pushes run witho
   (or `cherry-pick --abort`).
 - Before each merge, confirm `git -C <worktree> branch --show-current` is the integration branch and
   `git -C <worktree> status --short` is empty.
+- Batch end, once the batch has landed and the user agrees to clean up: for each worktree under
+  `tmp/worktrees/<topic>*`, confirm `git -C <worktree> status --porcelain` is empty and its HEAD is an
+  ancestor of the base, then `git -C <repo> worktree remove --force <worktree>` and
+  `git -C <repo> branch -d` its local `claude/<topic>-*` branches. The topic folders are left holding only
+  `.DS_Store`; delete them. Keep the remote branches.
 
 ## Pull requests
 
