@@ -27,7 +27,7 @@ place plan names are decided; a project's rule file or README points to it rathe
 file still states a different name rule, follow naming.md and say so in the plan's Review. Before saving,
 check the name is not already used in the plans folder or its `archive/`.
 
-The project's plan README may list **project skills** (skills kept in the repository, such as a run or
+The project's plan README or workspace rule file may list **project skills** (skills kept in the repository, such as a run or
 verification skill) with when a plan names each. Use them alongside the global ones.
 
 ## Part 1: writing the plan
