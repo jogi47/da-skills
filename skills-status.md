@@ -64,6 +64,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `principle-prove-it-works` | Installed (both) | yes | yes | yes | yes |
 | `principle-test-behavior-not-implementation` | Installed (both) | yes | yes | yes | no (manual) |
 | `reflect` | Installed (both) | yes | yes | yes | no (manual) |
+| `release-pack` | Installed (both) | yes | yes | yes | no (manual) |
 | `session-report` | Installed (both) | yes | yes | yes | no (manual) |
 | `slack-digest` | Installed (both) | yes | yes | yes | no (manual) |
 | `statechart` | Installed (both) | yes | yes | yes | no (manual) |
