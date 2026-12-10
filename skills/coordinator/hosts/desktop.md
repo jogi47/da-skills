@@ -43,8 +43,9 @@ So start every session the batch will need while the user is present, in the tur
   the final whole-branch review). Each gets the standby brief from `../briefs/desktop.md`: it reads
   the rules, says it is ready, and does nothing more until the coordinator messages it a SHA and scope.
 - Later, in any turn, wake a standby session with `SendMessage`, which the app allows in every turn.
-  A reviewer takes its slice's review and its one re-review (`../SKILL.md` section 6); every other
-  standby session is used once.
+  A reviewer takes its slice's review and its one re-review (`../SKILL.md` section 6). The gate checks
+  session takes the full run and any delta reruns on later heads of the same batch. Every other standby
+  session is used once.
 - New scope that arrives mid-batch (a rule the user adds) has its first review folded into the slice's
   re-review where the timing allows. Start an extra session for it only in a turn the user started, or
   say plainly that it will need one card.
@@ -54,8 +55,8 @@ yes covers all of them.
 
 ## Integration worktree setup
 
-A new integration worktree has no installed dependencies or built packages, so the repo's commit hooks
-can fail there. Before the first merge, install dependencies and run whatever build the hooks need.
+A new integration worktree has no installed dependencies or built packages, so the repo's commit and
+push hooks fail there. Run the profile's worktree setup right after creating it, before its first push.
 
 ## Ledger
 
@@ -82,7 +83,7 @@ In a workspace that frees `claude/*` branches, these merges and pushes run witho
 
 - Create: `git -C <repo> fetch origin`, then
   `git -C <repo> worktree add --no-track -b claude/<topic>-int <workspace>/tmp/worktrees/<topic>/<repo> origin/<base>`,
-  then `git -C <worktree> push origin claude/<topic>-int`. Never `-u`.
+  then the profile's worktree setup, then `git -C <worktree> push origin claude/<topic>-int`. Never `-u`.
 - A child working in the repo's main checkout cuts its branch with
   `git -C <repo> fetch origin` and
   `git -C <repo> switch --no-track -c claude/<topic>-<slice> origin/claude/<topic>-int`. It cannot check

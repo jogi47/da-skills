@@ -197,6 +197,11 @@ done-when), plus any hold added since its brief. A new child has seen nothing of
 every brief stands alone, points at plans, tickets and PRs by path or link, names the skills to load,
 and restates the workspace's permission rules and any holds for that area.
 
+When a decision for the batch adds a new refusal or rule (a limit, a uniqueness check, a role
+restriction), the builder's first step is to list every flow that reaches it, and the brief says which
+flows the decision meant to cover. A flow the decision did not foresee comes back to you as a question
+before code is written.
+
 Before writing a brief, check memory and the repo's rules for that area's branch conventions (base,
 naming, tracking, one branch for a batch of fixes) and state them in the brief and in the message that
 starts the child. Do not wait for the user to repeat a rule memory already holds.
@@ -292,10 +297,12 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   the base since, merge `origin/<base>` into the integration branch. A conflict there goes to the child
   that owns the files, on a short branch cut from the integration branch, which you then merge.
 - **Gate before the PR.** CI has not run on any of this, so on the integration branch's head:
-  - a fresh report-only child runs each repo's full checks in your integration worktree (the full test
-    suite, lint, build and any end-to-end check the repo has) and reports the SHA it tested;
+  - a fresh report-only child runs each repo's full checks in your integration worktree (the profile's
+    gate command when it names one, otherwise its listed gate steps: the full test suite, lint, build and
+    any end-to-end check the repo has) and reports the SHA it tested;
   - a fresh reviewer does the one final whole-branch review (section 6).
-  Failures go to the child that owns the files. After its fix merges, the next gate reads only the delta.
+  Failures go to the child that owns the files. After its fix merges, the next gate reads only the delta,
+  run by the same gate checks child.
   The plan's `Ran` line names the gate run and its SHA.
 - **One draft PR per repo**, integration branch into the base, opened under the workspace's PR rule.
   Its source is `claude/<topic>-int` itself, never a copy under another prefix. If the repo's PR
@@ -314,7 +321,8 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   or sprint triage uses: start now, blocked (by whom, on what), forgotten.
 - Take counts (children, PRs, tickets) from the ledger or a fresh listing, never from memory.
 - One decision at a time; a numbered set is fine when the decisions belong to one plan. Record the
-  answers (section 4).
+  answers (section 4). A decision the user passes over is asked once more in the next report; still
+  unanswered, it goes on the follow-up list as open, said so in that report.
 - When the user is ready to merge, give direct PR links and the merge order when it matters (for
   example backend first when clients depend on it, or when two repos share a database). When they say
   "merged", confirm the PR state before starting the dependent step.
