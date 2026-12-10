@@ -92,7 +92,10 @@ The script finds what is mechanical. You find the rest, by reading.
     not stopped by archiving; report it with its state, never stop or tidy it. A run that ended with
     `attention` items is pending until the user has seen them.
   - Scheduled job (cron, wake-up, scheduled task): say whether it should outlive the session. One the
-    session made for its own polling should be deleted; ask about any other.
+    session made for its own polling should be deleted; ask about any other. A `ScheduleWakeup` that
+    has not fired cannot be cancelled outside `/loop` mode, and while it waits `archive_session` on
+    that session refuses with "live work". Say so in the verdict, before the archive call: the user
+    archives that session from the sidebar, or waits for the wake-up to fire.
   - Follow-up card: if `list_sessions` shows no session with that title and the user did not say no
     to it, it is pending ("proposed, never started").
   - Older unpushed commits and uncommitted paths the family did not edit: not this family's; list

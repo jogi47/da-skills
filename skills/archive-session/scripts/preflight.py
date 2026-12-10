@@ -374,7 +374,13 @@ def main():
                                    + (f", last {len(shown)} shown" if more else "") + "), confirm none still runs: "
                                    + " | ".join(shown))
         for sc in ev["scheduled"]:
-            report["check"].append(f"{label}: scheduled something, confirm it should outlive the session: {sc}")
+            if sc.startswith("ScheduleWakeup") and '"stop": true' not in sc:
+                report["check"].append(
+                    f"{label}: wake-up scheduled; if it has not fired yet, archive_session refuses with "
+                    f"'live work' and it cannot be cancelled outside /loop, so the user archives from the "
+                    f"sidebar or waits: {sc}")
+            else:
+                report["check"].append(f"{label}: scheduled something, confirm it should outlive the session: {sc}")
         for pr in ev["proposals"]:
             report["check"].append(f"{label}: proposed a follow-up card '{pr['title']}': started, dismissed or still wanted?")
         for name in sorted(ev["agent_test_agents"]):
