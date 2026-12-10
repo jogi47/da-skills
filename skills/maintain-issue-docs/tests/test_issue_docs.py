@@ -176,7 +176,110 @@ class InitTests(unittest.TestCase):
                                      'ux-issues-backlog.md'])
             self.assertEqual(idoc.lint(folder), [])
             with self.assertRaises(SystemExit):
-                idoc.init(folder, 'Demo', ['FN'])
+                idoc.init(folder, {'title': 'Demo'}, ['FN'])
+
+
+PROFILE = '''# Demo profile
+
+```init
+title: Demo
+surfaces: the web app, the API and the emails
+explainers: `docs/readme-docs/`
+plans: `docs/implementation-plans/`
+decisions: `docs/requirements/decisions.md`
+types: FN, UX, SEC
+```
+'''
+
+
+class InitProfileTests(unittest.TestCase):
+    def test_profile_fills_the_readme_and_marks_it_never_swept(self):
+        with tempfile.TemporaryDirectory() as d:
+            prof = os.path.join(d, 'demo.md')
+            Path(prof).write_text(PROFILE)
+            folder = os.path.join(d, 'issues')
+            with redirect_stdout(io.StringIO()):
+                idoc.main(['init', folder, '--profile', prof])
+            readme = Path(folder, 'README.md').read_text()
+            self.assertIn('# Demo known issues', readme)
+            self.assertIn('the web app, the API and the emails', readme)
+            self.assertIn('`docs/requirements/decisions.md`', readme)
+            self.assertIn('swept: never', readme)
+            self.assertNotIn('silent', readme + Path(folder, 'ux-issues-backlog.md').read_text())
+            self.assertEqual(sorted(n for n in os.listdir(folder) if n.endswith('-backlog.md')),
+                             ['functional-issues-backlog.md', 'security-issues-backlog.md', 'ux-issues-backlog.md'])
+            self.assertIsNone(idoc.last_sweep(folder))
+
+    def test_named_profile_resolves_to_the_skill_profiles(self):
+        self.assertTrue(idoc.profile_path('clubmatch').endswith('references/projects/clubmatch.md'))
+        self.assertEqual(idoc.read_profile(idoc.profile_path('clubmatch'))['title'], 'Clubmatch')
+
+
+class NumberTests(unittest.TestCase):
+    def test_sorts_by_severity_numbers_and_appends(self):
+        f = Folder([row('FN-001'), row('FN-002')])
+        try:
+            f.write([row('FN-001')])
+            f.commit()
+            stage = f.root / 'stage.md'
+            stage.write_text(row('?', sev='Low', finding='low one') + row('?', sev='High', finding='high one')
+                             + 'not a row\n')
+            out = idoc.number(str(f.path), str(stage), 'FN')
+            self.assertEqual([r.split('|')[1].strip() for r in out], ['FN-003', 'FN-004'])
+            self.assertIn('high one', out[0])
+            idoc.number(str(f.path), str(stage), 'FN', append=True)
+            text = (f.path / 'functional-issues-backlog.md').read_text()
+            self.assertIn('| FN-004 | Low |', text)
+            self.assertIn(f'updated: {idoc.dt.date.today().isoformat()}', text)
+            self.assertEqual(f.lint(), [])
+        finally:
+            f.close()
+
+
+class ArchiveTests(unittest.TestCase):
+    def test_moves_reports_and_lists_links_to_them(self):
+        f = Folder([row('FN-001')])
+        try:
+            (f.path / 'old-review.md').write_text('report\n')
+            (f.root / 'docs' / 'guide.md').write_text('see issues-info-docs/old-review.md\n')
+            f.commit()
+            res = idoc.archive(str(f.path), [str(f.path / 'old-review.md')])
+            self.assertTrue((f.path / 'archive' / 'old-review.md').exists())
+            self.assertFalse((f.path / 'old-review.md').exists())
+            self.assertEqual(res['links'], ['docs/guide.md:1'])
+        finally:
+            f.close()
+
+
+class ScanNoiseTests(unittest.TestCase):
+    def test_skips_drafts_and_groups(self):
+        f = Folder([row('FN-001')])
+        try:
+            t = f.root / 'tmp' / 'tasks' / 'a'
+            t.mkdir(parents=True)
+            for n in ('pr-body.md', 'ticket-comment.txt', 'CHILD_PROMPT.md', 'whatif-1.txt', 'brief.md'):
+                (t / n).write_text('bug wrong broken\n')
+            (t / 'review.md').write_text('bug\n')
+            found = idoc.scan(str(f.root))
+            self.assertEqual([x['path'] for x in found], ['tmp/tasks/a/review.md'])
+            self.assertEqual(idoc.group(found), {'tmp/tasks/a': 1})
+        finally:
+            f.close()
+
+
+class LintPrivacyTests(unittest.TestCase):
+    def test_flags_emails_phones_and_tokens(self):
+        f = Folder([row('FN-001', finding='sent to jo.bloggs@gmail.com'),
+                    row('FN-002', finding='called 07700 900123'),
+                    row('FN-003', finding='key sk_live_abc123def456'),
+                    row('FN-004', finding='uses noreply@example.com and port 3000')])
+        try:
+            problems = ' '.join(f.lint())
+            for rid in ('FN-001', 'FN-002', 'FN-003'):
+                self.assertIn(f'{rid} may hold', problems)
+            self.assertNotIn('FN-004', problems)
+        finally:
+            f.close()
 
 
 if __name__ == '__main__':

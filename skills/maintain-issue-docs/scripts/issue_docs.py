@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Read-only helper for a project's known-issues folder (docs/issues-info-docs).
+"""Helper for a project's known-issues folder (docs/issues-info-docs).
 
 Commands:
-  scan <root> [--all] [--since YYYY-MM-DD] [--json]   candidate sources newer than the last sweep
+  scan <root> [--all] [--since D] [--group] [--json]   candidate sources newer than the last sweep
   lint <folder> [--json]                               format and rule checks on every backlog
   next-id <folder> <PREFIX>                            next free number, counting git history
   stats <folder> [--json]                              rows per file, severity and status
-  init <folder> --project NAME [--types FN,UX,...]     write the README and empty backlogs
+  init <folder> --profile NAME [--types FN,UX,...]     write the README and empty backlogs from a profile
+  number <folder> <stage> <PREFIX> [--append]          IDs for `| ? |` rows, High first; append to the backlog
+  archive <folder> <file...>                           git mv reports into archive/, list files that name them
 
-It never edits an existing backlog and never runs a git write.
+Only `number --append`, `archive` and `init` write; none of them commits.
 """
 import argparse
 import datetime as dt
@@ -24,7 +26,7 @@ TYPES = {
            'missing check, a rule not applied, a race between two requests or jobs.'),
     'UX': ('ux-issues-backlog.md', 'UX issues backlog',
            'The product does what it should, but a person struggles: layout, wording, phone width, large text, '
-           'a silent button, a confusing or slow step.'),
+           'a button that gives no response, a confusing or slow step.'),
     'SEC': ('security-issues-backlog.md', 'Security issues backlog',
             "One customer's or user's data reachable by someone else, a role allowed too much, a sign-in "
             'weakness, a leaked secret.'),
@@ -50,6 +52,16 @@ ISSUE_WORDS = re.compile(
     r'\b(bug|defect|broken|fails?|failing|failed|wrong|regression|not fixed|left open|follow-?up|'
     r'still (?:open|happens|broken)|blocker|major|minor|finding|issue|todo|parked)\b', re.I)
 REPORT_NAME = re.compile(r'(bug|review|report|finding|gate|tester|audit|issue|check|smoke|regression|qa)', re.I)
+NOISE_NAME = re.compile(
+    r'(^pr[-_.]?(body|description)?\b|ticket[-_]?comment|_PROMPT\.md$|^whatif|^brief\b|^prompt\b|commit[-_]?msg|'
+    r'[-_]message\.md$|^draft[-_]reply)', re.I)
+PRIVATE = [
+    ('an email address', re.compile(r'\b[\w.+-]+@(?!example\.(?:com|org)\b)[\w-]+\.[\w.-]+\b')),
+    ('a phone number', re.compile(r'(?<![\w`])(?:\+44\s?7\d{3}|07\d{3})\s?\d{3}\s?\d{3}\b')),
+    ('a secret', re.compile(r'\b(?:sk|rk|pk)_live_\w{6,}|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_\w{20,}|\bxox[abprs]-[\w-]{10,}'
+                            r'|\beyJ[\w-]{10,}\.[\w-]{10,}')),
+]
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAN_OPEN = re.compile(r'(open questions?|not in scope|out of scope|left for later|follow-?ups?|parked|known issues?)',
                        re.I)
 
@@ -249,11 +261,23 @@ def lint(folder):
                 add(path, line, f'{rid} cites a tmp/ path: copy the detail in or cite archive/')
             if '~~' in joined:
                 add(path, line, f'{rid} has struck-through text: rows hold outstanding work only')
-    for rid, where in seen.items():
+            for what, pattern in PRIVATE:
+                if pattern.search(joined):
+                    add(path, line, f'{rid} may hold {what}: use a role and a record id, never the value')
+    new = {}
+    for rid in seen:
         m = ID_RE.match(rid)
-        if m and int(m.group(2)) > history.get(m.group(1), 0) + 1 and history.get(m.group(1)):
-            add(os.path.join(folder, where.split(':')[0]), int(where.split(':')[1]),
-                f'{rid} skips numbers: next free was {m.group(1)}-{history[m.group(1)] + 1:03d}')
+        if m and rid not in ever:
+            new.setdefault(m.group(1), []).append(int(m.group(2)))
+    for prefix, nums in new.items():
+        if not history.get(prefix):
+            continue
+        for want, got in zip(range(history[prefix] + 1, history[prefix] + 1 + len(nums)), sorted(nums)):
+            if got != want:
+                rid = f'{prefix}-{got:03d}'
+                file, line = seen[rid].split(':')
+                add(os.path.join(folder, file), int(line), f'{rid} skips numbers: next free was {prefix}-{want:03d}')
+                break
     return problems
 
 
@@ -282,6 +306,8 @@ def last_sweep(folder):
         return None
     with open(readme, encoding='utf-8') as f:
         meta = frontmatter(f.read()) or {}
+    if meta.get('swept') == 'never':
+        return None
     for key in ('swept', 'updated'):
         try:
             return dt.date.fromisoformat(meta.get(key, ''))
@@ -317,6 +343,10 @@ def scan(root, since=None):
     def add(path, kind, count=None):
         d = mdate(path)
         if since and d < since:
+            return
+        if kind != 'bug hunt' and NOISE_NAME.search(os.path.basename(path)):
+            return
+        if os.sep + 'maintain-issue-docs' in path:
             return
         n = count_issue_lines(path) if count is None else count
         if n == 0 and kind in ('task note', 'skill ledger'):
@@ -372,24 +402,117 @@ def scan(root, since=None):
     return found
 
 
+def group(found):
+    """Source counts per folder, for splitting the reading between helpers."""
+    out = {}
+    for x in found:
+        key = os.path.dirname(x['path'])
+        out[key] = out.get(key, 0) + 1
+    return dict(sorted(out.items()))
+
+
+# --- number and archive ------------------------------------------------------------------------------
+
+SEV_ORDER = {'High': 0, 'Medium': 1, 'Low': 2}
+
+
+def number(folder, stage, prefix, append=False):
+    """Give each `| ? |` row of a staging file the next free ID, High first; optionally append to the backlog."""
+    with open(stage, encoding='utf-8') as f:
+        rows = [line.rstrip('\n') for line in f if re.match(r'^\|\s*\?\s*\|', line)]
+    rows.sort(key=lambda r: SEV_ORDER.get(cells(r)[1].strip('* ') if len(cells(r)) > 1 else '', 3))
+    start = int(next_id(folder, prefix).split('-')[1])
+    out = [re.sub(r'^\|\s*\?\s*\|', f'| {prefix}-{start + i:03d} |', r, count=1) for i, r in enumerate(rows)]
+    if append:
+        target = next((p for p in backlog_files(folder)
+                       if expected_prefix(p, parse_backlog(p)['rows']) == prefix), None)
+        if target is None:
+            raise SystemExit(f'no backlog for {prefix}- in {folder}')
+        with open(target, encoding='utf-8') as f:
+            text = f.read()
+        text = re.sub(r'^updated: .*$', f'updated: {dt.date.today().isoformat()}', text, count=1, flags=re.M)
+        if not text.endswith('\n'):
+            text += '\n'
+        with open(target, 'w', encoding='utf-8') as f:
+            f.write(text + ''.join(r + '\n' for r in out))
+    return out
+
+
+def archive(folder, files):
+    """Move reports into archive/ (git mv when tracked) and list every file that still names them."""
+    root = git(folder, 'rev-parse', '--show-toplevel').strip() or os.path.abspath(folder)
+    dest = os.path.join(folder, 'archive')
+    os.makedirs(dest, exist_ok=True)
+    moved = []
+    for src in files:
+        target = os.path.join(dest, os.path.basename(src))
+        if os.path.exists(target):
+            raise SystemExit(f'already in archive/: {target}')
+        r = subprocess.run(['git', '-C', folder, 'mv', os.path.abspath(src), target], capture_output=True, text=True)
+        if r.returncode != 0:
+            os.rename(src, target)
+        moved.append(os.path.basename(src))
+    links = []
+    skip = ('.git', 'node_modules', 'tmp', 'archive', 'worktrees')
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip and not d.startswith('.')]
+        for n in filenames:
+            if not n.endswith(('.md', '.html', '.json', '.py', '.txt')):
+                continue
+            p = os.path.join(dirpath, n)
+            try:
+                with open(p, encoding='utf-8', errors='ignore') as f:
+                    for i, line in enumerate(f, 1):
+                        if any(m in line for m in moved):
+                            links.append(f'{os.path.relpath(p, root)}:{i}')
+            except OSError:
+                continue
+    return {'moved': moved, 'links': sorted(links)}
+
+
 # --- init --------------------------------------------------------------------------------------------
 
-def readme_text(project, types, today):
+def profile_path(name):
+    if os.path.isfile(name):
+        return name
+    return os.path.join(SKILL_DIR, 'references', 'projects', f'{name}.md')
+
+
+def read_profile(path):
+    """The `key: value` lines of the profile's fenced ```init block."""
+    with open(path, encoding='utf-8') as f:
+        m = re.search(r'```init\n(.*?)\n```', f.read(), re.S)
+    if not m:
+        raise SystemExit(f'{path} has no ```init block')
+    out = {}
+    for line in m.group(1).splitlines():
+        if ':' in line:
+            k, v = line.split(':', 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def readme_text(profile, types, today):
     rows = '\n'.join(f'| [{TYPES[t][0]}]({TYPES[t][0]}) | {TYPES[t][2]} | `{t}-` |' for t in types)
+    surfaces = profile.get('surfaces')
+    scope = f' in {surfaces}' if surfaces else ''
+    explainers = f' ({profile["explainers"]})' if profile.get('explainers') else ''
+    plans = f' ({profile["plans"]})' if profile.get('plans') else ''
+    decisions = profile.get('decisions', 'where the project records decisions')
     return f'''---
 status: open
 updated: {today}
-swept: {today}
+swept: never
 evidence: "Rules for the living backlogs in this folder"
 ---
-# {project} known issues
+# {profile.get('title', 'Project')} known issues
 
-This folder holds open issues only: defects, gaps and settings problems that still need work or a decision. It
-is the one place to look before starting work in an area, and the one place to park an issue you find but are
-not fixing now.
+This folder holds open issues only: defects, gaps and settings problems{scope} that still need work or a
+decision. It is the one place to look before starting work in an area, and the one place to park an issue you
+find but are not fixing now.
 
-It is not a guide to how the code works, not a record of how something was built, and not a ticket system: a
-row may point at its ticket number.
+It is not a guide to how the code works{explainers}, not a record of how something was built{plans}, and not a
+ticket system: a row may point at its ticket number.
 
 ## The backlogs
 
@@ -415,7 +538,7 @@ If a new kind of issue fits none of them, start a new backlog file with its own 
   Unchecked (from a report, not yet confirmed against the code), Parked (a fix plan exists and building it
   waits; name the plan).
 - **Fixed:** delete the row in the same change as the fix, or as soon as the fix is merged.
-- **Decided not to fix:** delete the row and record the decision where the project records decisions.
+- **Decided not to fix:** delete the row and record the decision in {decisions}.
 - **Found in a session:** any issue you see and do not fix gets a row before the session ends. Say where you
   saw it and how to see it again.
 
@@ -449,10 +572,10 @@ evidence: "Living backlog: rows are added when found and deleted when fixed"
 '''
 
 
-def init(folder, project, types):
+def init(folder, profile, types):
     today = dt.date.today().isoformat()
     os.makedirs(os.path.join(folder, 'archive'), exist_ok=True)
-    plan = [(os.path.join(folder, 'README.md'), readme_text(project, types, today))]
+    plan = [(os.path.join(folder, 'README.md'), readme_text(profile, types, today))]
     plan += [(os.path.join(folder, TYPES[t][0]), backlog_text(t, today)) for t in types]
     clash = [p for p, _ in plan if os.path.exists(p)]
     if clash:
@@ -473,6 +596,15 @@ def main(argv=None):
     s.add_argument('--all', action='store_true')
     s.add_argument('--since')
     s.add_argument('--json', action='store_true')
+    s.add_argument('--group', action='store_true')
+    s = sub.add_parser('number')
+    s.add_argument('folder')
+    s.add_argument('stage')
+    s.add_argument('prefix')
+    s.add_argument('--append', action='store_true')
+    s = sub.add_parser('archive')
+    s.add_argument('folder')
+    s.add_argument('files', nargs='+')
     s = sub.add_parser('lint')
     s.add_argument('folder')
     s.add_argument('--json', action='store_true')
@@ -484,8 +616,9 @@ def main(argv=None):
     s.add_argument('--json', action='store_true')
     s = sub.add_parser('init')
     s.add_argument('folder')
-    s.add_argument('--project', required=True)
-    s.add_argument('--types', default=','.join(DEFAULT_TYPES))
+    s.add_argument('--profile', help='a profile name (clubmatch, erik, inspection-worx) or a path')
+    s.add_argument('--project', help='project title, when there is no profile')
+    s.add_argument('--types')
     a = ap.parse_args(argv)
 
     if a.cmd == 'scan':
@@ -498,6 +631,10 @@ def main(argv=None):
         found = scan(root, since)
         if a.json:
             print(json.dumps({'since': since.isoformat() if since else None, 'sources': found}, indent=2))
+        elif a.group:
+            print(f'sources since {since or "the start"}: {len(found)}')
+            for folder, n in group(found).items():
+                print(f'  {n:>4}  {folder}')
         else:
             print(f'sources since {since or "the start"}: {len(found)}')
             for x in found:
@@ -527,12 +664,29 @@ def main(argv=None):
                 print(f'{name}: {x["rows"]} ({sev}; {status})')
             print(f'total: {st["total"]}')
         return 0
+    if a.cmd == 'number':
+        for r in number(a.folder, a.stage, a.prefix.rstrip('-').upper(), append=a.append):
+            print(r)
+        return 0
+    if a.cmd == 'archive':
+        res = archive(a.folder, a.files)
+        print('moved: ' + ', '.join(res['moved']))
+        print(f'files that still name them ({len(res["links"])}):')
+        for x in res['links']:
+            print('  ' + x)
+        return 0
     if a.cmd == 'init':
-        types = [t.strip().upper() for t in a.types.split(',') if t.strip()]
+        if not a.profile and not a.project:
+            raise SystemExit('give --profile <name or path> or --project <title>')
+        profile = read_profile(profile_path(a.profile)) if a.profile else {}
+        if a.project:
+            profile['title'] = a.project
+        raw = a.types or profile.get('types') or ','.join(DEFAULT_TYPES)
+        types = [t.strip().upper() for t in raw.split(',') if t.strip()]
         unknown = [t for t in types if t not in TYPES]
         if unknown:
             raise SystemExit(f'unknown type(s): {", ".join(unknown)}; known: {", ".join(TYPES)}')
-        for p in init(a.folder, a.project, types):
+        for p in init(a.folder, profile, types):
             print('wrote ' + p)
         return 0
     return 2

@@ -33,53 +33,64 @@ the one for the project first. A project with no profile gets one written in the
 ## The script
 
 `scripts/issue_docs.py`, Python 3 standard library and `git`. Run it with `python3 -I <this skill>/scripts/issue_docs.py`.
-It prints, it never edits a backlog and never runs a git write.
+It never runs a git write other than `git mv` in `archive`, and never commits.
 
 | Command | Does |
 |---|---|
-| `scan <root>` | Lists candidate sources newer than the folder's last sweep: bug hunt runs (`bugs.json`), reports and notes under `tmp/`, plans with open items, files in the issues folder that are not backlogs. Prints path, date, kind and how many issue-like lines each holds. `--all` ignores the last sweep date |
-| `lint <folder>` | Checks every backlog: frontmatter, required columns, ID prefix matches the file, IDs unique and never reused (from git history), status in the set, no "fixed" or "done" rows, no `tmp/` paths in any row, every backlog listed in the README |
+| `scan <root>` | Lists candidate sources newer than the folder's last sweep: bug hunt runs (`bugs.json`), reports and notes under `tmp/`, plans with open items, files in the issues folder that are not backlogs. Prints path, date, kind and how many issue-like lines each holds; skips drafts (PR bodies, prompts, briefs, ticket comments, what-if logs). `--all` ignores the last sweep date; `--group` prints counts per folder, for splitting the reading |
+| `lint <folder>` | Checks every backlog: frontmatter, required columns, ID prefix matches the file, IDs unique, never reused and not skipped (from git history), status in the set, no "fixed" or "done" rows, no `tmp/` paths, no emails, phone numbers or tokens in any row, every backlog listed in the README. A clean `lint` covers the `tmp/` and personal-data checks: no separate search is needed |
 | `next-id <folder> <PREFIX>` | The next free number for a prefix, counting every ID the folder's git history has ever held |
+| `number <folder> <stage> <PREFIX> [--append]` | Takes the `\| ? \|` rows of a staging file, sorts them High first and gives each the next free ID. Prints them; `--append` adds them to the prefix's backlog and sets its `updated:` date |
+| `archive <folder> <file...>` | Moves reports into `archive/` (`git mv`, or a plain move when untracked) and lists every file in the repo that still names them, so the links can be rewritten |
 | `stats <folder>` | Rows per file, severity and status, for the summary |
-| `init <folder> --profile <name>` | Writes the README and empty backlog files from the profile's types. Refuses to overwrite an existing file |
+| `init <folder> --profile <name>` | Writes the README (title, scope, decision rule from the profile's `init` block, `swept: never`) and empty backlog files for the profile's types. Refuses to overwrite an existing file. `--project <title>` without a profile |
 
 After changing the script, run its tests from this skill's folder: `python3 -m unittest discover -s tests`.
 
 ## Build
 
-1. **Read the profile** and the project's rule files on where docs live, then run `scan <root> --all`.
+1. **Read the profile** and the project's rule files on where docs live. Fetch every repo the profile names:
+   the checkouts often sit on a working branch, and rows are judged against `origin/<base>`. Then
+   `scan <root> --all --group`.
 2. **Gather** every open issue from every source `scan` lists and from `references/sources.md`'s manual list
-   (session notes and memory, plans' open questions, ticket backlogs the profile names). Large projects: split
-   the sources between read-only helpers, each returning draft rows in the format, then merge them yourself.
-3. **Judge each draft row** by reading, as `references/sources.md` describes: still happens in the code at the
-   base branch head, already fixed (drop it), a duplicate (merge, keeping every source), or not checkable from
-   code (keep it as Unchecked and say why). Record the commit each repo was read at.
-4. **File** each row under its type by the routing rule in the README, severity by the scale, next ID in order.
-5. **Write** the folder: `init` for a missing folder, then fill the backlogs. Move the old loose reports into
-   `archive/` with `git mv` and rewrite every link to them. The README's rules come from the template; adjust
-   only the profile's local rules (who decides, where decisions are recorded).
-6. **Prove** with `lint` (clean), the project's doc tests if it has them, a PII scan (no member names, emails,
-   phones or payment ids in any row), and the writing-standard checker on every file.
+   (session notes and memory, plans' open questions). Large projects: split the sources between read-only
+   helpers with [references/helper-brief.md](references/helper-brief.md), one group per helper. Each helper
+   returns staged rows with `?` IDs, the issues it dropped as fixed, ticket numbers cited, and the sources it
+   did not read.
+3. **Judge and merge** the staged rows as `references/sources.md` describes: still in the code at the base
+   head, already fixed (drop it), a duplicate (merge, keeping every source), or not checkable from code
+   (Unchecked, saying what to run). Tickets are not checked in a Build: list the numbers cited in the summary,
+   or read their state with the profile's `ado.py show` when the person asks.
+4. **Write** the folder: `init --profile <name>` for a missing one, then one staging file per type and
+   `number --append` for each. Move the old loose reports with `archive`, then rewrite each link it lists.
+   Links inside archived reports are left as they are.
+5. **Prove** with `lint` (clean), the project's doc tests if it has them, and the writing checker:
+   `python3 <writing-standard>/scripts/check_writing.py [--product <name>] <folder>/*.md`, with the product
+   the profile names. HARD and CUT findings are fixed by rewording; a tool's own name (the Dart analyzer) is
+   kept and allowed with `<!-- writing-ok: analyzer -->` on the line after the frontmatter. LOOK findings may
+   stay. Then set the README's `swept:` to today.
+6. **Report:** rows per backlog and severity (`stats`), sources read, sources helpers did not read, tickets
+   cited, any secret or personal data seen in a source (path only, so it can be cleaned).
 
 ## Sweep
 
-1. `lint`, then `scan <root>` (sources since the last sweep).
+1. Fetch the repos, `lint`, then `scan <root> --group` (sources since the last sweep).
 2. **Delete the done.** For each row, check the evidence it cites: the PR or commit it names merged to the base
-   branch, the file and line it names changed, the ticket closed. When the fix is merged, delete the row. When
-   the code no longer shows the issue but nothing cites a fix, delete it and say why in the summary. Never mark
-   a row fixed: a done row is a deleted row.
+   branch, the file and line it names changed, the ticket closed (`ado.py show <ids>` for the tickets rows
+   cite). When the fix is merged, delete the row. When the code no longer shows the issue but nothing cites a
+   fix, delete it and say why in the summary. Never mark a row fixed: a done row is a deleted row.
 3. **Recheck the rest** that the sweep's sources touch: still happening, wrong type (move it, keeping its ID
    only if the prefix stays the same; otherwise a new ID and a line in the summary), severity changed, two rows
    that are one issue (merge into the older).
-4. **Add the new.** Each new source's open issues become rows, with their detail copied in. A report worth
-   keeping goes into `archive/` and the row cites it there.
-5. Update every changed file's `updated:` date and the README's `swept:` date, `lint`, and report: added,
-   deleted (with the reason each), moved, rows left Unchecked, sources read.
+4. **Add the new.** Stage each new source's open issues with `?` IDs and `number --append` them. A report worth
+   keeping goes into `archive/` with `archive`, and the row cites it there.
+5. Set the README's `swept:` date, `lint`, writing checker as in Build, and report: added, deleted (with the
+   reason each), moved, rows left Unchecked, sources read and not read.
 
 ## Add
 
-Find the right file by the routing rule, take `next-id`, write the row by the format, update `updated:`. No
-scan, no sweep.
+Find the right file by the routing rule, stage the row with a `?` ID and `number --append` it (or take
+`next-id` and write it by hand, updating `updated:`). No scan, no sweep.
 
 ## Rules that never bend
 
@@ -98,4 +109,5 @@ scan, no sweep.
   go in a row: use the role and a record id.
 - **Wording** follows the `writing-standard` skill; run its checker before finishing.
 - **Committing** follows the project's rules (a workspace whose history belongs to the person: leave it
-  uncommitted and ask).
+  uncommitted and ask). Stage only the issues folder and the files whose links you rewrote, never other
+  changes in the tree.
