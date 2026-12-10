@@ -35,6 +35,7 @@ Writing, tickets and progress pages (model can load):
 - [dev-progress-page](skills/dev-progress-page/SKILL.md): HTML progress pages; also install `writing-standard`.
 - [ado-work-items](skills/ado-work-items/SKILL.md): Azure DevOps ticket reads, humble question drafts and explicitly requested updates.
 - [tappable-doc](skills/tappable-doc/SKILL.md) (manual): Ryan's Tappable document pack. Turns Markdown into the Tappable-branded PDF (dark cover, numbered sections, Inter, tappable.co.uk footer) and checks the text against his writing standard, which is bundled in `shared/`. Runs on macOS through `uv run --with markdown`; finds Chrome or Edge on macOS and Windows.
+- [linkedin-post](skills/linkedin-post/SKILL.md) (manual): Jigar's weekly LinkedIn post on one small part of his agentic workflow. Reads `~/linkedin-posts/topics.md` (or `$LINKEDIN_POSTS_DIR`) for the next topic, takes facts only from his real setup, writes in his voice, draws one 1200x1200 image in the series' style and renders it to PNG with `scripts/render_png.sh`. Uses `writing-standard` and `unslop`.
 
 Agent coordination and handoffs (manual):
 
