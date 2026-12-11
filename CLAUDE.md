@@ -15,7 +15,8 @@ installed, retired or archived; [README.md](README.md) describes the installed o
   `skills/retired/` with `git mv` and add `disable-model-invocation: true`.
 - Every retired and archived skill has `disable-model-invocation: true`.
 - When a skill is added, linked, retired or archived, update `skills-status.md` and the README list in
-  the same commit.
+  the same commit, and the page in `docs/readme-docs/` that covers its group (the user guide; its README
+  lists the pages). A change to when a skill runs or what it hands to another skill updates that page too.
 - A skill used by one project belongs in that project's workspace (`<workspace>/.claude/skills`), not
   here.
 - Global Claude Code hooks live in `hooks/`, each linked from `~/.claude/hooks/<name>`; edit them here
