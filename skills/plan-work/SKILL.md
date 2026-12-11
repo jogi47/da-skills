@@ -46,7 +46,7 @@ verification skill) with when a plan names each. Use them alongside the global o
 4. Write the **steps**, one small step per line, each ending with the skills it needs:
    `- [ ] Add the reviewer role to the policy table (skills: tdd, agent-proof-architecture)`.
    A step that needs no skill says nothing extra.
-5. Load a skill while writing the plan only when the plan itself needs it: `codebase-design` for a new
+5. Load a skill while writing the plan only when the plan itself needs it: `codebase-design` (manual: read `~/.claude/skills/codebase-design/SKILL.md`) for a new
    module's interface, `agent-proof-architecture` for a new writer of shared state or a new entry in a
    shared registry, the seed or test-data skill to name the records the proof uses.
 

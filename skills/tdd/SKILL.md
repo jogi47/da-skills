@@ -46,7 +46,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 The same loop, with the first test fixed by the bug:
 
 1. Reproduce the bug as a failing test at the seam the bug comes through, using the input from the report. Red must show the wrong behavior the user saw, not a different failure.
-2. If you cannot make it fail, you have not found the bug yet: keep diagnosing (the `diagnosing-bugs` skill) before changing code.
+2. If you cannot make it fail, you have not found the bug yet: keep diagnosing (the `diagnosing-bugs` skill, manual: read `~/.claude/skills/diagnosing-bugs/SKILL.md`) before changing code.
 3. Make the smallest fix that turns it green, then run the neighbours.
 4. Keep the test. It is the regression guard.
 

@@ -20,4 +20,7 @@ installed, retired or archived; [README.md](README.md) describes the installed o
   here.
 - Global Claude Code hooks live in `hooks/`, each linked from `~/.claude/hooks/<name>`; edit them here
   only. [hooks/README.md](hooks/README.md) lists them and how to install them on a new machine.
+- When a skill tells the agent to use another skill that is manual (`disable-model-invocation: true`),
+  give that skill's file path (`~/.claude/skills/<name>/SKILL.md`) and say to read it: the Skill tool
+  cannot load a manual skill.
 - Commit on `main`; this repository uses no branches.

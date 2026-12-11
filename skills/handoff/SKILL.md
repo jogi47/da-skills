@@ -10,7 +10,8 @@ disable-model-invocation: true
 Write a handoff document a fresh agent can act on without this conversation, save it to a file, and
 give the user its path and a short prompt to paste into a new session. This skill does not start a
 session, create a subagent or hand anything to another agent; the user decides when and where the work
-continues. To launch the new session as well, use `handoff-new-session` instead.
+continues. To launch the new session as well, follow `handoff-new-session` instead (a manual skill: read
+`~/.claude/skills/handoff-new-session/SKILL.md`).
 
 The next session may be any agent in any harness (Claude Code, Codex, OpenCode, T3 Code or another),
 so write the handoff for a reader that has ordinary file and shell access and none of this host's

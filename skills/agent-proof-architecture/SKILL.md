@@ -25,7 +25,7 @@ Rules written only in a README or agent instruction file do not change any of th
 
 ## Vocabulary
 
-Reuse the terms from the `codebase-design` skill: **module**, **interface**, **seam**, **adapter**, **locality**. Say "seam", not "boundary". This skill adds:
+Reuse the terms from the `codebase-design` skill (manual: read `~/.claude/skills/codebase-design/SKILL.md`): **module**, **interface**, **seam**, **adapter**, **locality**. Say "seam", not "boundary". This skill adds:
 
 - **Owned folder**: a folder that belongs to one feature. Everything specific to the feature lives inside it, and nothing outside imports its internals.
 - **Reserved file**: a file name the framework or build looks for inside owned folders (for example `entry.ts`, `routes.ts`, `*.handler.cs`). Features are found by these names, not listed by hand.
@@ -163,5 +163,5 @@ The aim is fewer wrong changes, not more machinery.
 
 ## Related skills
 
-- `codebase-design`: the vocabulary and the shape of one module's interface (deep modules, seams, adapters). Use it when the question is how a single module should look.
+- `codebase-design` (manual: read `~/.claude/skills/codebase-design/SKILL.md`): the vocabulary and the shape of one module's interface (deep modules, seams, adapters). Use it when the question is how a single module should look.
 - `/correct`: a manual workflow that mines past agent mistakes in a repo and turns each repeated class into a guardrail. Use this skill to design ahead; use `/correct` when the mistakes have already happened.

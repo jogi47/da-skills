@@ -41,7 +41,8 @@ None listed by the contract for this target. Before reporting a null key, check 
   middleware. Format: ASP.NET's `<connection id>:<counter>`, for example `0HN…:0001`.
 - Browser recordings: `correlation.xRequestId` on the API record, or the `[veridate:api]` console row
   (see `inspect-slidetrace`'s InspectionWorx profile).
-- Mobile runs (`inspect-iwx-mobile-trace`, in inspection-worx-space): `journey.steps[].apis[].backendRequestId`.
+- Mobile runs (`inspect-iwx-mobile-trace`, a manual skill: read
+  `~/tappable-repos/inspection-worx-space/.claude/skills/inspect-iwx-mobile-trace/SKILL.md`): `journey.steps[].apis[].backendRequestId`.
   Read that run's `coverage.backendJoin.state` first (`exact`, `mixed` or `heuristic`); on a `mixed`
   run only some calls join exactly.
 - The `iwx` CLI: `call` and `replay` print it after the status as `[0HN…:0001]`, and `--json` carries

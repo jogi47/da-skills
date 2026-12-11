@@ -11,7 +11,7 @@ back. Both go stale quietly: the product grows a route, a state or a role, and n
 This skill is the upkeep loop. It measures what the tool does not cover, fills the gaps in small proven batches, and
 keeps the skills that describe the tool true.
 
-It keeps the **tools**. Its sibling `maintain-verification-skill-advanced` keeps the rest of the suite: the verification
+It keeps the **tools**. Its sibling `maintain-verification-skill-advanced` (`~/.claude/skills/maintain-verification-skill-advanced/SKILL.md`) keeps the rest of the suite: the verification
 skills and the feature map (and calls this skill for the tool layer).
 Run this one first when the tools changed, then that one, because a new seed module or scenario can invalidate a feature
 map entry's data, logins or scenario names.

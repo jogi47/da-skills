@@ -90,7 +90,7 @@ the way to build it.
    the format the project's `feature-map` skill documents; a missing generator or check script is a plan of its own (its
    extractors are project-specific), so record it as a prerequisite and do not build one in this pass.
 5. **Register.** Write or update the manifest: the tools (so `maintain-cli-tools` can run) and the `suite` section naming
-   the map, the skills and the launch config. The fields are in `maintain-cli-tools`'s `references/manifest.md` and the
+   the map, the skills and the launch config. The fields are in `~/.claude/skills/maintain-cli-tools/references/manifest.md` and the
    checker enforces them (`suite.feature_map` needs `check`, `closeout`, `tests` and `audit_procedure`; `suite.skills`
    needs `seed`, `backend`, `run` and `product`; `suite.surfaces` is a list of plain names). A project that uses a session
    runner (agent-test) lists it as a tool of kind `runner`. The run and product skills go in `suite.skills` only: it documents the whole product, not one tool, and a tool's
