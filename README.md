@@ -62,7 +62,6 @@ Codebase health (manual):
 
 Verification suites (manual):
 
-- [create-verification-skill](skills/create-verification-skill/SKILL.md) and [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md): generate and keep a project-local skill that drives the app the way a user does.
 - [create-verification-skill-advanced](skills/create-verification-skill-advanced/SKILL.md) and [maintain-verification-skill-advanced](skills/maintain-verification-skill-advanced/SKILL.md): the layered suite (feature map, seed tool, backend end-to-end skill, run decision skill).
 - [maintain-cli-tools](skills/maintain-cli-tools/SKILL.md): keep a project's seed and verification tools, and the skills that document them, covering the product as it is now.
 - [project-upkeep](skills/project-upkeep/SKILL.md): read what changed in a project since the last pass and log every gap it left (seed data, kept scenarios, the feature map, the suite skills, agent-test's project profile, agent-dev's project file, bugs in the changed code) as rows in `docs/issues-info-docs/`, fixing nothing. `scripts/upkeep.py` lists the changes, runs the mechanical checks and stages rows in each backlog's own columns, skipping gaps already logged; the rows go in through `maintain-issue-docs`' numbering. The fixers above start from those rows. Per-project settings: the `upkeep` section of `.claude/cli-tools.json`.

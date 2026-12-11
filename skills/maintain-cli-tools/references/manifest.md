@@ -73,7 +73,7 @@ A command may contain `<placeholders>` that the pass fills in (a world name, a f
   "version": 1,
   "project": "demo",
   "rules": ["CLAUDE.md"],
-  "after": ["maintain-verification-skill"],
+  "after": ["maintain-verification-skill-advanced"],
   "tools": [
     {
       "id": "verify",

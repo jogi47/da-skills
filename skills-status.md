@@ -1,6 +1,6 @@
 # Skill status
 
-Checked on 10 December 2026. This repository is the single source for every skill below. A skill is
+Checked on 11 December 2026. This repository is the single source for every skill below. A skill is
 installed globally when `~/.claude/skills/<name>` and `~/.agents/skills/<name>` are symlinks to its
 folder here.
 
@@ -18,7 +18,7 @@ retired and archived skill is manual, so none can load by itself if it is ever l
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`
 lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 
-## Installed (59)
+## Installed (61)
 
 | Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
 | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,6 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `coordinator` | Installed (both) | yes | yes | yes | no (manual) |
 | `correct` | Installed (both) | yes | yes | yes | no (manual) |
 | `create-formal-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
-| `create-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `create-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
 | `defuddle` | Installed (both) | yes | yes | yes | no (manual) |
 | `dev-progress-page` | Installed (both) | yes | yes | yes | yes |
@@ -56,7 +55,6 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `maintain-issue-docs` | Installed (both) | yes | yes | yes | no (manual) |
 | `project-manual` | Installed (both) | yes | yes | yes | no (manual) |
 | `project-upkeep` | Installed (both) | yes | yes | yes | no (manual) |
-| `maintain-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
 | `orchestrate` | Installed (both) | yes | yes | yes | no (manual) |
 | `plan-work` | Installed (both) | yes | yes | yes | yes |
@@ -86,12 +84,14 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `why` | Installed (both) | yes | yes | yes | no (manual) |
 | `wizard` | Installed (both) | yes | yes | yes | no (manual) |
 
-## Retired (9)
+## Retired (11)
 
 | Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
 | --- | --- | --- | --- | --- | --- |
 | `chief-engineer-delegator` | Retired | no | no | no | no (manual) |
+| `create-verification-skill` | Retired | no | no | no | no (manual) |
 | `figma-implementation-contract` | Retired | no | no | no | no (manual) |
+| `maintain-verification-skill` | Retired | no | no | no | no (manual) |
 | `manual-qa-checklist` | Retired | no | no | no | no (manual) |
 | `qmd` | Retired | no | no | no | no (manual) |
 | `query-data-sq` | Retired | no | no | no | no (manual) |

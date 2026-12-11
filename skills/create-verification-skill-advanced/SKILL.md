@@ -1,15 +1,15 @@
 ---
 name: create-verification-skill-advanced
-description: "Set up or complete a project's layered verification suite: the feature map (kept outside any skill), the seed tool's skill, the backend end-to-end skill that drives the backend CLI, the run decision skill (local-run) that picks and starts the stack, and the product end-to-end skill that drives the running screens from the map. Finds what already exists, creates only the missing layers in dependency order, grounds each one in the project's real tools, proves each by running it once, and registers the suite in the project's manifest. Use when a project has, or needs, separate backend and product verification skills with an external feature map, instead of one verify-<app> skill. Replaces create-verification-skill for such projects."
+description: "Set up or complete a project's layered verification suite: the feature map (kept outside any skill), the seed tool's skill, the backend end-to-end skill that drives the backend CLI, the run decision skill (local-run) that picks and starts the stack, and the product end-to-end skill that drives the running screens from the map. Finds what already exists, creates only the missing layers in dependency order, grounds each one in the project's real tools, proves each by running it once, and registers the suite in the project's manifest. Use when a project has, or needs, separate backend and product verification skills with an external feature map, instead of one verify-<app> skill."
 disable-model-invocation: true
 ---
 
 # Create the verification suite (advanced)
 
-The generic `create-verification-skill` writes one `verify-<app>` skill with its own `features/` map inside it. These
-projects do not work that way. Their verification is a **suite of layers**: a feature map that lives outside every
+A single `verify-<app>` skill with its own `features/` map inside it (what the retired `create-verification-skill`
+wrote) does not suit these projects. Their verification is a **suite of layers**: a feature map that lives outside every
 skill, a seed tool, a backend CLI, and two verify skills that split the work (backend with the CLI, product through the
-screens). Running the generic skill here creates a second map and a skill that overlaps the real ones. This skill
+screens). A single skill of that kind here would add a second map and a skill that overlaps the real ones. This skill
 creates the suite the way these projects are laid out, and creates only what is missing.
 
 Its sibling `maintain-verification-skill-advanced` keeps the suite true afterwards. Do not run either generic skill on
