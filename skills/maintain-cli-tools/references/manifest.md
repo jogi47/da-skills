@@ -18,6 +18,7 @@ the workspace root.
 | `rules` | workspace rule files to read first |
 | `after` | skills to point at when a pass changed names the feature map uses (`maintain-verification-skill-advanced` for a project with a suite) |
 | `tools` | list of tool objects |
+| `upkeep` | optional; read only by `project-upkeep`, which finds and logs gaps. Fields: `~/.claude/skills/project-upkeep/references/profile.md` |
 
 ## The `suite` section (optional)
 

@@ -55,6 +55,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `maintain-formal-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-issue-docs` | Installed (both) | yes | yes | yes | no (manual) |
 | `project-manual` | Installed (both) | yes | yes | yes | no (manual) |
+| `project-upkeep` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
 | `orchestrate` | Installed (both) | yes | yes | yes | no (manual) |

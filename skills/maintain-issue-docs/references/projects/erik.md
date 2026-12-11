@@ -6,15 +6,16 @@ surfaces: the web app, the API, emails or reports
 explainers: `docs/readme-docs/`
 plans: `docs/implementation-plans/`
 decisions: `docs/requirements/decisions.md`
-types: FN, UX
+types: FN, UX, TL
 ```
 
 - **Root:** `~/tappable-repos/erik-platform`, one pnpm monorepo (`apps/api`, `apps/web`, `packages/`).
   Folder: `docs/issues-info-docs/`, tracked in the product repo itself (Azure DevOps `Tappable/ERIK`). Base
   branch: `origin/dev`; the checkout usually sits on `jp-dev`, so fetch and read `origin/dev`.
-- **Types:** UX `UX-`, functional `FN-`. Security and access problems are functional and always High (the
-  folder's README says so); keep that rule unless the person asks for a security backlog. Add tooling or tech
-  debt files only when a row needs one.
+- **Types:** UX `UX-`, functional `FN-`, tooling `TL-` (seed data, kept scenarios, the feature map, agent skills,
+  agent-test and agent-dev profiles; `project-upkeep` writes most of these rows). Security and access problems are
+  functional and always High (the folder's README says so); keep that rule unless the person asks for a security
+  backlog. Add a tech debt file only when a row needs one.
 - **Columns:** ID, Severity, Area, Finding, Fix wanted, Status, Source (read the backlog's header before
   writing; the profile follows the file).
 - **Repo column:** not used (one repo); name the app (`apps/web`, `apps/api`) inside Finding.

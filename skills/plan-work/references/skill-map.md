@@ -38,5 +38,6 @@ own and the Skill tool refuses them. This map is what brings them into a plan: a
 
 These are run on purpose by a person and are not named in a plan: `dev-run` (hands work to agent-dev),
 `dev-progress-page` (only when a progress page is asked for), `test-session` (reached through the
-project's run skill), `agent-trust-audit` (a whole-repository rating), `fast-feedback-loop` (an audit of
+project's run skill), `project-upkeep` (logs the gaps a project's changes left, on a schedule or on request),
+`agent-trust-audit` (a whole-repository rating), `fast-feedback-loop` (an audit of
 a repository's test loop; its working rules are in the global rule file).

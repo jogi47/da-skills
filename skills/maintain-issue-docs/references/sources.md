@@ -15,6 +15,7 @@
 | Plans | the project's plans folders: open questions, "not in scope", "left for later", parked findings | Defects, not ideas or features |
 | Audits | security reviews, test audits, trap registers the profile names | Unfixed findings |
 | Session notes | the agent's memory index for the project: "parked", "follow-ups", "hold" notes | Issues the person chose to park |
+| Upkeep rows | rows already in the backlogs whose Source names `project-upkeep` | Nothing to copy: that pass writes its rows straight into the backlogs through `number --append`. Judge them like any other row, and delete one when its gap is closed (the entry, module, scenario or profile now exists) |
 | Ticket backlogs | only if the profile names a query | Bugs not yet in a row; cite the ticket, do not copy client wording at length |
 
 A `tmp/` source is read and then forgotten: copy what the row needs. When the whole report is worth keeping

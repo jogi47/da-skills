@@ -63,7 +63,9 @@ lacks one the pass needs, add it to the manifest after reading the tool's docs, 
    pass's writes always take that skill's throwaway-world row (or a session where it sends a state there), never the
    standing run, even where the run skill lets everyday checks change standing data.
 2. **Measure (read-only).** Run each `gap_report` and `inventory` command, and read each `gap_sources` entry. Write the
-   result to a scratch queue, one row per gap: what, where it was found, risk, size. Typical sources:
+   result to a scratch queue, one row per gap: what, where it was found, risk, size. Start the queue from the open
+   rows in the project's tooling backlog (`docs/issues-info-docs/tooling-issues-backlog.md`) whose Source names
+   `project-upkeep`: that pass found them from the recent changes and logged them without fixing. Typical sources:
    - Seed tool: modules and profiles; states or logins the feature map or its entries say are "not seeded" or
      "unreachable: needs ..."; scenarios skipped because they need seeded data; fixtures a check had to build by hand.
    - Runner tool (the session launcher, such as agent-test; one repo shared by several projects): the project's
