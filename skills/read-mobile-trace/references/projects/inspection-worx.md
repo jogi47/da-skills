@@ -5,7 +5,6 @@ Product words for the report: "the mobile app" and "the web portal", each named 
 ## Identify
 
 - agent-test project `inspectionworx`, mobile component `mobile`.
-- Older standalone runs: `~/playgrounds/iwx-emulator-tracer/runs/<timestamp>/`.
 
 ## HTTP client and network coverage
 

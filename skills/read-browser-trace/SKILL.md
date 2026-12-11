@@ -32,8 +32,8 @@ this file, let step 3 decide what the site does, and treat every app-specific ab
 
 ## 2. Where recordings come from
 
-- **agent-test traced browser.** A session started with `--trace browser` (ClubMatch and
-  InspectionWorx only) records its own Chrome through a CDP bridge into
+- **agent-test traced browser.** A session started with `--trace browser` (ClubMatch,
+  InspectionWorx and ERIK) records its own Chrome through a CDP bridge into
   `~/.agent-test/environments/env-<id>/traces/<recording-id>/browser/<component>/`. Start with
   `agent-test trace summary --env <id> --json` (failed or error calls with `traceId` and
   `xRequestId`, the slowest calls, console errors), then the root `index.json`, any
@@ -169,7 +169,10 @@ abandoned.
    1. **`correlation.xRequestId`**: the backend's `X-Request-Id`. Exact. Look it up in a backend
       recording (read `~/.claude/skills/read-backend-trace/SKILL.md`) or the backend's own log.
    2. **`correlation.traceId`**: the caller's `traceparent`. Exact against the backend's APM and
-      span `traceId`.
+      span `traceId`. agent-test's traced browser adds a fresh `traceparent` to every call to the
+      session's own services (never to other hosts), so in its recordings this rung is exact on
+      every project, even where the backend returns no request id. An extension recording carries
+      one only if the site sends it.
    3. **The site's structured console row** carrying a request id, matched to the call by URL,
       method and timestamp first.
    4. **Method, path and time window**, with `initiator.callerFrame` to tell two callers of one

@@ -7,23 +7,27 @@ never "admin portal".
 
 - agent-test project `clubmatch`; component folder `backend/api/`.
 - `meta.json`: `target.key` `clubmatch-api`, `target.command` `node`.
-- Older standalone runs: `~/playgrounds/clubmatch-tracer/runs/<timestamp>/` (CLI
-  `node bin/clubmatch-tracer.mjs`).
 
 ## Runtime and expected span scopes
 
 Node 18 or later, Fastify, MongoDB through Mongoose, Redis through ioredis, BullMQ queues.
 
 Expected scopes in `coverage.spans.byScope`: `@opentelemetry/instrumentation-http`, `-fastify`,
-`-mongodb`, `-mongoose`, `-ioredis`, `-redis`.
+`-mongodb`, `-mongoose`, `-ioredis`, `-redis`, and `-aws-sdk` where the backend touches AWS. The
+11 December 2026 recording had all of them except `-redis`.
 
 ## Logging
 
-Fastify runs with `logger: false`, and the backend logs through unstructured `console.*`. Expect:
+Fastify runs with `logger: false`, and the backend logs through `console.*`. agent-test's preload
+replaces `console.*` with a JSON writer that adds the active span's `traceId` and Fastify's request id
+(`req-1`, `req-2`, ...) to each line written during a request. On the 11 December 2026 recording:
 
-- most `application.log` records `partial`; list them in order by `stream` and `message`;
-- `requestId: null` on every line, so every journey entry is `span-only` and
-  `logging.measured: false`. Report silence as unmeasured.
+- 29 of 34 `application.log` records parsed; the 5 `partial` ones were start-up output;
+- each request wrote a JSON `request` line (`type`, `dTime`, `sReqId`), kept as the record's `message`;
+- every journey entry had `source: logs` and `logging.measured: true`, with `silent: 0`.
+
+Older recordings (before the preload carried the request id) have `requestId: null` on every line,
+every journey entry `span-only` and `logging.measured: false`: report silence there as unmeasured.
 
 ## Keys that are always null
 
@@ -32,8 +36,14 @@ Node equivalent). The keys exist because the contract requires them. Never a fin
 
 ## Request ids and joins
 
-The backend does not return `X-Request-Id` and receives no `traceparent`. Joins to a browser or mobile
-recording are heuristic only: method, path and time window. Say so in the report.
+The backend does not return `X-Request-Id`.
+
+- **Browser, agent-test recording:** exact. The traced browser sends a fresh `traceparent` on each
+  call to the API, which the backend's OpenTelemetry adopts, so the browser record's
+  `correlation.traceId` is the journey entry's `traceId` (rung 2). On the 11 December 2026 recording
+  all 6 portal calls to the API joined this way.
+- **Browser, Chrome extension recording, and mobile:** nothing carries the trace id across, so joins
+  are heuristic: method, path and time window. Say so in the report.
 
 ## Repeated queries
 
@@ -48,7 +58,14 @@ worth noting; say which store they hit.
 
 BullMQ jobs do not necessarily carry the originating request's trace context.
 
-## Limitations file
+## Known gaps on this target
 
-`~/playgrounds/clubmatch-tracer/docs/*-limitations.md`; the log-coverage limitation is `L1` there. Cite
-limitations by name and file path, never by number alone.
+- `console.trace`, `console.dir` and `console.table` are not rewritten by the preload, and output
+  written straight to `process.stdout` or `process.stderr` (Node's own warnings, some dependencies)
+  bypasses it. Both arrive as `partial` records with their raw text.
+- `requestId` comes from Fastify's request hook. If it is ever null on request lines, `traceId`
+  still carries the join; never guess a request id.
+- Much of the unauthenticated surface rejects at schema validation before any handler runs, so a
+  run driven only by malformed requests can have no request-scoped lines at all.
+- Statements: agent-test records MongoDB statements redacted (the MongoDB instrumentation's `enhancedDatabaseReporting` is off).
+  Redis statements arrive masked by the instrumentation itself, for example `get user-login:?.?`.

@@ -6,8 +6,6 @@ Product words for the report: "the mobile app" and "the web portal", each named 
 
 - agent-test project `inspectionworx`; component folder `backend/api/`.
 - `meta.json`: `target.key` `inspectionworx-api`, `target.command` `dotnet`.
-- Older standalone runs: `~/playgrounds/iwx-tracer/runs/<timestamp>/` (CLI `node bin/iwx-tracer.mjs`,
-  `make finalize` rebuilds derived files).
 
 ## Runtime and expected span scopes
 
@@ -16,9 +14,17 @@ Product words for the report: "the mobile app" and "the web portal", each named 
 Expected scopes in `coverage.spans.byScope`: `Microsoft.AspNetCore`,
 `OpenTelemetry.Instrumentation.EntityFrameworkCore`, `Npgsql`, `System.Net.Http`.
 
-Spans need the .NET auto-instrumentation profiler: under agent-test at
-`~/.agent-test/tools/otel-dotnet-auto` (or `--trace-dotnet-home`); in the standalone tracer under
-`vendor/otel-dotnet-auto`.
+Spans need the .NET auto-instrumentation profiler at `~/.agent-test/tools/otel-dotnet-auto` (or
+`--trace-dotnet-home`).
+
+Database spans nest: each EF Core query span has an `Npgsql` child for the same statement, and the
+gap between the two durations is EF Core's own time (materialisation, change tracking) rather than
+wire time. Hangfire's job storage uses raw ADO, so its queries appear as `Npgsql` spans only, mostly
+outside any request.
+
+The profiler also attaches to the build tooling started by `dotnet run`. agent-test excludes
+`dotnet`, `MSBuild`, `VBCSCompiler` and `vstest.console`, but `otel-logs/` can still hold logs from
+build processes beside the application's.
 
 ## Logging
 
@@ -31,9 +37,12 @@ count that line as an application line when it measures silence.
 
 `logs.partial` is mostly MSBuild output from start-up. A build failure shows there.
 
+`GET /swagger/...` requests are `span-only`: `UseSwagger()` runs before the request-logging
+middleware, so Swagger answers before any line is written. Benign.
+
 ## Keys that are always null
 
-None listed by the contract for this target. Before reporting a null key, check the limitations file.
+None for this target: a null key here is worth a look before it is reported.
 
 ## Request ids and joins
 
@@ -58,9 +67,13 @@ N+1.
 
 ## Bodies and privacy
 
-Request and response bodies are captured on this target. Quote only the field the diagnosis needs.
+Request and response bodies are captured on this target: the backend's request-logging middleware
+logs them in the `Local` environment, which agent-test runs. As of August 2026 that means:
 
-## Limitations file
+- two lines per request, `Request body:` and the response line, which carries status and time;
+- bodies cut at 4096 characters, and multipart, octet-stream, image, video and audio bodies replaced
+  with `[binary/file content omitted]`;
+- the backend redacts tokens, `inviteToken` and `code`, but not names or email addresses, so bodies
+  hold personal data.
 
-`~/playgrounds/iwx-tracer/docs/*-limitations.md`; the log-coverage limitation is `L2` there. Cite
-limitations by name and file path, never by number alone: numbers differ between projects.
+Quote only the field the diagnosis needs.

@@ -1,7 +1,7 @@
 ---
 name: read-backend-trace
 disable-model-invocation: true
-description: Read and diagnose a backend trace recording (per-request journey.json, application.log, OpenTelemetry spans, runtime samples, coverage.json), whether an agent-test session wrote it (traces/<recording-id>/backend/<component>/) or an older standalone tracer run (runs/<timestamp>/). Use when a backend trace folder or an agent-test traced session exists and the question is what the backend did, why a request failed or was slow, or which queries repeat. Picks the project profile (ClubMatch, InspectionWorx, ERIK) from the recording before reading. Not for capturing a trace (test-session), browser recordings (read-browser-trace) or Flutter app runs (read-mobile-trace).
+description: Read and diagnose a backend trace recording (per-request journey.json, application.log, OpenTelemetry spans, runtime samples, coverage.json), written by an agent-test traced session (traces/<recording-id>/backend/<component>/), or an older runs/<timestamp>/ folder in the same format. Use when a backend trace folder or an agent-test traced session exists and the question is what the backend did, why a request failed or was slow, or which queries repeat. Picks the project profile (ClubMatch, InspectionWorx, ERIK) from the recording before reading. Not for capturing a trace (test-session), browser recordings (read-browser-trace) or Flutter app runs (read-mobile-trace).
 ---
 
 <!-- writing-ok: journey -->
@@ -37,7 +37,7 @@ the same question.
 | --- | --- |
 | agent-test project `inspectionworx`, or `meta.json` `target.key` `inspectionworx-api` (command `dotnet`) | [references/projects/inspection-worx.md](references/projects/inspection-worx.md) |
 | agent-test project `clubmatch`, or `meta.json` `target.key` `clubmatch-api` (command `node`) | [references/projects/clubmatch.md](references/projects/clubmatch.md) |
-| ERIK (`erik-platform`, `@erik/api`) | [references/projects/erik.md](references/projects/erik.md): ERIK has no backend tracing yet; the profile says what to read instead |
+| agent-test project `erik`, or `meta.json` `service` `erik-api` (`target.key` `erik`) | [references/projects/erik.md](references/projects/erik.md) |
 
 Read only the profile for this recording. A project with no profile is still readable, because the
 contract is the same: carry on with this file, treat every project-specific absence as unknown rather
@@ -53,9 +53,8 @@ than a finding, and offer afterwards to add a profile (see **Adding a project**)
   `markers.jsonl` (scenario steps marked during the test) and the component folder
   `backend/<component>/`. Final journeys and coverage are written on stop; while recording,
   measurements are pending. Evidence is pruned a week after the session ends.
-- **Standalone tracer runs (older).** `<tracer repo>/runs/<ISO-timestamp>/`, written by the tracer
-  repos each profile names. Same contract. Their own `diagnose` command is read-only and prints
-  coverage, the silence ranking and the repeated-query ranking in one pass.
+- **A recording from before agent-test** (a `runs/<ISO-timestamp>/` folder) follows the same
+  contract and is read the same way. Its database statements may hold real values.
 
 ## 3. Read in this order. Do not skip coverage.
 
@@ -97,9 +96,9 @@ than a finding, and offer afterwards to add a profile (see **Adding a project**)
   otel-logs/         the instrumentation's own diagnostics, for a run with no spans
 ```
 
-`journey.json` and `index.json` are derived from the other files and can be rebuilt (agent-test on
-stop; a tracer repo's `finalize` command). If either disagrees with the files it summarises, the
-files win.
+`journey.json` and `index.json` are derived from the other files: agent-test writes them on stop,
+and `agent-test trace summary` derives the same figures in memory while recording. If either
+disagrees with the files it summarises, the files win.
 
 Each `journey.requests[]` entry: `requestId`, `traceId`, `connectionId`, `method`, `path`,
 `statusCode`, `elapsedMs`, `route`, `startedAt`, `endedAt`, `outcome`
@@ -232,10 +231,10 @@ For any claim about what the backend did, cite this run's own `requestId`.
 ## Guardrails
 
 - Recordings hold real data: database statements (literals redacted by default under agent-test,
-  real values in older standalone runs) and, on some targets, request and response bodies. Quote only
-  what the diagnosis needs. Never paste bodies, statements, tokens or cookies into a doc or chat.
-- Never commit a recording. `runs/` is git-ignored in every tracer repo; agent-test keeps its
-  evidence outside any repo.
+  real values in recordings from before it) and, on some targets, request and response bodies.
+  Quote only what the diagnosis needs. Never paste bodies, statements, tokens or cookies into a doc
+  or chat.
+- Never commit a recording. agent-test keeps its evidence outside any repo.
 - Stay read-only unless a fix is requested.
 - Keep fact and inference apart. "No log line" means nothing was captured, which is usually not the
   same as nothing having happened.

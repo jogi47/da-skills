@@ -1,7 +1,7 @@
 ---
 name: read-mobile-trace
 disable-model-invocation: true
-description: Read and diagnose a Flutter mobile trace recorded on an Android emulator (per-interaction journey.json, taps with widget attribution, before and after screenshots, dart:io API traffic, Flutter logs, errors, frame timings, lifecycle), whether agent-test's traced mobile component wrote it (traces/<recording-id>/mobile/<component>/) or the older standalone emulator tracer did (runs/<timestamp>/). Use when such a folder exists and the question is what the person did, why the app behaved that way, which tap caused a request, or how a call joins the backend's log. Picks the project profile (InspectionWorx, ClubMatch) from the recording before reading.
+description: Read and diagnose a Flutter mobile trace recorded on an Android emulator (per-interaction journey.json, taps with widget attribution, before and after screenshots, dart:io API traffic, Flutter logs, errors, frame timings, lifecycle), written by agent-test's traced mobile component (traces/<recording-id>/mobile/<component>/), or an older runs/<timestamp>/ folder in the same format. Use when such a folder exists and the question is what the person did, why the app behaved that way, which tap caused a request, or how a call joins the backend's log. Picks the project profile (InspectionWorx, ClubMatch; ERIK has no mobile app) from the recording before reading.
 ---
 
 <!-- writing-ok: journey -->
@@ -26,6 +26,7 @@ session manifest names the project (`agent-test traces --env <id> --json`).
 | --- | --- |
 | agent-test project `inspectionworx` (component `mobile`), or the InspectionWorx Flutter app in `session.json` | [references/projects/inspection-worx.md](references/projects/inspection-worx.md) |
 | agent-test project `clubmatch` (component `player`) | [references/projects/clubmatch.md](references/projects/clubmatch.md) |
+| ERIK (`erik-platform`) | [references/projects/erik.md](references/projects/erik.md): ERIK has no mobile app, so there is nothing to read |
 
 Read only the profile for this recording. An app with no profile is still readable: carry on with
 this file, and treat every app-specific absence as unknown.
@@ -38,8 +39,8 @@ this file, and treat every app-specific absence as unknown.
   calls, Flutter errors), then the root `index.json`, any `markers.jsonl` (scenario steps, including
   explicit marks around automated taps) and the component folder. Evidence is pruned a week after the
   session ends.
-- **Standalone emulator tracer (older).** `<tracer repo>/runs/<timestamp>/`; the profile names the
-  repo. Same contract.
+- **A recording from before agent-test** (a `runs/<timestamp>/` folder) follows the same contract
+  and is read the same way.
 
 ## 3. Read in this order. Do not skip coverage.
 

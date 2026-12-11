@@ -9,11 +9,13 @@ never "admin portal".
 
 ## Structured console rows
 
-None known. Run step 3 to check, and add the prefix here if one turns up.
+None of the portal's own. A `[bugsnag]` row is the error reporter's start-up line, not app state.
 
 ## Locators
 
-No naming convention recorded yet. Run step 3 and add it here.
+The sign-in form's fields have ids (`#email`, `#password`), so its locators use `strategy: "id"`. The
+portal's source uses `data-testid` in many components; record the convention here once a recording
+shows it.
 
 ## Caller stacks
 
@@ -22,6 +24,12 @@ the real call site, for example `clubMetricRequest` rather than `commonRequest`.
 
 ## Joins to the backend
 
-The backend returns no `X-Request-Id`, and the portal sends no `traceparent`. Only rung 4 (method,
-path and time window, with `callerFrame`) is available; say so in the report. The backend side:
-`~/.claude/skills/read-backend-trace/SKILL.md` with `references/projects/clubmatch.md`.
+The backend returns no `X-Request-Id`, and the portal's own code sends no `traceparent`.
+
+- **agent-test recording:** rung 2 is exact. The traced browser adds a fresh `traceparent` to each
+  call to the session's API (cross-origin, with no extra preflight), and the backend adopts it. Check
+  `withTraceId` in step 3: it should equal the number of API calls.
+- **Chrome extension recording:** only rung 4 (method, path and time window, with `callerFrame`).
+  Say so in the report.
+
+The backend side: `~/.claude/skills/read-backend-trace/SKILL.md` with `references/projects/clubmatch.md`.
