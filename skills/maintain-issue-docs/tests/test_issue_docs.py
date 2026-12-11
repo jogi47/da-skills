@@ -343,5 +343,58 @@ class LintPrivacyTests(unittest.TestCase):
             f.close()
 
 
+def dated_commit(cwd, when, message='x'):
+    env = {**os.environ, 'GIT_AUTHOR_DATE': when, 'GIT_COMMITTER_DATE': when}
+    subprocess.run(['git', '-C', str(cwd), 'add', '-A'], check=True, capture_output=True)
+    subprocess.run(['git', '-C', str(cwd), 'commit', '-qm', message], check=True, capture_output=True, env=env)
+
+
+class StaleTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self.folder = self.root / 'docs' / 'issues-info-docs'
+        self.folder.mkdir(parents=True)
+        git(self.root, 'init', '-q', '-b', 'main')
+        git(self.root, 'config', 'user.email', 't@example.com')
+        git(self.root, 'config', 'user.name', 't')
+        src = self.root / 'src'
+        src.mkdir()
+        for name in ('Page.tsx', 'Kept.tsx', 'Old.tsx'):
+            (src / name).write_text('one\n')
+        (self.folder / 'README.md').write_text('---\nswept: 2026-12-01\n---\nfunctional-issues-backlog.md\n')
+        (self.folder / 'functional-issues-backlog.md').write_text(FM + HEAD + ''.join([
+            row('FN-001', finding='Counts disagree (`src/Page.tsx:12`)'),
+            row('FN-002', finding='Button stays (`Kept.tsx`)'),
+            row('FN-003', finding='Old form (`src/Old.tsx`)'),
+            row('FN-004', finding='No file named here'),
+        ]))
+        dated_commit(self.root, '2026-12-02T10:00:00')
+        (src / 'Page.tsx').write_text('two\n')
+        (src / 'Old.tsx').unlink()
+        dated_commit(self.root, '2026-12-05T10:00:00', 'feat: one page layout')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_lists_rows_whose_cited_files_changed_or_went_since_the_row(self):
+        out = {r['id']: r for r in idoc.stale(str(self.folder), 'main')}
+        self.assertEqual(out['FN-001']['verdict'], 'recheck')
+        self.assertIn('feat: one page layout', json.dumps(out['FN-001']['paths']))
+        self.assertEqual(out['FN-002']['verdict'], 'unchanged')
+        self.assertEqual(out['FN-002']['paths'][0]['path'], 'src/Kept.tsx')
+        self.assertEqual(out['FN-003']['verdict'], 'recheck')
+        self.assertEqual(out['FN-003']['paths'][0]['state'], 'gone')
+        self.assertEqual(out['FN-004']['verdict'], 'no paths')
+
+    def test_a_row_edited_after_the_change_is_not_listed(self):
+        text = (self.folder / 'functional-issues-backlog.md').read_text()
+        (self.folder / 'functional-issues-backlog.md').write_text(
+            text.replace('Counts disagree', 'Counts still disagree'))
+        dated_commit(self.root, '2026-12-06T10:00:00')
+        out = {r['id']: r for r in idoc.stale(str(self.folder), 'main')}
+        self.assertEqual(out['FN-001']['verdict'], 'unchanged')
+
+
 if __name__ == '__main__':
     unittest.main()

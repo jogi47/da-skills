@@ -11,7 +11,8 @@ types: FN, UX, TL
 
 - **Root:** `~/tappable-repos/erik-platform`, one pnpm monorepo (`apps/api`, `apps/web`, `packages/`).
   Folder: `docs/issues-info-docs/`, tracked in the product repo itself (Azure DevOps `Tappable/ERIK`). Base
-  branch: `origin/dev`; the checkout usually sits on `jp-dev`, so fetch and read `origin/dev`.
+  branch: `origin/jp-dev`, the working branch every fix lands on first (it runs ahead of `dev` until the next
+  pull request), so fetch and read `origin/jp-dev`: `stale <folder> --base origin/jp-dev`.
 - **Types:** UX `UX-`, functional `FN-`, tooling `TL-` (seed data, kept scenarios, the feature map, agent skills,
   agent-test and agent-dev profiles; `project-upkeep` writes most of these rows). Security and access problems are
   functional and always High (the folder's README says so); keep that rule unless the person asks for a security

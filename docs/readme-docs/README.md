@@ -61,6 +61,7 @@ list of open work stays honest and in one place per project.
 | Something is broken and I know where | Fix it: [building-a-change.md](building-a-change.md) |
 | Something is broken and I will not fix it now | Add a row: `/maintain-issue-docs` in Add mode |
 | The product changed a lot this week | `/project-upkeep` |
+| A screen or flow was redesigned | `/maintain-issue-docs` in Check mode: which rows it made obsolete |
 | A release or demo is coming | `/bug-hunt`, then `/maintain-issue-docs`, then `/backlog-worker` |
 | I have an hour for the backlog | `/backlog-worker --batch 3` |
 | Agents keep making the same mistake | `/correct`, or `/trap-hunt` for the wider sweep |

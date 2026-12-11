@@ -27,7 +27,8 @@ the one for the project first. A project with no profile gets one written in the
 | Situation | Mode |
 |---|---|
 | No folder, a folder of loose reports, or backlogs that no longer follow the format | **Build**: create or rebuild the whole folder |
-| Backlogs exist and follow the format | **Sweep**: add the new, delete the done, recheck the rest |
+| Backlogs exist and follow the format | **Sweep**: add the new, delete the done and the obsolete, recheck the rest |
+| "Which rows are still relevant?", or a read-only look before a sweep | **Check**: a verdict per row, no edits |
 | "Add this issue" in the middle of other work | **Add**: one row, by the format, with `next-id` |
 
 ## The script
@@ -44,6 +45,7 @@ It never runs a git write other than `git mv` in `archive`, and never commits.
 | `number <folder> <stage> <PREFIX> [--append]` | Takes the `\| ? \|` rows of a staging file, sorts them High first and gives each the next free ID. Prints them; `--append` adds them to the prefix's backlog and sets its `updated:` date |
 | `archive <folder> <file...>` | Moves reports into `archive/` (`git mv`, or a plain move when untracked) and lists every file in the repo that still names them, so the links can be rewritten |
 | `stats <folder>` | Rows per file, severity and status, for the summary |
+| `stale <folder> --base <ref>` | For each row, the files it cites (in backticks) that changed or were deleted on `<ref>` since the row was last edited or the folder last swept, with the commits. `recheck` rows go first, then rows that cite no file (judge them by area), then `unchanged`. `--repo <dir>` when the code is in another repo: run it once per repo. A shortlist to judge, never a verdict: a changed file may leave the issue as it was |
 | `init <folder> --profile <name>` | Writes the README (title, scope, decision rule from the profile's `init` block, `swept: never`) and empty backlog files for the profile's types. Refuses to overwrite an existing file. `--project <title>` without a profile |
 
 After changing the script, run its tests from this skill's folder: `python3 -m unittest discover -s tests`.
@@ -75,11 +77,15 @@ After changing the script, run its tests from this skill's folder: `python3 -m u
 
 ## Sweep
 
-1. Fetch the repos, `lint`, then `scan <root> --group` (sources since the last sweep).
-2. **Delete the done.** For each row, check the evidence it cites: the PR or commit it names merged to the base
-   branch, the file and line it names changed, the ticket closed (`ado.py show <ids>` for the tickets rows
-   cite). When the fix is merged, delete the row. When the code no longer shows the issue but nothing cites a
-   fix, delete it and say why in the summary. Never mark a row fixed: a done row is a deleted row.
+1. Fetch the repos, `lint`, `scan <root> --group` (sources since the last sweep), and
+   `stale <folder> --base origin/<base>` (rows whose code moved under them).
+2. **Delete the done and the obsolete.** Judge every `recheck` row from `stale`, every row citing no file whose
+   area the base branch's log or the decisions file touched since the last sweep, and every row a source names,
+   by `references/sources.md`, "Judging a row". A fix merged: delete the row. The issue no longer exists
+   because the screen, flow or rule was redesigned, removed or decided against: delete it as obsolete. The
+   issue survives in a new form: rewrite the row against today's code, keeping its ID. Each deletion goes in the
+   summary with the commit, pull request, ticket or decision behind it, so the person can object. Never mark a
+   row fixed: a done row is a deleted row.
 3. **Recheck the rest** that the sweep's sources touch: still happening, wrong type (move it, keeping its ID
    only if the prefix stays the same; otherwise a new ID and a line in the summary), severity changed, two rows
    that are one issue (merge into the older).
@@ -89,6 +95,18 @@ After changing the script, run its tests from this skill's folder: `python3 -m u
    runs").
 5. Set the README's `swept:` date, `lint`, writing checker as in Build, and report: added, deleted (with the
    reason each), moved, rows left Unchecked, sources read and not read.
+
+## Check
+
+Read-only: nothing in the folder changes.
+
+1. Fetch the repos, then `stale <folder> --base origin/<base>`.
+2. Judge the `recheck` rows, and the rows citing no file whose area changed, by `references/sources.md`,
+   "Judging a row". Read the commits `stale` lists and the cited code at the base head.
+3. Report one verdict per row judged, with its evidence (commit, file and line, decision): **obsolete**
+   (delete), **fixed** (delete), **partly** (rewrite: say what is left), **rewrite** (the issue is still
+   there in a new form) or **still open**. Rows left `unchanged` need no reading. A Sweep applies the
+   verdicts once the person agrees.
 
 ## Add
 

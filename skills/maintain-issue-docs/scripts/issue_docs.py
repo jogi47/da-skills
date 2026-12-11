@@ -8,6 +8,7 @@ Commands:
   lint <folder> [--json]                               format and rule checks on every backlog
   next-id <folder> <PREFIX>                            next free number, counting git history
   stats <folder> [--json]                              rows per file, severity and status
+  stale <folder> [--base REF] [--repo DIR] [--json]    rows whose cited files changed or went since the row
   init <folder> --profile NAME [--types FN,UX,...]     write the README and empty backlogs from a profile
   number <folder> <stage> <PREFIX> [--append]          IDs for `| ? |` rows, High first; append to the backlog
   archive <folder> <file...>                           git mv reports into archive/, list files that name them
@@ -443,6 +444,72 @@ def group(found):
     return dict(sorted(out.items()))
 
 
+CODE_SPAN = re.compile(r'`([^`]+)`')
+CITED_PATH = re.compile(r'(?<![\w/])(\.?[\w@-][\w@.-]*(?:/[\w@.-]+)*\.[A-Za-z][A-Za-z0-9]{0,5})(?::\d+)?(?![\w/])')
+
+
+def cited_paths(row):
+    text = ' '.join(v for k, v in row.items() if not k.startswith('_'))
+    out = []
+    for span in CODE_SPAN.findall(text):
+        for m in CITED_PATH.finditer(span):
+            if m.group(1) not in out:
+                out.append(m.group(1))
+    return out
+
+
+def row_edited_at(folder, path, line):
+    """Unix time of the commit that last changed a backlog line; now when the line is not committed."""
+    out = git(folder, 'blame', '--porcelain', '-L', f'{line},{line}', '--', os.path.basename(path))
+    m = re.search(r'^committer-time (\d+)', out, re.M)
+    if not m or out.startswith('0' * 40):
+        return int(dt.datetime.now().timestamp())
+    return int(m.group(1))
+
+
+def stale(folder, base, repo=None):
+    """Rows whose cited files changed or went on `base` after the row was last written or swept."""
+    repo = repo or git(folder, 'rev-parse', '--show-toplevel').strip() or folder
+    swept = last_sweep(folder)
+    swept_ts = int(dt.datetime.combine(swept, dt.time()).timestamp()) if swept else 0
+    tracked = git(repo, 'ls-tree', '-r', '--name-only', base).splitlines()
+    present = set(tracked)
+    by_name = {}
+    for p in tracked:
+        by_name.setdefault(os.path.basename(p), []).append(p)
+    out = []
+    for path in backlog_files(folder):
+        for row in parse_backlog(path)['rows']:
+            since = max(swept_ts, row_edited_at(folder, path, row['_line']))
+            found = []
+            for cited in cited_paths(row):
+                full = cited
+                if full not in present and '/' not in full and len(by_name.get(full, [])) == 1:
+                    full = by_name[full][0]
+                if full in present:
+                    log = git(repo, 'log', '--format=%h\t%ct\t%cs\t%s', base, '--', full)
+                    commits = [c.split('\t') for c in log.splitlines()]
+                    after = [f'{h} {d} {s}' for h, t, d, s in commits if int(t) > since]
+                    found.append({'path': full, 'state': 'changed' if after else 'unchanged', 'commits': after})
+                elif git(repo, 'log', '-1', '--format=%h', base, '--', full).strip():
+                    last = git(repo, 'log', '-1', '--format=%h %cs %s', base, '--', full).strip()
+                    found.append({'path': full, 'state': 'gone', 'commits': [last]})
+                else:
+                    found.append({'path': full, 'state': 'not in repo', 'commits': []})
+            states = {f['state'] for f in found}
+            if states & {'changed', 'gone'}:
+                verdict = 'recheck'
+            elif 'unchanged' in states:
+                verdict = 'unchanged'
+            else:
+                verdict = 'no paths'
+            out.append({'id': row.get('ID', ''), 'file': os.path.basename(path), 'verdict': verdict,
+                        'since': dt.datetime.fromtimestamp(since).date().isoformat(), 'paths': found})
+    order = {'recheck': 0, 'no paths': 1, 'unchanged': 2}
+    out.sort(key=lambda r: order[r['verdict']])
+    return out
+
+
 # --- number and archive ------------------------------------------------------------------------------
 
 SEV_ORDER = {'High': 0, 'Medium': 1, 'Low': 2}
@@ -649,6 +716,11 @@ def main(argv=None):
     s = sub.add_parser('stats')
     s.add_argument('folder')
     s.add_argument('--json', action='store_true')
+    s = sub.add_parser('stale')
+    s.add_argument('folder')
+    s.add_argument('--base', default='HEAD', help='the ref rows are judged against, e.g. origin/dev')
+    s.add_argument('--repo', help='the code repo, when it is not the one holding the folder')
+    s.add_argument('--json', action='store_true')
     s = sub.add_parser('init')
     s.add_argument('folder')
     s.add_argument('--profile', help='a profile name (clubmatch, erik, inspection-worx) or a path')
@@ -707,6 +779,24 @@ def main(argv=None):
                 status = ', '.join(f'{k} {v}' for k, v in sorted(x['status'].items()))
                 print(f'{name}: {x["rows"]} ({sev}; {status})')
             print(f'total: {st["total"]}')
+        return 0
+    if a.cmd == 'stale':
+        rows = stale(a.folder, a.base, a.repo)
+        if a.json:
+            print(json.dumps(rows, indent=2))
+            return 0
+        for r in rows:
+            print(f'{r["verdict"]:<9}  {r["id"]}  (row or sweep {r["since"]})')
+            for p in r['paths']:
+                if p['state'] == 'unchanged':
+                    continue
+                print(f'             {p["state"]:<11} {p["path"]}')
+                for c in p['commits'][:5]:
+                    print(f'                         {c}')
+        counts = {}
+        for r in rows:
+            counts[r['verdict']] = counts.get(r['verdict'], 0) + 1
+        print(', '.join(f'{k} {v}' for k, v in counts.items()))
         return 0
     if a.cmd == 'number':
         for r in number(a.folder, a.stage, a.prefix.rstrip('-').upper(), append=a.append):

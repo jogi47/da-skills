@@ -57,16 +57,29 @@ For each candidate, in order:
 
 1. **Already in a backlog?** Search by area, file and key words. Merge into the existing row and add the new
    source, rather than adding a second row.
-2. **Fixed?** Read what the source cites. A pull request or commit merged to the base branch that names the
+2. **Still relevant?** A row goes stale without being fixed when the thing it describes changes under it.
+   Read the commits `stale` lists for the row, the cited code at the base head, and the decisions file. The
+   row is **obsolete**, and is deleted, when:
+   - the screen, flow, route, job or rule it describes was redesigned, replaced or removed, so the steps in
+     Finding no longer lead to the issue (a layout change took away the counts that disagreed);
+   - the decision or requirement behind it was withdrawn or changed, so what the row asks for is no longer
+     wanted;
+   - its Fix wanted aims at code or a feature that no longer exists, and the problem it fixed went with it.
+
+   A redesign that only moved the problem (the counts still disagree, now in the side panel) is not obsolete:
+   rewrite Finding and Fix wanted against today's code and keep the ID. When only a browser can tell (a layout,
+   a phone width), keep the row as Unchecked and say what to look at on which screen. A redesign that did part
+   of the fix wanted makes the row Partly: say what is left.
+3. **Fixed?** Read what the source cites. A pull request or commit merged to the base branch that names the
    issue: fixed. The `file:line` now reads differently in the way the fix would: fixed. Use
    `git log -S'<snippet>' origin/<base> -- <file>` and `git log --grep '<ticket or id>' origin/<base>`.
-3. **Still in the code?** Read the cited code at the base branch head (`git show origin/<base>:<file>`). When
+4. **Still in the code?** Read the cited code at the base branch head (`git show origin/<base>:<file>`). When
    the defect is visible there, the row is Open and Checked names that commit.
-4. **Not checkable from code** (a setting, a third-party account, a timing issue, a layout only a browser
+5. **Not checkable from code** (a setting, a third-party account, a timing issue, a layout only a browser
    shows): keep it, status Unchecked, and say what to run or look at to confirm.
 
-A row deleted because the code changed with no fix cited goes in the summary with the commit that changed it,
-so the person can object.
+A row deleted as obsolete, or because the code changed with no fix cited, goes in the summary with the commit or
+decision that changed it, so the person can object.
 
 ## Reading sources safely
 

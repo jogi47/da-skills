@@ -44,7 +44,7 @@ A trap is never copied into a backlog, and a broken behaviour is never registere
 | `/project-upkeep` | weekly or on a schedule, after merges | fixes anything, or edits an existing row |
 | `/bug-hunt` | before a release or demo, after a large feature | fixes or finds causes; it reports what a person sees |
 | `/trap-hunt` | monthly, when agents repeat a mistake, `diff` before a PR | registers a hit it has not read and judged |
-| `/maintain-issue-docs` | right after a bug hunt, before sprint planning, when a session ends with unfixed issues | runs the app or tests; it judges rows from code and git |
+| `/maintain-issue-docs` | right after a bug hunt, before sprint planning, when a session ends with unfixed issues, and after a redesign (Check mode lists the rows it made obsolete) | runs the app or tests; it judges rows from code and git |
 | `/backlog-worker` | whenever there is time to fix things | finds new work; anything new it sees is logged, not fixed |
 
 ## The order backlog-worker follows
