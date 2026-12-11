@@ -22,6 +22,22 @@ Mined from about 4,300 `az` calls in past Clubmatch and Inspection Worx sessions
 | `Identity ... has not been materialized`, or `az rest` 401 | the AAD login is another tenant | use `az boards`, `az repos`, `az devops invoke` only |
 | `A description for a pull request must not exceed 4000 characters` | long `az repos pr create --description` | keep the body under 4,000 characters; link the plan or page for the rest |
 | Python traceback parsing `show` output (`NoneType`, `KeyError`) | ad-hoc parsers on fields a type does not carry | `ado.py show`, or `.get()` on every field |
+| Runs still in progress missing from `az pipelines runs list --top N`, read as "no pipeline started" | the default order puts unfinished runs after finished ones | `--query-order QueueTimeDesc --branch refs/heads/<branch>`, then filter on `sourceVersion` (the commit) |
+
+## Reading a failed CI run on a pull request
+
+```sh
+az repos pr policy list --org "<org-url>" --id <pr-id> -o json    # Build policy: context.buildId, error preview
+az devops invoke --org "<org-url>" --area build --resource timeline \
+  --route-parameters project="<project>" buildId=<build-id> --api-version 7.1 \
+  --query "records[?result=='failed'].{name:name,log:log.id,issue:issues[0].message}" -o json
+az devops invoke --org "<org-url>" --area build --resource logs \
+  --route-parameters project="<project>" buildId=<build-id> logId=<log-id> --api-version 7.1 \
+  --accept-media-type text/plain --out-file <scratchpad>/log.txt
+grep -nE '\[FAIL\]|Failed!|##\[error\]' <scratchpad>/log.txt
+```
+
+A push to the pull request's source branch reruns its CI without a manual queue.
 
 `dev.azure.com/Tappable` and `tappable.visualstudio.com` are the same organisation: either works for
 both projects. Ticket links shown to people still follow the profile.

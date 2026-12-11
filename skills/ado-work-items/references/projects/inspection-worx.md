@@ -88,6 +88,9 @@ az repos pr create --org https://tappable.visualstudio.com --project "Inspection
   --description "$(cat <body file>)"
 ```
 
+End the body with `Generated with [Claude Code](https://claude.com/claude-code)`, without the robot emoji:
+the writing checker fails on any emoji.
+
 Field names go through `fields."System.X"` in `--query`; custom fields are `fields."Custom.X"`. Run one
 `--expand all` first to see what a ticket type actually carries.
 

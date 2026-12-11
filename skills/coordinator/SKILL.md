@@ -310,7 +310,9 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
     any end-to-end check the repo has) and reports the SHA it tested;
   - a fresh reviewer does the one final whole-branch review (section 6).
   Failures go to the child that owns the files. After its fix merges, the next gate reads only the delta,
-  run by the same gate checks child.
+  run by the same gate checks child. While the gate checks child runs in the integration worktree, merge
+  nothing into it: a merge mid-run leaves its results spread over several heads. Hold fixes until it
+  reports, then merge them and run the delta gate.
   Before landing or opening the PR, read the final review file itself, not its note: each should-fix
   finding goes to a fix round, or to the follow-up list with the user's OK.
   The plan's `Ran` line names the gate run and its SHA.
