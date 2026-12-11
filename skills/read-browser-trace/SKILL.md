@@ -14,7 +14,7 @@ The file shapes below hold for every recording. What a particular app does (stru
 against the recording itself. A convention the site lacks is a property of the site, not a fault in
 the recording.
 
-Recorder schema of record: `/Users/jogimac/playgrounds/chrome-spy/chrome-api-call-recorder/README.md`.
+Recorder schema of record: `/Users/jogimac/tappable-repos/agent-test/docs/reference/browser-recording-format.md`.
 
 ## 1. Find the project, then load its profile
 
@@ -150,7 +150,7 @@ abandoned.
    reader tool summarises a session and validates schema v2, v1 `.jsonl` and older `.txt`:
 
    ```bash
-   node /Users/jogimac/playgrounds/chrome-spy/chrome-api-call-recorder/tools/read-recording.mjs <session>
+   node /Users/jogimac/tappable-repos/agent-test/integrations/tracing/browser/read-recording.mjs <session>
    ```
 
    It prints `correlation` counts, `distinctCallerFrames`, async-stack availability,
