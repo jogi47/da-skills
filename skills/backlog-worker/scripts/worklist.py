@@ -25,7 +25,8 @@ ROUTES = [
     (re.compile(r"agent-test", re.I), "agent-test"),
     (re.compile(r"agent-dev", re.I), "agent-dev"),
     (re.compile(r"seed|scenario|ledger|\bcli\b|cmx|iwx|pnpm ex|runner|fixture", re.I), "maintain-cli-tools"),
-    (re.compile(r"feature map|map entry|\bskill\b", re.I), "feature-map"),
+    (re.compile(r"feature map|map entry", re.I), "feature-map"),
+    (re.compile(r"\bskills?\b", re.I), "maintain-verification-skill-advanced"),
 ]
 
 

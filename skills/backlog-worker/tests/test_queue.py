@@ -134,12 +134,14 @@ class QueueTest(unittest.TestCase):
         self.backlog("tooling-issues-backlog.md", NINE,
                      "| TL-001 | High | Seed data | api | No seed module makes a cancelled audit. | x | Open | c | s |",
                      "| TL-002 | High | Feature map | workspace | The entry is stale. | x | Open | c | s |",
-                     "| TL-003 | High | agent-dev | agent-dev | No project file. | x | Open | c | s |")
+                     "| TL-003 | High | agent-dev | agent-dev | No project file. | x | Open | c | s |",
+                     "| TL-004 | High | Run skill | workspace | The skill names a port that is gone. | x | Open | c | s |")
         self.backlog("functional-issues-backlog.md", NINE, "| FN-001 | High | a | api | f | x | Open | c | s |")
         self.register({"id": "T1", "severity": "high", "status": "open"})
         routes = {i["id"]: i["route"] for i in run("queue", str(self.ws))["queue"]}
         self.assertEqual(routes, {"TL-001": "maintain-cli-tools", "TL-002": "feature-map",
-                                  "TL-003": "agent-dev", "FN-001": "product-fix", "T1": "trap-hunt"})
+                                  "TL-003": "agent-dev", "TL-004": "maintain-verification-skill-advanced",
+                                  "FN-001": "product-fix", "T1": "trap-hunt"})
 
     def test_claim_marks_a_trap_planned_and_release_puts_it_back(self):
         self.register({"id": "T1", "severity": "high", "status": "open"}, {"id": "T2", "severity": "low", "status": "open"})

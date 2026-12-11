@@ -7,9 +7,9 @@ disable-model-invocation: true
 # Maintain CLI tools
 
 A project's seed tool builds the data a check needs. Its verification tool drives the running API and proves what comes
-back. Both go stale quietly: the product grows a route, a state or a role, and nothing fails until someone needs it.
-This skill is the upkeep loop. It measures what the tool does not cover, fills the gaps in small proven batches, and
-keeps the skills that describe the tool true.
+back. Both fall behind without any error: the product grows a route, a state or a role, and nothing fails until
+someone needs it. This skill measures what the tool does not cover, fills the gaps in small proven batches, and keeps
+the skills that describe the tool true.
 
 It keeps the **tools**. Its sibling `maintain-verification-skill-advanced` (`~/.claude/skills/maintain-verification-skill-advanced/SKILL.md`) keeps the rest of the suite: the verification
 skills and the feature map (and calls this skill for the tool layer).
@@ -64,8 +64,9 @@ lacks one the pass needs, add it to the manifest after reading the tool's docs, 
    standing run, even where the run skill lets everyday checks change standing data.
 2. **Measure (read-only).** Run each `gap_report` and `inventory` command, and read each `gap_sources` entry. Write the
    result to a scratch queue, one row per gap: what, where it was found, risk, size. Start the queue from the open
-   rows in the project's tooling backlog (`docs/issues-info-docs/tooling-issues-backlog.md`) whose Source names
-   `project-upkeep`: that pass found them from the recent changes and logged them without fixing. Typical sources:
+   rows in the project's tooling backlog (`docs/issues-info-docs/tooling-issues-backlog.md`) that name
+   `project-upkeep`: that pass found them from the recent changes and logged them without fixing. A row this pass
+   closes is deleted in the commit that carries its fix. Typical sources:
    - Seed tool: modules and profiles; states or logins the feature map or its entries say are "not seeded" or
      "unreachable: needs ..."; scenarios skipped because they need seeded data; fixtures a check had to build by hand.
    - Runner tool (the session launcher, such as agent-test; one repo shared by several projects): the project's
@@ -79,11 +80,11 @@ lacks one the pass needs, add it to the manifest after reading the tool's docs, 
      name a route the contract no longer has; the "not covered" lines in the feature entries; what a recent diff can
      touch (the tool's impact command).
    Stale references found while measuring are gaps too, but read the scenario before "fixing" one: a reference to a
-   removed route can be deliberate (a scenario that proves the old route now answers 404), and a documentation page is
-   not an API route. Fix only what is truly stale; list the deliberate ones as such.
+   removed route can be on purpose (a scenario that proves the old route now answers 404), and a documentation page is
+   not an API route. Fix only what is stale; list the intended ones as such.
 
    Run only the commands whose `needs` are available. If a source cannot run (it needs an API, a database or Docker),
-   do not skip it silently: bring up the throwaway world it needs, or mark the source **unmeasured** in the report. A
+   do not skip it without saying so: bring up the throwaway world it needs, or mark the source **unmeasured** in the report. A
    pass with an unmeasured source cannot end `clean`.
 3. **Pick the batch.** Highest risk first: money, sign-in and permissions, deletion, data that crosses users or clubs.
    Rank with the manifest's `risk_hints` (route and file fragments per risk class), because a ledger gives every gap
@@ -124,7 +125,7 @@ lacks one the pass needs, add it to the manifest after reading the tool's docs, 
 7. **Ship or stop.** For `changed`, follow the manifest's `ship` rules: one branch and one reviewed change per tool,
    re-reading every changed file first, with the plan's todos ticked and its review section filled in. The branch may
    be committed and pushed under the project's own rules; opening the pull request is the user's go-ahead unless the
-   request named it. For `clean` or `blocked`, no change. Report honestly: gaps closed, gaps left
+   request named it. For `clean` or `blocked`, no change. Report: gaps closed, gaps left
    (with why), scenarios or checks skipped and the reason, defects found and where each is recorded. If feature entries
    name anything that changed, end by pointing at `maintain-verification-skill-advanced`.
 

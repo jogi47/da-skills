@@ -1,12 +1,12 @@
 ---
 name: trap-hunt
-description: Find and fix the traps in a project - code, pipelines and docs that lead a coding agent (or a new starter) to a wrong change, hidden technical debt, gotchas and needless complexity - whether they are written down somewhere or not. Runs a standard-library scanner over every repo in the project (silent catches, env fallbacks to other environments, soft CI gates, magic status codes, drifted copies, misspelt and duplicate names, giant files, dead config keys, docs that contradict code), keeps one register of confirmed traps and a baseline whose counts only go down, and fixes each trap at the highest level it can (architecture, type, check, test, note last) in the repo that owns it. Use when asked to audit a repo or workspace for traps, gotchas, tech debt or agent safety; when agents keep making the same mistake; before a PR to check a branch adds no new trap (`diff`); and when setting up a new project for it (`init`). One global skill; each project keeps only its data in docs/traps/.
+description: Find and fix the traps in a project - code, pipelines and docs that lead a coding agent (or a new starter) to a wrong change, hidden technical debt, gotchas and needless complexity - whether they are written down somewhere or not. Runs a standard-library scanner over every repo in the project (catches that swallow errors, env fallbacks to other environments, soft CI gates, magic status codes, drifted copies, misspelt and duplicate names, giant files, dead config keys, docs that contradict code), keeps one register of confirmed traps and a baseline whose counts only go down, and fixes each trap at the highest level it can (architecture, type, check, test, note last) in the repo that owns it. Use when asked to audit a repo or workspace for traps, gotchas, tech debt or agent safety; when agents keep making the same mistake; before a PR to check a branch adds no new trap (`diff`); and when setting up a new project for it (`init`). One global skill; each project keeps only its data in docs/traps/.
 disable-model-invocation: true
 ---
 
 # Trap hunt
 
-A trap is anything in a project that makes the locally obvious change wrong: a helper with six drifted copies, a status code that means different things in two enums, a pipeline step that cannot fail, a doc that says the opposite of the code, an env var that silently falls back to another environment. Agents fall into traps because they see a few files, copy the nearest example and trust what is written. This skill finds traps, records them in one place, and removes them so the next contributor cannot fall in.
+A trap is anything in a project that makes the locally obvious change wrong: a helper with six drifted copies, a status code that means different things in two enums, a pipeline step that cannot fail, a doc that says the opposite of the code, an env var that falls back to another environment without a warning. Agents fall into traps because they see a few files, copy the nearest example and trust what is written. This skill finds traps, records them in one place, and removes them so the next contributor cannot fall in.
 
 The skill is project-neutral. Everything project-specific lives in the project's `docs/traps/`:
 
@@ -39,7 +39,7 @@ A detector hit is a lead, not a trap. Only a hit you have read and judged harmfu
 
 1. `init`, then edit `config.json`: base branch per repo (the branch PRs target), excludes for generated code, catalogues, seed data and fixtures, the files where the project already documents traps (`documented`), and `fix_route` from the project's own rules (where agent rules live, where plans go, which skills or commands prove a fix, where security findings may be written).
 2. `census`. Read a sample of each detector's hits with `show`. Where a built-in detector is noisy for this project, add an exclude or put its id in `disable`; never loosen a detector to make a count look better.
-3. Harvest what is already written: the project's trap docs, feature notes, rule files, memory notes, past corrections. Each becomes a register entry with `documented_in` filled and `enforcer` set honestly (`doc` when only prose stands behind it).
+3. Harvest what is already written: the project's trap docs, feature notes, rule files, memory notes, past corrections. Each becomes a register entry with `documented_in` filled and `enforcer` set to what really stands behind it (`doc` when only prose does).
 4. Sweep for what is not written: one read-only agent per repo or repo group, briefed with [references/sweep-brief.md](references/sweep-brief.md). Confirm each finding against the code before it goes in the register.
 5. Add project detectors for the confirmed traps a regex can find (`custom`), folders that should stay in step (`twins`), and doc statements that must equal a value in code (`claims`). Prove each one: `show` must list the known instance and nothing silly.
 6. `register --check`, then `ratchet --init`. From now on `scan` fails only on new hits.
@@ -59,7 +59,7 @@ A detector hit is a lead, not a trap. Only a hit you have read and judged harmfu
 5. **Fix in the owning repo**, under that repo's rules as `fix_route` names them: a plan doc where the project puts plans when the fix spans files or changes behaviour, a failing test first (`tdd`, manual), and proof at the layer the change runs in with the project's verify skills. A gate the repo needs in CI goes into that repo as its own test or lint, with no reference to the scanner or the workspace; the scanner stays the cross-repo view. Prefer the smallest fix that removes the trap; do not refactor around it.
 6. **Ratchet and record.** `ratchet` to lock the lower count, set the entry to `fixed` with its new `enforcer`, and update the project's trap doc or rule file when what an agent must know has changed.
 
-`backlog-worker` (manual: `~/.claude/skills/backlog-worker/SKILL.md`) also fixes open entries, in one order with the project's issue backlogs, using steps 4 to 6 above. It claims an entry by setting it to `planned` first; never pick up a `planned` entry here.
+`backlog-worker` (manual: `~/.claude/skills/backlog-worker/SKILL.md`) also fixes open entries, in one order with the project's issue backlogs, using steps 4 to 6 above. It claims an entry by setting it to `planned` first; never pick up a `planned` entry here. Traps stay in the register and are never copied into a backlog.
 
 ## Rules
 
@@ -73,7 +73,7 @@ A detector hit is a lead, not a trap. Only a hit you have read and judged harmfu
 
 ## Before a PR
 
-Run `diff` for the project. Every hit on an added line is either fixed, or explained in the PR as deliberate. When the project has a closeout or pre-PR checklist, add `trap_hunt.py diff` to it rather than relying on memory.
+Run `diff` for the project. Every hit on an added line is either fixed, or explained in the PR with the reason it stays. When the project has a closeout or pre-PR checklist, add `trap_hunt.py diff` to it rather than relying on memory.
 
 ## Related skills
 
@@ -83,4 +83,3 @@ Skills marked manual cannot be loaded with the Skill tool: read `~/.claude/skill
 - `correct` (manual): turn a mistake agents keep repeating into a guard; mines transcripts.
 - `codebase-design` (manual), `improve-codebase-architecture` (manual): when the fix is deepening a module.
 - `tdd` (manual), `principle-prove-it-works`, `principle-fix-root-causes` (manual): how the fix itself is made and proved.
-- `backlog-worker` (manual): works open traps and issue backlog rows in one priority order. Traps stay in the register and are never copied into a backlog.

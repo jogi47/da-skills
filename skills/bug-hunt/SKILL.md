@@ -79,11 +79,11 @@ smallest one (start command, logins, surfaces) before going further.
 ## 2a. Driving tools per surface
 
 The project's verification skill has the detail; this is the default each brief names. Tool names are
-Claude's, in brackets; a child on another harness uses whatever its harness calls the same thing.
+Claude's, in brackets; a child on another host (T3 Code, for example) uses whatever that host calls the same thing.
 
 | Surface | Tool | Screenshot | Sharing rule |
 |---|---|---|---|
-| Web (portals, admin consoles, websites) | The harness's in-app browser (`mcp__Claude_Browser__*`), never the user's own browser, an extension or a script | The browser tool's screenshot, copied from its saved file into `shots/` | Each child works in its own tab. Children signed in as different roles need separate hosts (an isolated session's per-runner URLs) or run one after another |
+| Web (portals, admin consoles, websites) | The host app's built-in browser (`mcp__Claude_Browser__*`), never the user's own browser, an extension or a script | The browser tool's screenshot, copied from its saved file into `shots/` | Each child works in its own tab. Children signed in as different roles need separate hosts (an isolated session's per-runner URLs) or run one after another |
 | iOS app | The iOS Simulator tool (`mcp__Claude_Code_iOS_Simulator__control`) on the simulator the brief names | The simulator tool's `screenshot` action, saved into `shots/` | One child per simulator at a time |
 | Android app | `adb -s <serial>` through the shell, on the emulator the brief names (`ssh <worker> adb ...` for a worker Mac) | `adb -s <serial> exec-out screencap -p > shots/<name>.png` | One child per emulator at a time; other projects' agents may share it, so check it is free first |
 | API and stored data (second view only) | The project's API or database tool on the local stack (for example `cmx`) | Quote the response in `evidence` | Lead's confirmation step; never instead of the screen |

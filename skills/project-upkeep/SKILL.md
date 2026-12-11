@@ -59,8 +59,9 @@ workspace's git-ignored `tmp/`), never the system temp folder.
 4. **Judge.** Go through [references/layers.md](references/layers.md) layer by layer, using the delta to choose what to
    read. For each mechanical finding, confirm it before keeping it: a path the reference checker could not find may be
    relative to a folder it did not try. Turn what the reports say into findings (an entry with commits after its
-   `verified` date, a route in the delta that no kept scenario reaches). Read the changed product files for bugs and
-   traps, and log one only with a `file:line` and a way to see it; a hunch is not a row. Add each confirmed gap to
+   `verified` date, a route in the delta that no kept scenario reaches). Read the changed product files for bugs, and
+   log one only with a `file:line` and a way to see it; a hunch is not a row. A trap (code that would lead the next
+   change wrong) is never a row: name it in the report for trap-hunt's register. Add each confirmed gap to
    `findings.json` in the same shape, with a stable `key` (so the next pass recognises it) and the backlog prefix from
    the routing table in `maintain-issue-docs/references/backlog-format.md`. Delete the leads you rejected and list
    them in the report.
@@ -85,23 +86,15 @@ workspace's git-ignored `tmp/`), never the system temp folder.
 
 ## Who fixes the rows
 
-Rows carry `project-upkeep` and their key in the Source column. `backlog-worker`
-(`~/.claude/skills/backlog-worker/SKILL.md`) works them, tooling rows before most others, and routes each to its
-owner:
-
-| Row is about | Fixed with |
-|---|---|
-| seed modules, kept scenarios, the CLI tools, the runner's integration | `maintain-cli-tools` |
-| the feature map, the backend, run and product skills | `maintain-verification-skill-advanced` and the map's audit pass |
-| agent-test's project profile or scenarios | agent-test's own rules, in its repository |
-| agent-dev's project file | agent-dev's own rules (`agent-dev-maintain`) |
-| a product bug or debt | the project's normal fix flow, or `dev-run` |
-| a row that is now fixed | `maintain-issue-docs` removes it on its next sweep |
+Rows carry `project-upkeep` and their key in the Source column (where a backlog has none, at the end of Finding).
+`backlog-worker` (`~/.claude/skills/backlog-worker/SKILL.md`) works them in its priority order and sends each to the
+skill that owns that kind of fix; its step 5 holds the routes. The skill that fixes a row deletes it in the commit
+that carries the fix. A row whose gap closed some other way is deleted by `maintain-issue-docs` on its next sweep.
 
 ## Report
 
-One block per layer in [references/layers.md](references/layers.md): rows added (ID and one line each), leads dropped
-and why, commands not run (`unmeasured`, and why). Then the repositories read with their commit ranges, the backlog
+One block per layer in [references/layers.md](references/layers.md): rows added (ID and one line each), traps named
+for trap-hunt, leads dropped and why, commands not run (`unmeasured`, and why). Then the repositories read with their commit ranges, the backlog
 files changed and whether they were committed, and anything started and stopped. Say plainly that nothing was fixed.
 
 ## Hard rules

@@ -40,28 +40,27 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `defuddle` | Installed (both) | yes | yes | yes | no (manual) |
 | `dev-progress-page` | Installed (both) | yes | yes | yes | yes |
 | `diagnosing-bugs` | Installed (both) | yes | yes | yes | no (manual) |
-| `fast-feedback-loop` | Installed (both) | yes | yes | yes | no (manual) |
 | `doc-tidy` | Installed (both) | yes | yes | yes | no (manual) |
+| `fast-feedback-loop` | Installed (both) | yes | yes | yes | no (manual) |
 | `grilling` | Installed (both) | yes | yes | yes | no (manual) |
 | `handoff` | Installed (both) | yes | yes | yes | no (manual) |
 | `handoff-new-session` | Installed (both) | yes | yes | yes | no (manual) |
 | `how` | Installed (both) | yes | yes | yes | no (manual) |
 | `improve-codebase-architecture` | Installed (both) | yes | yes | yes | no (manual) |
-| `writing-standard` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup-video` | Installed (both) | yes | yes | yes | no (manual) |
 | `linkedin-post` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-cli-tools` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-formal-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-issue-docs` | Installed (both) | yes | yes | yes | no (manual) |
-| `project-manual` | Installed (both) | yes | yes | yes | no (manual) |
-| `project-upkeep` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
 | `orchestrate` | Installed (both) | yes | yes | yes | no (manual) |
 | `plan-work` | Installed (both) | yes | yes | yes | yes |
 | `principle-fix-root-causes` | Installed (both) | yes | yes | yes | no (manual) |
 | `principle-prove-it-works` | Installed (both) | yes | yes | yes | yes |
 | `principle-test-behavior-not-implementation` | Installed (both) | yes | yes | yes | no (manual) |
+| `project-manual` | Installed (both) | yes | yes | yes | no (manual) |
+| `project-upkeep` | Installed (both) | yes | yes | yes | no (manual) |
 | `read-backend-trace` | Installed (both) | yes | yes | yes | no (manual) |
 | `read-browser-trace` | Installed (both) | yes | yes | yes | no (manual) |
 | `read-mobile-trace` | Installed (both) | yes | yes | yes | no (manual) |
@@ -84,6 +83,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `video-context-transcriber` | Installed (both) | yes | yes | yes | no (manual) |
 | `why` | Installed (both) | yes | yes | yes | no (manual) |
 | `wizard` | Installed (both) | yes | yes | yes | no (manual) |
+| `writing-standard` | Installed (both) | yes | yes | yes | no (manual) |
 
 ## Retired (11)
 

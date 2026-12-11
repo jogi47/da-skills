@@ -65,9 +65,10 @@ product bug written by an earlier author is a claim until you reproduce it: say 
    the suite's own workspace files (manifest, map, suite skills) are earlier passes waiting for the user: build on them.
 1. **Suite health, read-only.** Commands from a tool's manifest entry run from its `run_from` folder; the map's commands
    run from the workspace root.
-   - Read the open rows in the project's tooling backlog (`docs/issues-info-docs/tooling-issues-backlog.md`) whose
-     Source names `project-upkeep`. That pass reads what changed since its last run and logs each gap it finds in the
-     map, the suite skills, agent-test and agent-dev without fixing it; its rows are this pass's first leads.
+   - Read the open rows in the project's tooling backlog (`docs/issues-info-docs/tooling-issues-backlog.md`) that
+     name `project-upkeep`. That pass reads what changed since its last run and logs each gap it finds in the
+     map, the suite skills, agent-test and agent-dev without fixing it; its rows are this pass's first leads. A row
+     this pass closes is deleted in the commit that carries its fix.
    - Run the manifest checker with the manifest's path, the map's `suite.feature_map.check` and `.tests`, and each tool's
      `health` command. Run only what the session may run: a command whose `needs` (server, container, database, build)
      is not available is reported **not run**, never as passing, and the layer it guards cannot be `clean`.
@@ -143,7 +144,7 @@ product bug written by an earlier author is a claim until you reproduce it: say 
    A Trap that is only a caution (a quirk, a limit) is not re-tested unless its text names a check; read it and move on.
 5. **Product skill.** The live pass of step 4 is its exercise: launch, login, drive, evidence and clean-up are used on
    every entry. A failure in launch, login or driving that is not the product's fault is drift in `verify-product-e2e` (or
-   its references): fix it, re-drive the step, and carry on. A surface the harness cannot reach (no in-app browser, no
+   its references): fix it, re-drive the step, and carry on. A surface the host app cannot reach (no in-app browser, no
    emulator) is *unreachable* with that prerequisite, never verified another way. Pick and start the stack only through the
    run skill: take the row its decision table gives (say which), and follow its rules for busy ports, a second API, data
    the standing database lacks, and stopping. Where the run skill does not cover a case, follow the project's rule files

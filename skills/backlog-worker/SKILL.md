@@ -49,12 +49,14 @@ setting, not code.
 
 ## Pass
 
-1. **Locate and read.** Find the workspace (the folder holding `docs/issues-info-docs/` and `docs/traps/`). Read the
+1. **Locate and read.** Find the workspace (the folder holding the issues folder and `docs/traps/`). Read the
    project's rule files and `fix_route` in `docs/traps/config.json`: it says where plans go, how a fix is proved, and
    where a security finding may be written. Fetch each repository the item names.
 2. **Queue.** Run `worklist.py queue <workspace>`. Show the top five with tier and route before starting.
 3. **Confirm the item is real before any fix.** A quick check, minutes not an investigation, that shows the
-   problem happening today at the base the project uses. Read the row or entry and the code it cites, then see it:
+   problem happening today at the base the project uses. Read the row or entry and the code it cites, then see it.
+   A row's bug hunt run (`bug-hunt:<topic>#BUG-003`) is in `tmp/keep/bug-hunt/<topic>/` of the main checkout or
+   workspace, never in a worktree; it is the full record, and the row is its summary.
 
    | Item | Seen when |
    |---|---|
@@ -78,7 +80,8 @@ setting, not code.
    |---|---|
    | `maintain-cli-tools` | `~/.claude/skills/maintain-cli-tools/SKILL.md`, limited to this one gap |
    | `feature-map` | the project's feature map skill and its audit pass for the one entry, with a live drive of each step it changes |
-   | `agent-test`, `agent-dev` | that repository's own rules; the change is its project file or integration |
+   | `maintain-verification-skill-advanced` | `~/.claude/skills/maintain-verification-skill-advanced/SKILL.md` for the backend, run or product skill the row names, limited to this one gap |
+   | `agent-test`, `agent-dev` | that repository's own rules (agent-dev: `agent-dev-maintain`); the change is its project file or integration |
    | `trap-hunt` | the fix ladder in `~/.claude/skills/trap-hunt/SKILL.md` (architecture, type, check, test, note last), then `ratchet` and the register entry set to `fixed` with its new `enforcer` |
    | `product-fix`, `tooling` | the project's own flow: a plan where `fix_route.plans` says (`plan-work`), a failing test first (`~/.claude/skills/tdd/SKILL.md`), the fix, and proof with the project's verify skills |
 
@@ -110,5 +113,3 @@ Unchecked, Blocked and environment items.
 - Never weaken a test, an assertion, a detector or a baseline to close an item.
 - Never close an item without its proof, and never in a commit apart from its fix.
 - Never start a fix on an item step 3 did not see happen.
-- A row's bug hunt run (`bug-hunt:<topic>#BUG-003`) is in `tmp/keep/bug-hunt/<topic>/` of the main checkout or
-  workspace, not in a worktree: read it there. It is the full record; the row is its summary.
