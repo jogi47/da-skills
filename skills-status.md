@@ -18,7 +18,7 @@ retired and archived skill is manual, so none can load by itself if it is ever l
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`
 lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 
-## Installed (58)
+## Installed (59)
 
 | Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
 | --- | --- | --- | --- | --- | --- |
@@ -47,8 +47,6 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `handoff-new-session` | Installed (both) | yes | yes | yes | no (manual) |
 | `how` | Installed (both) | yes | yes | yes | no (manual) |
 | `improve-codebase-architecture` | Installed (both) | yes | yes | yes | no (manual) |
-| `inspect-backend-trace` | Installed (both) | yes | yes | yes | yes |
-| `inspect-slidetrace` | Installed (both) | yes | yes | yes | yes |
 | `writing-standard` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup-video` | Installed (both) | yes | yes | yes | no (manual) |
@@ -64,6 +62,9 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `principle-fix-root-causes` | Installed (both) | yes | yes | yes | no (manual) |
 | `principle-prove-it-works` | Installed (both) | yes | yes | yes | yes |
 | `principle-test-behavior-not-implementation` | Installed (both) | yes | yes | yes | no (manual) |
+| `read-backend-trace` | Installed (both) | yes | yes | yes | no (manual) |
+| `read-browser-trace` | Installed (both) | yes | yes | yes | no (manual) |
+| `read-mobile-trace` | Installed (both) | yes | yes | yes | no (manual) |
 | `reflect` | Installed (both) | yes | yes | yes | no (manual) |
 | `release-pack` | Installed (both) | yes | yes | yes | no (manual) |
 | `security-audit` | Installed (both) | yes | yes | yes | yes |

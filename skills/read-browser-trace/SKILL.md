@@ -1,9 +1,10 @@
 ---
-name: inspect-slidetrace
-description: Read and diagnose a SlideTrace browser recording (session.json, timeline, interactions with locators, console logs, captured Fetch/XHR calls with caller stacks and request ids, screenshots, performance, storage snapshots), whether agent-test's traced browser wrote it (traces/<recording-id>/browser/<component>/) or the Chrome extension did (<session-start>_<session-id>/). Use when such a folder exists and the question is what happened on screen, which click caused a request, why the UI behaved as it did, how to join a request to the backend's log, or whether a fix was live. Picks the project profile (ClubMatch, InspectionWorx, ERIK) from the recording before reading. Not for backend recordings (inspect-backend-trace) or Flutter app runs (inspect-iwx-mobile-trace).
+name: read-browser-trace
+disable-model-invocation: true
+description: Read and diagnose a SlideTrace browser recording (session.json, timeline, interactions with locators, console logs, captured Fetch/XHR calls with caller stacks and request ids, screenshots, performance, storage snapshots), whether agent-test's traced browser wrote it (traces/<recording-id>/browser/<component>/) or the Chrome extension did (<session-start>_<session-id>/). Use when such a folder exists and the question is what happened on screen, which click caused a request, why the UI behaved as it did, how to join a request to the backend's log, or whether a fix was live. Picks the project profile (ClubMatch, InspectionWorx, ERIK) from the recording before reading. Not for backend recordings (read-backend-trace) or Flutter app runs (read-mobile-trace).
 ---
 
-# Inspect SlideTrace
+# Read browser trace
 
 Reconstruct the session from timestamps and raw evidence before diagnosing code.
 
@@ -166,7 +167,7 @@ abandoned.
 8. **Joining a request to the backend's own record of it.** Take the first rung this recording
    supports and say which one you used. The profile says which rungs the site can reach.
    1. **`correlation.xRequestId`**: the backend's `X-Request-Id`. Exact. Look it up in a backend
-      recording (`inspect-backend-trace`) or the backend's own log.
+      recording (read `~/.claude/skills/read-backend-trace/SKILL.md`) or the backend's own log.
    2. **`correlation.traceId`**: the caller's `traceparent`. Exact against the backend's APM and
       span `traceId`.
    3. **The site's structured console row** carrying a request id, matched to the call by URL,

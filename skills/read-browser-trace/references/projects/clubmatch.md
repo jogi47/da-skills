@@ -24,4 +24,4 @@ the real call site, for example `clubMetricRequest` rather than `commonRequest`.
 
 The backend returns no `X-Request-Id`, and the portal sends no `traceparent`. Only rung 4 (method,
 path and time window, with `callerFrame`) is available; say so in the report. The backend side:
-`inspect-backend-trace` with its ClubMatch profile.
+`~/.claude/skills/read-backend-trace/SKILL.md` with `references/projects/clubmatch.md`.

@@ -29,4 +29,4 @@ that is missing its test id.
   method and timestamp first.
 - `traceId`, where present, joins to Application Insights (`app-insights-kql` skill in
   inspection-worx-space).
-- The backend side: `inspect-backend-trace` with its InspectionWorx profile.
+- The backend side: `~/.claude/skills/read-backend-trace/SKILL.md` with `references/projects/inspection-worx.md`.

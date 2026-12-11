@@ -31,4 +31,4 @@ The web app has no `data-testid` attributes (none in `apps/web/src` on 11 Decemb
   set. A failed call's `[erik]` console row also carries it (rung 3).
 - No `traceparent` is sent.
 - Look the id up in the API log: `pnpm ex world logs`, filtered on `requestId`. The backend side has
-  no trace recording; `inspect-backend-trace`'s ERIK profile says what to read instead.
+  no trace recording; `~/.claude/skills/read-backend-trace/references/projects/erik.md` says what to read instead.

@@ -39,5 +39,5 @@ signals have no equivalent: count database calls only from code reading or a dat
   matches `^[A-Za-z0-9._-]{8,64}$`; otherwise it makes 12 random hex characters
   (`apps/api/src/logging/http-logging.ts`).
 - Browser recordings of the ERIK web app carry it as `correlation.xRequestId`, so the join to the API
-  log is exact (see `inspect-slidetrace`'s ERIK profile).
+  log is exact (see `~/.claude/skills/read-browser-trace/references/projects/erik.md`).
 - No `traceparent` is sent or read.

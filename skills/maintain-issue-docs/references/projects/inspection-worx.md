@@ -21,7 +21,7 @@ types: FN, UX, SEC, ENV, TL, TD
 - **Tickets:** Azure DevOps project Inspection Worx; read states with `ado.py show <ids...>` (profile
   `inspection-worx`). Placement and wording questions often wait on Mark: a row citing one is Blocked until the
   ticket shows his answer.
-- **Extra sources:** tracer run folders the `inspect-backend-trace` and `inspect-iwx-mobile-trace` skills
+- **Extra sources:** tracer run folders the manual `read-backend-trace` (`~/.claude/skills/read-backend-trace/SKILL.md`) and `read-mobile-trace` skills
   produce, only the findings they wrote; `docs/readme-docs/veridate-local-traps.md` lists tooling mistakes,
   which are not issues unless still unfixed. Large Vitest and test logs: read the failure summary only.
 - **Writing check:** `check_writing.py --product veridate`. The Dart and .NET analyzer keep their names: add
