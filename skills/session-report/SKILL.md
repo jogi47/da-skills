@@ -97,7 +97,8 @@ Format and every field: `references/report-format.md`. The essentials:
   never run is `not-verified`; asked for or started but not built is `not-done`. Do not round up.
 - Work with no effect users see (tooling, docs, tests, refactors, plans) goes in `other`, one line
   each. Anything unfinished, parked, failing or waiting on someone goes in `open`.
-- If the user's workspace has a writing-rules skill (for example `writing-standard`), follow it
+- If the user's workspace has a writing-rules skill (for example `~/.claude/skills/writing-standard/SKILL.md`; read the file, since
+  it is manual and the Skill tool cannot load it), follow it
   for every sentence on the page.
 
 **Second run in the same chain** (`report.json` exists): read it, then bring it up to date with the
@@ -112,7 +113,7 @@ python3 <this skill>/scripts/render.py <report folder>
 
 It validates `report.json` (fields, statuses, every screenshot id) and writes `index.html` next to it,
 loading shots from `shots/` by relative path. Fix every error it prints and run it again. If a
-writing checker exists (for example `writing-standard/scripts/check_writing.py`), run it on
+writing checker exists (for example `~/.claude/skills/writing-standard/scripts/check_writing.py`), run it on
 `index.html`, fix what it finds in `report.json` and render again.
 
 ## 6. Reply

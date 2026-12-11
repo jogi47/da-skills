@@ -117,7 +117,7 @@ Then:
 1. Write `report.md` with the sections in `references/report-format.md`: scope, method, summary table,
    what is already in good shape, findings, paths worth a deeper pass, reproduction commands, limits.
 2. Render with `scripts/render_report.py <report.md>`, which writes a self-contained HTML beside it.
-3. Run the `writing-standard` checker on the Markdown if that skill is installed, and fix what it
+3. Run `~/.claude/skills/writing-standard/scripts/check_writing.py` on the Markdown if it exists, and fix what it
    flags.
 4. Open the HTML and look at it before handing it over.
 5. Give the user the counts by severity, the two or three findings that matter, what was not tested,

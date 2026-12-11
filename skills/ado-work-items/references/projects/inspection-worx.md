@@ -127,7 +127,7 @@ user which file to add by editing the comment. Screenshots are client data: scra
 
 The reader is Mark or Mike. Write as `SKILL.md` "How ticket text sounds" describes, and also:
 
-- Wording follows `writing-standard`: UK spelling, no em-dashes, "the mobile app" or "the web
+- Wording follows `~/.claude/skills/writing-standard/SKILL.md`: UK spelling, no em-dashes, "the mobile app" or "the web
   portal", never "the app" on its own.
 - Endpoint paths are fine in a comment; repo file paths, branch names, commit SHAs, secrets and test
   credentials are not.

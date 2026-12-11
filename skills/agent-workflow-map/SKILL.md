@@ -10,7 +10,7 @@ argument-hint: "Optional: create, update or check (blank = create if the page is
 One page per project: `docs/manuals/<project>-agent-workflow.html`, beside the developer and product manuals
 (`project-manual` skill). The reader is the person who set the rules and wants to know how the agent will behave,
 and later agents that need the same picture. Diagrams first; text only where a fact is worth knowing. Every word
-follows `writing-standard`: load it before writing and run its checker before calling the page done.
+follows `~/.claude/skills/writing-standard/SKILL.md`: read the file before writing (the Skill tool cannot load it) and run its checker before calling the page done.
 
 The finished example to match in tone, layout and depth:
 `~/tappable-repos/clubmatch-workspace/docs/manuals/clubmatch-agent-workflow.html`.

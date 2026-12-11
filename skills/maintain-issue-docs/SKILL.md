@@ -65,7 +65,7 @@ After changing the script, run its tests from this skill's folder: `python3 -m u
    `number --append` for each. Move the old loose reports with `archive`, then rewrite each link it lists.
    Links inside archived reports are left as they are.
 5. **Prove** with `lint` (clean), the project's doc tests if it has them, and the writing checker:
-   `python3 <writing-standard>/scripts/check_writing.py [--product <name>] <folder>/*.md`, with the product
+   `python3 ~/.claude/skills/writing-standard/scripts/check_writing.py [--product <name>] <folder>/*.md`, with the product
    the profile names. HARD and CUT findings are fixed by rewording; a tool's own name (the Dart analyzer) is
    kept and allowed with `<!-- writing-ok: analyzer -->` on the line after the frontmatter. LOOK findings may
    stay. Then set the README's `swept:` to today.
@@ -107,7 +107,8 @@ Find the right file by the routing rule, stage the row with a `?` ID and `number
   ticket unless the person asks, and never security rows.
 - **No personal data.** Names of club or school members, emails, phone numbers and payment identifiers never
   go in a row: use the role and a record id.
-- **Wording** follows the `writing-standard` skill; run its checker before finishing.
+- **Wording** follows `~/.claude/skills/writing-standard/SKILL.md` (read the file; the Skill tool cannot
+  load it); run its checker before finishing.
 - **Committing** follows the project's rules (a workspace whose history belongs to the person: leave it
   uncommitted and ask). Stage only the issues folder and the files whose links you rewrote, never other
   changes in the tree.

@@ -116,7 +116,8 @@ Anything written onto a ticket (a comment, a reply, a description or repro steps
 asked for) sounds like one teammate messaging another: plain, friendly, to the point, the way you would
 type it in Slack to someone you work with every day. Write it, then reread it as the person receiving
 it. If it sounds like a form letter, a support script or a legal disclaimer, rewrite it. The wording
-rules are the `writing-standard` skill (team register, plus the product's own words); run its checker
+rules are in `~/.claude/skills/writing-standard/SKILL.md` (read the file; team register, plus the
+product's own words); run its checker
 on the draft before showing it.
 
 What that means in practice:

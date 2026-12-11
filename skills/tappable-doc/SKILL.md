@@ -24,7 +24,8 @@ Everything else about wording lives in `writing-standard`, and this skill does n
 
 ## 1. Read these first, every time
 
-1. The `writing-standard` skill: every word in the document follows it, and its checker runs in
+1. The writing standard, `~/.claude/skills/writing-standard/SKILL.md` (a manual skill: read the
+   file; the Skill tool cannot load it). Every word in the document follows it, and its checker runs in
    the build. Client documents use its client register; internal ones its team register.
 2. **Document-only wording rules,** on top of the standard:
    - **No negative point the facts don't support.** Every problem, risk, delay or criticism in

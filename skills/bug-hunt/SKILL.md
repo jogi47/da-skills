@@ -207,7 +207,7 @@ Then give each confirmed bug its final id (`BUG-001` onwards, ordered by severit
 2. Render: `python3 <this skill>/scripts/render_report.py <run folder>`. It validates the file (and
    refuses fix or cause fields), then writes `bug-report.md` and `bug-report.html`. The HTML is one
    self-contained file with every screenshot embedded, so it can be shared as it is.
-3. If the `writing-standard` skill is installed, run its checker on both files and fix the
+3. If `~/.claude/skills/writing-standard/` exists, run its `scripts/check_writing.py` on both files and fix the
    wording it flags.
 4. Open the HTML and look at it (the browser pane or a screenshot) before handing it over. If the
    browser pane refuses the local file, take the screenshot with headless Chrome

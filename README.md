@@ -86,8 +86,8 @@ Tools and diagnostics (manual):
 - [timesheet-report](skills/timesheet-report/SKILL.md): type `/timesheet-report 17 Nov` and it writes a timesheet entry of what the user worked on that day, grouped by project and worded as the user's own work for their employer. A standard-library script lists the day's Claude Code prompts per project and session; the skill turns them into plain-English bullets with no AI or tool talk.
 - [client-page](skills/client-page/SKILL.md): host an HTML page on your own Cloudflare site at a private link, with optional anonymous saved answers.
 - [slack-digest](skills/slack-digest/SKILL.md): read channel history with an existing token; private user maps stay outside the repo.
-- [inspect-backend-trace](skills/inspect-backend-trace/SKILL.md): read backend tracer run directories (iwx-tracer, clubmatch-tracer and forks).
-- [inspect-slidetrace](skills/inspect-slidetrace/SKILL.md): read SlideTrace browser recording folders.
+- [inspect-backend-trace](skills/inspect-backend-trace/SKILL.md): read backend trace recordings from agent-test or the older standalone tracers, with a profile per project (ClubMatch, InspectionWorx, ERIK).
+- [inspect-slidetrace](skills/inspect-slidetrace/SKILL.md): read SlideTrace browser recordings from agent-test or the Chrome extension, with a profile per project (ClubMatch, InspectionWorx, ERIK).
 - [defuddle](skills/defuddle/SKILL.md): extract clean Markdown from web pages with the Defuddle CLI.
 - [video-context-transcriber](skills/video-context-transcriber/SKILL.md): turn local video or audio into transcript and frame context bundles.
 - [wizard](skills/wizard/SKILL.md): generate an interactive bash wizard for steps only a human can do.

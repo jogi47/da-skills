@@ -9,8 +9,8 @@ A progress page tells the team, QA and the client contact what each ticket now d
 where it is (built, merged, on Dev, waiting). Use the target project's tickets, environments and build names.
 If the project already has earlier sprint or release pages, read the newest one before building a new page.
 
-Every word on the page follows the `writing-standard` skill. Load it before writing text, and run
-its checker before every publish.
+Every word on the page follows the writing standard. Read `~/.claude/skills/writing-standard/SKILL.md`
+before writing text (it is a manual skill, so the Skill tool cannot load it), and run its checker before every publish.
 
 ## The layout, and why
 
@@ -107,7 +107,7 @@ once it is deployed.
 
 ## Publishing
 
-1. Load `writing-standard`, then run its checker and fix every HARD finding:
+1. Read `~/.claude/skills/writing-standard/SKILL.md` if not read yet, then run its checker and fix every HARD finding:
    `python3 ../writing-standard/scripts/check_writing.py page.html`.
 2. Check the structure: as many `<article` as `</article>`, and as many `<details` as `</details>`.
 3. Inspect it with available browser or rendering tools at phone and desktop widths, with one panel opened.

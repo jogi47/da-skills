@@ -62,4 +62,4 @@ Work in batches by area, one triage and one go-ahead each, rather than one huge 
 
 - `trap-hunt`: docs that contradict the code by value (doc claims) live there; when doc-tidy finds a fact worth guarding, suggest a trap-hunt claim instead of keeping a second copy.
 - `consolidate-memory`: memory files are out of scope here.
-- `writing-standard` or the project's writing rules: wording of any status or edit you write.
+- `writing-standard` (manual: read `~/.claude/skills/writing-standard/SKILL.md`) or the project's writing rules: wording of any status or edit you write.

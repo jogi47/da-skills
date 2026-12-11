@@ -47,9 +47,9 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `handoff-new-session` | Installed (both) | yes | yes | yes | no (manual) |
 | `how` | Installed (both) | yes | yes | yes | no (manual) |
 | `improve-codebase-architecture` | Installed (both) | yes | yes | yes | no (manual) |
-| `inspect-backend-trace` | Installed (both) | yes | yes | yes | no (manual) |
-| `inspect-slidetrace` | Installed (both) | yes | yes | yes | no (manual) |
-| `writing-standard` | Installed (both) | yes | yes | yes | yes |
+| `inspect-backend-trace` | Installed (both) | yes | yes | yes | yes |
+| `inspect-slidetrace` | Installed (both) | yes | yes | yes | yes |
+| `writing-standard` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup` | Installed (both) | yes | yes | yes | no (manual) |
 | `ketchup-video` | Installed (both) | yes | yes | yes | no (manual) |
 | `linkedin-post` | Installed (both) | yes | yes | yes | no (manual) |

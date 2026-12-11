@@ -101,7 +101,7 @@ Lead with the overall score and one sentence on where the repository is stronges
 
 Reply in chat by default, in the user's chat style. When the user asks for a file, or passes `save`,
 write the report to `docs/audits/agent-trust-<YYYY-MM-DD>.md` in the target repository (or the path
-they name) in plain prose, following the `writing-standard` skill when it is installed.
+they name) in plain prose, following `~/.claude/skills/writing-standard/SKILL.md` (read the file) when it exists.
 
 ### 6. Compare with an earlier rating
 

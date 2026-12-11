@@ -25,7 +25,7 @@ own and the Skill tool refuses them. This map is what brings them into a plan: a
 | `principle-fix-root-causes` (manual) | A bug-fix plan | Fix the first place the system went wrong; a guard is a fix only for a legitimate state. |
 | `diagnosing-bugs` (manual) | A bug-fix plan whose cause is not known yet | Reproduce, form hypotheses, test them one at a time before fixing. |
 | `code-comments` | A step that writes code, at commit time | No comment unless it says why; run the checker on the change. |
-| `writing-standard` | A step writes a doc, an explainer, a message a person sees, or PR text | Plain wording, UK spelling, no banned words; run the checker. |
+| `writing-standard` (manual) | A step writes a doc, an explainer, a message a person sees, or PR text | Plain wording, UK spelling, no banned words. Read `~/.claude/skills/writing-standard/SKILL.md` and run `scripts/check_writing.py`. |
 
 ## Proof and hand-off
 
