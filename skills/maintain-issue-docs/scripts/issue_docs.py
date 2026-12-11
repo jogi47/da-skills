@@ -2,7 +2,9 @@
 """Helper for a project's known-issues folder (docs/issues-info-docs).
 
 Commands:
-  scan <root> [--all] [--since D] [--group] [--json]   candidate sources newer than the last sweep
+  scan <root> [--all] [--since D] [--group] [--json]   candidate sources newer than the last sweep, and every
+                                                       bug hunt run not yet marked, whatever its date
+  mark-run <run> BUG-001=FN-031 BUG-002="reason" ...   record a bug hunt run as taken in (swept.json)
   lint <folder> [--json]                               format and rule checks on every backlog
   next-id <folder> <PREFIX>                            next free number, counting git history
   stats <folder> [--json]                              rows per file, severity and status
@@ -342,7 +344,11 @@ def scan(root, since=None):
 
     def add(path, kind, count=None):
         d = mdate(path)
-        if since and d < since:
+        if kind == 'bug hunt':
+            # A run is read until it is marked, however old: editing a backlog moves the sweep date past it.
+            if os.path.exists(os.path.join(os.path.dirname(path), SWEPT_MARK)):
+                return
+        elif since and d < since:
             return
         if kind != 'bug hunt' and NOISE_NAME.search(os.path.basename(path)):
             return
@@ -400,6 +406,32 @@ def scan(root, since=None):
                 add(path, 'plan with open items', n)
     found.sort(key=lambda x: (x['date'], x['path']), reverse=True)
     return found
+
+
+SWEPT_MARK = 'swept.json'
+
+
+def run_bug_ids(run):
+    with open(os.path.join(run, 'bugs.json'), encoding='utf-8') as f:
+        data = json.load(f)
+    bugs = data.get('bugs', []) if isinstance(data, dict) else data
+    return [str(b.get('id')) for b in bugs]
+
+
+def mark_run(run, outcomes):
+    """Record that a bug hunt run was taken in: each bug's row ID, or why it has none."""
+    ids = run_bug_ids(run)
+    missing = [i for i in ids if i not in outcomes]
+    unknown = [i for i in outcomes if i not in ids]
+    if missing:
+        raise SystemExit(f'not marked: every bug needs a row ID or a reason; missing {", ".join(missing)}')
+    if unknown:
+        raise SystemExit(f'not marked: {run} has no {", ".join(unknown)}')
+    path = os.path.join(run, SWEPT_MARK)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'date': dt.date.today().isoformat(), 'bugs': {i: outcomes[i] for i in ids}}, f, indent=2)
+        f.write('\n')
+    return path
 
 
 def group(found):
@@ -605,6 +637,9 @@ def main(argv=None):
     s = sub.add_parser('archive')
     s.add_argument('folder')
     s.add_argument('files', nargs='+')
+    s = sub.add_parser('mark-run')
+    s.add_argument('run')
+    s.add_argument('outcomes', nargs='+', help='BUG-001=FN-031 or BUG-002="duplicate of FN-031"')
     s = sub.add_parser('lint')
     s.add_argument('folder')
     s.add_argument('--json', action='store_true')
@@ -639,6 +674,15 @@ def main(argv=None):
             print(f'sources since {since or "the start"}: {len(found)}')
             for x in found:
                 print(f'  {x["date"]}  {x["kind"]:<30} {x["issue_lines"]:>4}  {x["path"]}')
+        return 0
+    if a.cmd == 'mark-run':
+        outcomes = {}
+        for item in a.outcomes:
+            bug, sep, outcome = item.partition('=')
+            if not sep or not outcome.strip():
+                raise SystemExit(f'give each bug as <id>=<row ID or reason>: {item}')
+            outcomes[bug.strip()] = outcome.strip()
+        print('wrote ' + mark_run(a.run, outcomes))
         return 0
     if a.cmd == 'lint':
         problems = lint(a.folder)

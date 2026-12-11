@@ -1,5 +1,6 @@
 """Tests for scripts/issue_docs.py. Run from the skill folder: python3 -m unittest discover -s tests"""
 import io
+import json
 import os
 import subprocess
 import sys
@@ -160,6 +161,66 @@ class ScanTests(unittest.TestCase):
                              'loose report in issues folder')
             self.assertIn('docs/implementation-plans/p.md', found)
             self.assertNotIn('docs/issues-info-docs/functional-issues-backlog.md', found)
+        finally:
+            f.close()
+
+
+class BugHuntRunTests(unittest.TestCase):
+    def run_folder(self, root, topic, ids, days_old=0):
+        run = root / 'tmp' / 'keep' / 'bug-hunt' / topic
+        run.mkdir(parents=True)
+        bugs = run / 'bugs.json'
+        bugs.write_text(json.dumps({'bugs': [{'id': i} for i in ids]}))
+        if days_old:
+            past = time.time() - days_old * 86400
+            os.utime(bugs, (past, past))
+        return run
+
+    def test_a_run_not_yet_taken_in_is_listed_whatever_its_date(self):
+        f = Folder([row('FN-001')])
+        try:
+            old = self.run_folder(f.root, 'old', ['bug-001'], days_old=400)
+            since = idoc.last_sweep(str(f.path))
+            found = {x['path'] for x in idoc.scan(str(f.root), since)}
+            self.assertIn('tmp/keep/bug-hunt/old/bugs.json', found)
+            idoc.mark_run(str(old), {'bug-001': 'FN-001'})
+            found = {x['path'] for x in idoc.scan(str(f.root), None)}
+            self.assertNotIn('tmp/keep/bug-hunt/old/bugs.json', found)
+        finally:
+            f.close()
+
+    def test_mark_run_records_each_bug_and_refuses_a_partial_list(self):
+        f = Folder([row('FN-001')])
+        try:
+            run = self.run_folder(f.root, 'dec', ['bug-001', 'bug-002'])
+            with self.assertRaisesRegex(SystemExit, 'bug-002'):
+                idoc.mark_run(str(run), {'bug-001': 'FN-001'})
+            self.assertFalse((run / 'swept.json').exists())
+            idoc.mark_run(str(run), {'bug-001': 'FN-001', 'bug-002': 'not reproduced on dev'})
+            data = json.loads((run / 'swept.json').read_text())
+            self.assertEqual(data['bugs'], {'bug-001': 'FN-001', 'bug-002': 'not reproduced on dev'})
+            self.assertRegex(data['date'], r'^\d{4}-\d{2}-\d{2}$')
+        finally:
+            f.close()
+
+    def test_mark_run_refuses_an_id_the_run_does_not_have(self):
+        f = Folder([row('FN-001')])
+        try:
+            run = self.run_folder(f.root, 'dec', ['bug-001'])
+            with self.assertRaisesRegex(SystemExit, 'bug-009'):
+                idoc.mark_run(str(run), {'bug-001': 'FN-001', 'bug-009': 'FN-002'})
+        finally:
+            f.close()
+
+    def test_mark_run_from_the_command_line(self):
+        f = Folder([row('FN-001')])
+        try:
+            run = self.run_folder(f.root, 'dec', ['bug-001', 'bug-002'])
+            with redirect_stdout(io.StringIO()):
+                code = idoc.main(['mark-run', str(run), 'bug-001=FN-001', 'bug-002=duplicate of FN-001'])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads((run / 'swept.json').read_text())['bugs']['bug-002'],
+                             'duplicate of FN-001')
         finally:
             f.close()
 

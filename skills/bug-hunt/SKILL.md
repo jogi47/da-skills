@@ -218,6 +218,10 @@ Then give each confirmed bug its final id (`BUG-001` onwards, ordered by severit
 6. Stop the children you started once the report is written, and any server or session you started,
    as the run skill says. Say what you left running.
 
+What happens next is not this skill's: a `maintain-issue-docs` sweep turns each bug into a backlog row that
+cites `bug-hunt:<topic>#BUG-003`, leaves the run in place and marks it taken in with `swept.json`;
+`backlog-worker` reads the run's record and screenshots before fixing a row. Never move or edit a run folder.
+
 ## What is where
 
 - `hosts/desktop.md`, `hosts/t3.md`: tools, child settings and isolation per host.

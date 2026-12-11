@@ -19,6 +19,8 @@ types: FN, UX, TL
 - **Columns:** ID, Severity, Area, Finding, Fix wanted, Status, Source (read the backlog's header before
   writing; the profile follows the file).
 - **Repo column:** not used (one repo); name the app (`apps/web`, `apps/api`) inside Finding.
+- **Source:** the backlogs have no Source column, so a row's source goes at the end of Finding in brackets,
+  for example `(bug-hunt:today-features-2026-12-09#BUG-003)`.
 - **Glossary for Area:** `GLOSSARY.md` at the repo root.
 - **Decisions:** product decisions in `docs/requirements/decisions.md`; a decision needed from the client
   (Juniper) marks the row Blocked and adds the question to `docs/requirements/open-questions.md`.

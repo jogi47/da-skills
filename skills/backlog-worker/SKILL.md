@@ -53,10 +53,23 @@ setting, not code.
    project's rule files and `fix_route` in `docs/traps/config.json`: it says where plans go, how a fix is proved, and
    where a security finding may be written. Fetch each repository the item names.
 2. **Queue.** Run `worklist.py queue <workspace>`. Show the top five with tier and route before starting.
-3. **Check the item is still real and still a fix.** Read the row or entry and the code it cites at the base the
-   project uses. If it no longer happens, do not fix anything: delete the row (or set the trap to `fixed`, naming the
-   commit that fixed it) in its own commit, and take the next item. If its "Fix wanted" is a choice someone has to
-   make, change its status to `Blocked: <whose decision>` and take the next item.
+3. **Confirm the item is real before any fix.** A quick check, minutes not an investigation, that shows the
+   problem happening today at the base the project uses. Read the row or entry and the code it cites, then see it:
+
+   | Item | Seen when |
+   |---|---|
+   | a row from a bug hunt (`evidence` in the list) | its screenshots and record match the screen today: the `steps` repeated as the same `role`, in the stack the project's run skill gives for a check |
+   | another FN, UX or SEC row | its "how to see it" steps, or one call or screen through the project's verify skill, show it; or a test written for it fails for the stated reason |
+   | a TL row | the check that names the gap still reports it (the route still pending in the ledger, the map check still failing, the profile file still missing) |
+   | a trap | the cited file and line still hold the pattern, and its detector still counts it (`trap_hunt.py census`) |
+   | a TD row | the code it cites still has the shape it describes |
+
+   - **Seen:** carry on. The check becomes the failing check of the fix, and its result goes in the report.
+   - **Gone, and the code shows why:** fix nothing. Delete the row (or set the trap to `fixed`) in its own
+     commit, naming the commit that fixed it, and take the next item.
+   - **Not seen, cause unclear:** fix nothing. Set the status to `Unchecked: not reproduced <date>, <what was
+     tried>` so `maintain-issue-docs` judges it, and take the next item.
+   - **The fix is a choice someone has to make:** set `Blocked: <whose decision>` and take the next item.
 4. **Claim.** For a trap, `worklist.py claim <workspace> <id>` sets it to `planned`, so trap-hunt does not pick it up
    at the same time. If the fix fails, `claim <workspace> <id> --release` puts it back.
 5. **Fix through its owner** (the `route` the list gives is a hint; read the item to confirm it):
@@ -71,8 +84,8 @@ setting, not code.
 
    Work in the place the project's rules say: a worktree for ERIK and for every product repo, never the main
    checkout.
-6. **Prove** at the layer the fix runs in, as `fix_route.verify` lists, and re-run the item's own "how to see it"
-   steps: they must now show the fixed behaviour.
+6. **Prove** at the layer the fix runs in, as `fix_route.verify` lists, and re-run the step 3 check: it must now
+   show the fixed behaviour. For a bug hunt row, repeat its steps and compare the screen with its screenshots.
 7. **Close in the same commit.** Delete the backlog row (or set the trap to `fixed`) in the commit that carries the
    fix, run `issue_docs.py lint` (`~/.claude/skills/maintain-issue-docs/scripts/issue_docs.py`) or
    `trap_hunt.py register --check`, and commit and push under the project's rules. For ERIK, land the branch on
@@ -82,7 +95,7 @@ setting, not code.
 
 ## Report
 
-For each item worked: its ID, what changed (files, commit, branch), the proof, and the item's new state (deleted,
+For each item worked: its ID, how it was confirmed (step 3), what changed (files, commit, branch), the proof, and the item's new state (deleted,
 fixed, Blocked with whose decision, or left open with what was tried). Then the next five in the list, and counts of
 Unchecked, Blocked and environment items.
 
@@ -96,3 +109,6 @@ Unchecked, Blocked and environment items.
   other vendor can read.
 - Never weaken a test, an assertion, a detector or a baseline to close an item.
 - Never close an item without its proof, and never in a commit apart from its fix.
+- Never start a fix on an item step 3 did not see happen.
+- A row's bug hunt run (`bug-hunt:<topic>#BUG-003`) is in `tmp/keep/bug-hunt/<topic>/` of the main checkout or
+  workspace, not in a worktree: read it there. It is the full record; the row is its summary.

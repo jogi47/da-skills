@@ -6,7 +6,7 @@
 
 | Source | Where | What to take |
 |---|---|---|
-| Bug hunt runs | `tmp/keep/bug-hunt/<topic>/bugs.json` and `bug-report.md` | Every confirmed bug; severity maps Blocker and Major to High, Minor to Medium, Cosmetic to Low |
+| Bug hunt runs | `tmp/keep/bug-hunt/<topic>/bugs.json` and `bug-report.md`; every run without `swept.json`, whatever its date | Every confirmed bug; severity maps Blocker and Major to High, Minor to Medium, Cosmetic to Low. See "Bug hunt runs" below |
 | Session reports | `tmp/keep/session-report/*/` | "Not done", "left", "found", "follow-up" items |
 | Task notes | `tmp/tasks/<topic>/*.md`: reviews, gate files, tester runs, checklists, findings | Defects a reviewer or tester saw that the task did not fix |
 | Coordinator and skill ledgers | `tmp/skills/<skill>/` | Findings a child reported that never became a fix |
@@ -18,8 +18,27 @@
 | Upkeep rows | rows already in the backlogs whose Source names `project-upkeep` | Nothing to copy: that pass writes its rows straight into the backlogs through `number --append`. Judge them like any other row, and delete one when its gap is closed (the entry, module, scenario or profile now exists) |
 | Ticket backlogs | only if the profile names a query | Bugs not yet in a row; cite the ticket, do not copy client wording at length |
 
-A `tmp/` source is read and then forgotten: copy what the row needs. When the whole report is worth keeping
-(a bug hunt with screenshots), move it into `archive/<date>-<topic>/` and cite that.
+A `tmp/` source is read and then forgotten: copy what the row needs. When a text report is worth keeping (a
+review, an audit), move it into `archive/<date>-<topic>/` and cite that.
+
+### Bug hunt runs
+
+A run stays where `/bug-hunt` wrote it, in `tmp/keep/bug-hunt/<topic>/`, which is never cleaned. It is never
+moved into `archive/` or committed: the report stays local, and its screenshots are large. The run is the full
+record of each bug (steps, role, expected, actual, screenshots); a row is its summary.
+
+1. Recheck each bug against the code at the base branch, as for any source. One row per bug still happening;
+   bugs with one cause on screen become one row listing each place.
+2. The row cites the run by name, never by path: `bug-hunt:<topic>#BUG-003` (several bugs:
+   `bug-hunt:<topic>#BUG-003,BUG-007`). It goes in the Source column, or at the end of Finding where the backlog
+   has none. `backlog-worker` resolves the name to the run folder and its screenshots.
+3. Finding says what goes wrong for whom, then the steps, expected and actual in one or two sentences, so the
+   row can be acted on without the run (agent-dev, another machine).
+4. After numbering, mark the run as taken in, naming every bug in it with its row ID or the reason it has none
+   (not reproduced on the current code, duplicate of a row, already fixed):
+   `issue_docs.py mark-run tmp/keep/bug-hunt/<topic> BUG-001=FN-031 BUG-002="duplicate of FN-031"`. It writes
+   `swept.json` in the run folder and refuses a list that leaves a bug out, so a run is read once and never
+   half. `scan` lists every run without it, however old.
 
 Not issues: feature requests nobody has agreed, questions already answered, a test that failed once for a
 reason the report explains, an issue in a third party the project cannot change (unless it needs a setting

@@ -88,6 +88,42 @@ class QueueTest(unittest.TestCase):
         routes = {i["id"]: i["route"] for i in run("queue", str(self.ws))["queue"]}
         self.assertEqual(routes, {"TL-001": "maintain-cli-tools", "TL-002": "feature-map"})
 
+    def bug_hunt_run(self, topic):
+        run = self.ws / "tmp" / "keep" / "bug-hunt" / topic
+        (run / "shots").mkdir(parents=True)
+        (run / "bugs.json").write_text(json.dumps({"bugs": [
+            {"id": "BUG-001", "steps": ["a"], "expected": "x", "actual": "y",
+             "screenshots": [{"file": "shots/one.jpg", "caption": "c1"}]},
+            {"id": "BUG-002", "steps": ["Sign in as Tom", "Press Download"], "expected": "the file",
+             "actual": "404", "role": "section user",
+             "screenshots": [{"file": "shots/two.jpg", "caption": "Tom sees an error"}]},
+        ]}))
+        return run
+
+    def test_a_row_from_a_bug_hunt_carries_the_bug_record_and_screenshots(self):
+        folder = self.bug_hunt_run("dec")
+        self.backlog("functional-issues-backlog.md", SIX,
+                     "| FN-001 | High | Library | The download fails. (bug-hunt:dec#BUG-002) | x | Open |")
+        self.backlog("ux-issues-backlog.md", NINE,
+                     "| UX-001 | Low | a | web | f | x | Open | c | bug-hunt:dec#BUG-001,BUG-002 |")
+        items = {i["id"]: i for i in run("queue", str(self.ws))["queue"]}
+        ev = items["FN-001"]["evidence"]
+        self.assertEqual(ev["run"], str(folder.resolve()))
+        self.assertEqual(ev["report"], f"{folder.resolve()}/bug-report.html#BUG-002")
+        self.assertEqual([b["id"] for b in ev["bugs"]], ["BUG-002"])
+        self.assertEqual(ev["bugs"][0]["steps"], ["Sign in as Tom", "Press Download"])
+        self.assertEqual(ev["bugs"][0]["screenshots"],
+                         [{"file": f"{folder.resolve()}/shots/two.jpg", "caption": "Tom sees an error"}])
+        self.assertEqual([b["id"] for b in items["UX-001"]["evidence"]["bugs"]], ["BUG-001", "BUG-002"])
+
+    def test_a_missing_run_gives_a_note_and_rows_without_a_run_have_no_evidence(self):
+        self.backlog("functional-issues-backlog.md", SIX,
+                     "| FN-001 | High | a | f (bug-hunt:gone#BUG-001) | x | Open |",
+                     "| FN-002 | High | a | f | x | Open |")
+        items = {i["id"]: i for i in run("queue", str(self.ws))["queue"]}
+        self.assertIn("not found", items["FN-001"]["evidence"]["missing"])
+        self.assertNotIn("evidence", items["FN-002"])
+
     def test_environment_rows_are_listed_for_a_person_not_queued(self):
         self.backlog("environment-issues-backlog.md", NINE, "| ENV-001 | High | a | none | f | x | Open | c | s |")
         out = run("queue", str(self.ws))

@@ -76,6 +76,31 @@ def number(item_id):
     return int(m.group(1)) if m else 0
 
 
+BUG_HUNT_REF = re.compile(r"bug-hunt:([\w.-]+)#([\w-]+(?:,[\w-]+)*)")
+
+
+def bug_hunt_evidence(ws, cells):
+    """The kept bug hunt record a row cites (`bug-hunt:<topic>#BUG-003`), with absolute screenshot paths."""
+    m = BUG_HUNT_REF.search(" ".join(cells.values()))
+    if not m:
+        return None
+    topic, ids = m.group(1), m.group(2).split(",")
+    run = (Path(ws) / "tmp" / "keep" / "bug-hunt" / topic).resolve()
+    bugs_file = run / "bugs.json"
+    if not bugs_file.exists():
+        return {"missing": f"bug hunt run {topic} not found at {run}: work from the row's own text"}
+    data = json.loads(bugs_file.read_text(encoding="utf-8"))
+    by_id = {str(b.get("id")): b for b in (data.get("bugs", []) if isinstance(data, dict) else data)}
+    bugs = []
+    for bug_id in ids:
+        bug = dict(by_id.get(bug_id, {"id": bug_id, "missing": "not in bugs.json"}))
+        bug["screenshots"] = [
+            {**shot, "file": str(run / shot["file"])} for shot in bug.get("screenshots", []) if "file" in shot
+        ]
+        bugs.append(bug)
+    return {"run": str(run), "report": f"{run}/bug-report.html#{ids[0]}", "bugs": bugs}
+
+
 def register_path(ws):
     return Path(ws) / "docs" / "traps" / "register.json"
 
@@ -119,6 +144,9 @@ def build(ws, limit=None):
             tier = 5
         item["tier"] = tier
         item["route"] = tooling_route(c.get("area", ""), c.get("finding", "")) if prefix == "TL" else "product-fix"
+        evidence = bug_hunt_evidence(ws, c)
+        if evidence:
+            item["evidence"] = evidence
         queue.append(item)
     _, traps = load_register(ws)
     for t in traps:

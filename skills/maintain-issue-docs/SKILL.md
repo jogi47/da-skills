@@ -37,7 +37,8 @@ It never runs a git write other than `git mv` in `archive`, and never commits.
 
 | Command | Does |
 |---|---|
-| `scan <root>` | Lists candidate sources newer than the folder's last sweep: bug hunt runs (`bugs.json`), reports and notes under `tmp/`, plans with open items, files in the issues folder that are not backlogs. Prints path, date, kind and how many issue-like lines each holds; skips drafts (PR bodies, prompts, briefs, ticket comments, what-if logs). `--all` ignores the last sweep date; `--group` prints counts per folder, for splitting the reading |
+| `mark-run <run> BUG-001=FN-031 ...` | Records a bug hunt run as taken in: writes `swept.json` in the run folder with each bug's row ID or the reason it has none, and refuses a list that leaves a bug out (`sources.md`, "Bug hunt runs") |
+| `scan <root>` | Lists candidate sources newer than the folder's last sweep, and every bug hunt run without `swept.json` whatever its date: bug hunt runs (`bugs.json`), reports and notes under `tmp/`, plans with open items, files in the issues folder that are not backlogs. Prints path, date, kind and how many issue-like lines each holds; skips drafts (PR bodies, prompts, briefs, ticket comments, what-if logs). `--all` ignores the last sweep date; `--group` prints counts per folder, for splitting the reading |
 | `lint <folder>` | Checks every backlog: frontmatter, required columns, ID prefix matches the file, IDs unique, never reused and not skipped (from git history), status in the set, no "fixed" or "done" rows, no `tmp/` paths, no emails, phone numbers or tokens in any row, every backlog listed in the README. A clean `lint` covers the `tmp/` and personal-data checks: no separate search is needed |
 | `next-id <folder> <PREFIX>` | The next free number for a prefix, counting every ID the folder's git history has ever held |
 | `number <folder> <stage> <PREFIX> [--append]` | Takes the `\| ? \|` rows of a staging file, sorts them High first and gives each the next free ID. Prints them; `--append` adds them to the prefix's backlog and sets its `updated:` date |
@@ -82,8 +83,10 @@ After changing the script, run its tests from this skill's folder: `python3 -m u
 3. **Recheck the rest** that the sweep's sources touch: still happening, wrong type (move it, keeping its ID
    only if the prefix stays the same; otherwise a new ID and a line in the summary), severity changed, two rows
    that are one issue (merge into the older).
-4. **Add the new.** Stage each new source's open issues with `?` IDs and `number --append` them. A report worth
-   keeping goes into `archive/` with `archive`, and the row cites it there.
+4. **Add the new.** Stage each new source's open issues with `?` IDs and `number --append` them. A text report
+   worth keeping goes into `archive/` with `archive`, and the row cites it there. A bug hunt run stays in
+   `tmp/keep/`: its rows cite `bug-hunt:<topic>#BUG-NNN`, and `mark-run` closes it (`sources.md`, "Bug hunt
+   runs").
 5. Set the README's `swept:` date, `lint`, writing checker as in Build, and report: added, deleted (with the
    reason each), moved, rows left Unchecked, sources read and not read.
 

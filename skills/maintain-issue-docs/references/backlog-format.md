@@ -59,8 +59,9 @@ rest. Common ones:
 - **Fix wanted:** the fix, or the decision needed and from whom.
 - **Checked:** what the row was last judged against: a commit per repo and a date, or `not checkable from code:
   <what to run>`.
-- **Source:** where it came from: an archived report (`archive/<file>`), a plan, a ticket number, or "session
-  <date>, <topic>". Never a `tmp/` path.
+- **Source:** where it came from: an archived report (`archive/<file>`), a bug hunt run by name
+  (`bug-hunt:<topic>#BUG-003`, see `sources.md`), a plan, a ticket number, or "session <date>, <topic>". Never a
+  `tmp/` path.
 
 A pipe inside a cell is written `\|`. One row is one issue: a category with several places is one row listing
 them, unless they need different fixes.
