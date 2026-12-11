@@ -4,6 +4,8 @@ Personal, agent-neutral skills. Workflows use available capabilities rather than
 
 This repository is the single source for these skills. On this machine every installed skill is a symlink from both `~/.claude/skills/<name>` and `~/.agents/skills/<name>` to its folder here, so an edit here reaches every agent at once. [skills-status.md](skills-status.md) lists every skill as installed, retired or archived.
 
+**User guide:** [docs/readme-docs/](docs/readme-docs/README.md) explains when to run which skill and how the skills fit together across a project's life, with a diagram per topic.
+
 Skills that only one project uses live in that project's workspace, not here (for example `onesignal-email-templates` in clubmatch-workspace and `app-insights-kql` in inspection-worx-space).
 
 ## Skill states
