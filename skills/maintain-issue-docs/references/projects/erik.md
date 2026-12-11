@@ -23,8 +23,9 @@ types: FN, UX, TL
 - **Decisions:** product decisions in `docs/requirements/decisions.md`; a decision needed from the client
   (Juniper) marks the row Blocked and adds the question to `docs/requirements/open-questions.md`.
 - **Tickets:** Azure DevOps project ERIK; read states with `ado.py show <ids...>` (profile `erik`).
-- **Extra sources:** `docs/traps/` registers, `jogi-docs/`, plans in `docs/implementation-plans/`
-  (bugfix plans list their found-but-not-fixed items).
+- **Extra sources:** `jogi-docs/`, plans in `docs/implementation-plans/` (bugfix plans list their
+  found-but-not-fixed items), and feature map Traps marked "found broken". `docs/traps/register.json` is not a
+  source: traps stay there (see `sources.md`).
 - **Known state (10 Dec 2026):** both backlogs lack frontmatter and FN-019 to FN-021 sit after FN-022; the
   first Sweep fixes both.
 - **Writing check:** `check_writing.py` with no `--product`.

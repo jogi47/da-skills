@@ -15,7 +15,7 @@ helper's mechanical checks.
 | Product skill | screens, sign-in, navigation labels | a launch, sign-in or navigation step the skill gives that the change broke | TL, `.` |
 | agent-test | the seed tool, the launch config, services, env keys, roles | the project's profile (`skills/test-session/projects/<name>.md`) or integration (`integrations/<name>/`) names a seed profile, role, credential key, target, service or env key that moved, or lacks a new one | TL, `agent-test` |
 | agent-dev | repositories, base branches, workspace skills | the project file (`projects/<name>.json`) is missing, loads a skill that no longer exists, or names a repository or checkout that moved | TL, `agent-dev` |
-| Product code | any product file in the delta | a bug, a race, an access or tenancy gap, a decision the code contradicts, a trap a later change will fall into | FN, UX, SEC or TD per the routing table; security wins |
+| Product code | any product file in the delta | a bug, a race, an access or tenancy gap, a decision the code contradicts | FN, UX, SEC or TD per the routing table; security wins. A trap a later change will fall into is not a row: name it in the report for trap-hunt's register |
 | Optional layers | the `covers` paths of an `upkeep.layers` entry | what that entry's `look_for` says | the entry's prefix |
 
 ## Severity

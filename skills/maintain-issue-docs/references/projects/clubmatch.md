@@ -22,8 +22,9 @@ types: FN, UX, SEC, ENV, TL, TD
 - **Tickets:** Azure DevOps project Clubmatch. Read the state of tickets rows cite with the `ado-work-items`
   skill's `ado.py show <ids...>` (profile `clubmatch`); never change a ticket.
 - **Extra sources:** release pages' build scripts in `tmp/tasks/release-*/build.py` (their check results);
-  formal-model findings in `docs/formal-verification/` (rows are Parked with the plan name); the feature map's
-  `traps` entries are not issues.
+  formal-model findings in `docs/formal-verification/` (rows are Parked with the plan name). The feature map's
+  Traps entries are not issues, except one marked "found broken"; `docs/traps/register.json` is not a source
+  (see `sources.md`).
 - **Session notes:** memory index lines under "Live holds" that say "parked", "follow-ups" or "left".
 - **Writing check:** `check_writing.py` with no `--product`.
 - **Checks after a change:** `cd scripts/agent-policy && python3 -m unittest tests.test_plan_status tests.test_docs_index`;

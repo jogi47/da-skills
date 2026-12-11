@@ -85,7 +85,9 @@ workspace's git-ignored `tmp/`), never the system temp folder.
 
 ## Who fixes the rows
 
-Rows carry `project-upkeep` and their key in the Source column. The fixers read the backlog as their first source:
+Rows carry `project-upkeep` and their key in the Source column. `backlog-worker`
+(`~/.claude/skills/backlog-worker/SKILL.md`) works them, tooling rows before most others, and routes each to its
+owner:
 
 | Row is about | Fixed with |
 |---|---|
@@ -93,7 +95,7 @@ Rows carry `project-upkeep` and their key in the Source column. The fixers read 
 | the feature map, the backend, run and product skills | `maintain-verification-skill-advanced` and the map's audit pass |
 | agent-test's project profile or scenarios | agent-test's own rules, in its repository |
 | agent-dev's project file | agent-dev's own rules (`agent-dev-maintain`) |
-| a product bug, trap or debt | the project's normal fix flow, or `dev-run` |
+| a product bug or debt | the project's normal fix flow, or `dev-run` |
 | a row that is now fixed | `maintain-issue-docs` removes it on its next sweep |
 
 ## Report

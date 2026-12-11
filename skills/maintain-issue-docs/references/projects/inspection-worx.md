@@ -23,7 +23,9 @@ types: FN, UX, SEC, ENV, TL, TD
   ticket shows his answer.
 - **Extra sources:** tracer run folders the manual `read-backend-trace` (`~/.claude/skills/read-backend-trace/SKILL.md`) and `read-mobile-trace` skills
   produce, only the findings they wrote; `docs/readme-docs/veridate-local-traps.md` lists tooling mistakes,
-  which are not issues unless still unfixed. Large Vitest and test logs: read the failure summary only.
+  which are not issues unless still unfixed. Large Vitest and test logs: read the failure summary only. The
+  feature map's Traps entries are not issues, except one marked "found broken"; `docs/traps/register.json` is
+  not a source (see `sources.md`).
 - **Writing check:** `check_writing.py --product veridate`. The Dart and .NET analyzer keep their names: add
   `<!-- writing-ok: analyzer, analyze -->` after the frontmatter of a file that names them.
 - **Commits:** the workspace repo's history is the user's: leave changes uncommitted and ask.

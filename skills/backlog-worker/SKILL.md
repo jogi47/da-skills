@@ -1,0 +1,98 @@
+---
+name: backlog-worker
+description: "Work through a project's open issues and traps in priority order, a few per run: security first, then tooling, then High product rows, then open traps, then the rest. Reads the backlogs in docs/issues-info-docs and the trap register in docs/traps/register.json, builds one ordered list, and fixes the top item through the skill that owns that kind of fix (maintain-cli-tools, the feature map audit, trap-hunt's fix ladder, or the project's plan and failing-test-first flow). Each fix is proved, committed under the project's rules, and closes its item in the same commit. Finds nothing new: project-upkeep, trap-hunt and maintain-issue-docs do the finding. Use for /backlog-worker, or when asked to work the backlog, fix the next issue or burn down the traps. Run only when the user types /backlog-worker."
+disable-model-invocation: true
+---
+
+# Backlog worker
+
+Three skills write a project's open work down: `project-upkeep` logs gaps in the supporting layers, trap-hunt
+confirms traps into the register, and `maintain-issue-docs` gathers bugs from hunts, tests and reviews. This skill is
+the one that works through what they wrote, in an order that keeps the project's own checks trustworthy first.
+
+## The two stores
+
+- **Issue backlogs**, `docs/issues-info-docs/` (or `upkeep.issues` in `.claude/cli-tools.json`): one file per type,
+  rows with an ID such as `TL-004`. A fixed row is deleted in the same commit as its fix.
+- **Trap register**, `docs/traps/register.json`: things that would lead an agent to a wrong change, kept by trap-hunt
+  (`~/.claude/skills/trap-hunt/SKILL.md`). A fixed trap is set to `fixed` with its new `enforcer`, and the baseline is
+  ratcheted.
+
+A trap is never copied into a backlog, and a broken behaviour is never registered as a trap. If an item turns out to
+be in the wrong store, say so in the report; do not move it in this pass.
+
+## The order
+
+`scripts/worklist.py queue <workspace>` (in this skill's folder,
+`~/.claude/skills/backlog-worker/scripts/worklist.py`) prints the list:
+
+1. Security: SEC rows; in a project with no security backlog (ERIK), High FN rows about access, tenancy, roles or
+   sign-in.
+2. Tooling: TL rows. Every later fix is proved with the seed data, scenarios, map and skills, so they come first.
+3. High FN and UX rows.
+4. Open traps.
+5. The rest, by severity.
+
+Inside a tier: High, Medium, Low, then the lower ID. Rows marked Open or Partly are picked. Blocked and Parked rows,
+and traps that are `planned`, `fixed` or `accepted`, are left out. Unchecked rows are listed apart: they need
+`maintain-issue-docs` to confirm them first. Environment rows are listed for a person, because they change a shared
+setting, not code.
+
+## Arguments
+
+| Argument | Runs |
+|---|---|
+| (none) | the top item |
+| `--batch <n>` | the top `n` items, at most 3, one after another |
+| `queue` | print the list with the reasons, fix nothing |
+| `<ID>` | that item, whatever its place in the list |
+
+## Pass
+
+1. **Locate and read.** Find the workspace (the folder holding `docs/issues-info-docs/` and `docs/traps/`). Read the
+   project's rule files and `fix_route` in `docs/traps/config.json`: it says where plans go, how a fix is proved, and
+   where a security finding may be written. Fetch each repository the item names.
+2. **Queue.** Run `worklist.py queue <workspace>`. Show the top five with tier and route before starting.
+3. **Check the item is still real and still a fix.** Read the row or entry and the code it cites at the base the
+   project uses. If it no longer happens, do not fix anything: delete the row (or set the trap to `fixed`, naming the
+   commit that fixed it) in its own commit, and take the next item. If its "Fix wanted" is a choice someone has to
+   make, change its status to `Blocked: <whose decision>` and take the next item.
+4. **Claim.** For a trap, `worklist.py claim <workspace> <id>` sets it to `planned`, so trap-hunt does not pick it up
+   at the same time. If the fix fails, `claim <workspace> <id> --release` puts it back.
+5. **Fix through its owner** (the `route` the list gives is a hint; read the item to confirm it):
+
+   | Route | Follow |
+   |---|---|
+   | `maintain-cli-tools` | `~/.claude/skills/maintain-cli-tools/SKILL.md`, limited to this one gap |
+   | `feature-map` | the project's feature map skill and its audit pass for the one entry, with a live drive of each step it changes |
+   | `agent-test`, `agent-dev` | that repository's own rules; the change is its project file or integration |
+   | `trap-hunt` | the fix ladder in `~/.claude/skills/trap-hunt/SKILL.md` (architecture, type, check, test, note last), then `ratchet` and the register entry set to `fixed` with its new `enforcer` |
+   | `product-fix`, `tooling` | the project's own flow: a plan where `fix_route.plans` says (`plan-work`), a failing test first (`~/.claude/skills/tdd/SKILL.md`), the fix, and proof with the project's verify skills |
+
+   Work in the place the project's rules say: a worktree for ERIK and for every product repo, never the main
+   checkout.
+6. **Prove** at the layer the fix runs in, as `fix_route.verify` lists, and re-run the item's own "how to see it"
+   steps: they must now show the fixed behaviour.
+7. **Close in the same commit.** Delete the backlog row (or set the trap to `fixed`) in the commit that carries the
+   fix, run `issue_docs.py lint` (`~/.claude/skills/maintain-issue-docs/scripts/issue_docs.py`) or
+   `trap_hunt.py register --check`, and commit and push under the project's rules. For ERIK, land the branch on
+   `jp-dev` in one step.
+8. **Next or stop.** With `--batch`, take the next item. Stop at the first item that does not prove: release its
+   claim, leave the row open, and add what was tried to its Fix wanted cell.
+
+## Report
+
+For each item worked: its ID, what changed (files, commit, branch), the proof, and the item's new state (deleted,
+fixed, Blocked with whose decision, or left open with what was tried). Then the next five in the list, and counts of
+Unchecked, Blocked and environment items.
+
+## Hard rules
+
+- Only items already written down are worked. Something new found on the way is not fixed: log it the way the
+  project does (a backlog row through `issue_docs.py number`, or a trap through trap-hunt) and carry on.
+- One item at a time; at most three per run.
+- A product decision is never made by guessing: the item goes back as Blocked with the question.
+- Security findings follow `fix_route.security`: nothing about an unfixed security row goes into a file a client or
+  other vendor can read.
+- Never weaken a test, an assertion, a detector or a baseline to close an item.
+- Never close an item without its proof, and never in a commit apart from its fix.
