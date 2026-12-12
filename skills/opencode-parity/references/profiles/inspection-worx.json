@@ -8,6 +8,6 @@
     "Applied with write on 12 December 2026, the skill's first field trial.",
     "Rule files are scoped: write puts the backend rules in inspection-worx-be/opencode.json and the frontend rules in inspection-worx-fe/opencode.json.",
     "Inspection%20Worx is an empty legacy repository (only .git) and is not a session folder.",
-    "Open: CLAUDE.md names the Skill tool. Reword or accept when the user decides."
+    "CLAUDE.md's Skill tool line was reworded to start \"In Claude\" (workspace commit b01074e, 12 December 2026)."
   ]
 }

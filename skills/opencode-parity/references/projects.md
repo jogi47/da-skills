@@ -55,7 +55,16 @@ live OpenCode run got `env-guard.py`'s block message back.
   the Keychain or the Azure CLI, so the generated file holds no password. `postgres-dev-write` and
   `postgres-prod` are asks in Claude and become `postgres_dev_write_*` and `postgres_prod_*` asks.
 - 113 permission rules, skill rules included.
-- Wording proposal, not applied: `CLAUDE.md` line 136 names the Skill tool.
+- Wording applied 12 December 2026 (workspace commit b01074e): `CLAUDE.md` line 140 now says the Skill
+  tool limit is Claude's; audit CHECK 0. The audit reads one line at a time, so "In Claude" must sit on
+  the same line as the tool name.
+
+Rerun on 12 December 2026, after the task-worktree commits (1903905): GAP 2, the new manual skills
+`tappable-backups` and `task-worktree` had no skill ask. `write` changed only the root `opencode.json`;
+audit GAP 0, probe unchanged (root 11, backend 7, frontend 6, none missing). The bridge now also blocks a
+hand-typed `git worktree add` into `tmp/worktrees` and a plain `git worktree remove` through
+`worktree-finish-guard.py`. Pass every folder to `probe` (root and both repos): with folder arguments it
+probes only those.
 
 ## ERIK (`~/tappable-repos/erik-workspace`)
 
