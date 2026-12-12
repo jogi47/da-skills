@@ -17,7 +17,8 @@ client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspac
   `docs/readme-docs/README.md`.
 - Repo and folder rules: `repo-rules/<repo>/<path>/rules.md` masters, linked as git-ignored `CLAUDE.local.md`
   symlinks at the repo root and in folders such as `InspectionWorx.API`, `apps/web`, `apps/mobile` and `e2e`, by
-  `./repo-rules/link.sh`, which also sets skip-worktree on the stale committed `CLAUDE.md` files and installs the git
+  `./repo-rules/link.sh`, which also sets skip-worktree on the stale committed `CLAUDE.md` files (still on `dev`,
+  `staging` and `main`; `jp-dev` dropped them on 12 December 2026) and installs the git
   hooks in `repo-rules/git-hooks/`.
 - The committed `CLAUDE.md` files in the product repos are stale. `link.sh` marks them skip-worktree and deletes the
   working copy when it matches the committed one. A checkout can bring one back: on 12 December 2026
@@ -36,8 +37,8 @@ client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspac
 
 ## Changing instruction files here
 
-- Edit the master in `repo-rules/`, never a symlink. Never commit the deletion of a committed `CLAUDE.md` in a product
-  repo and never unset skip-worktree.
+- Edit the master in `repo-rules/`, never a symlink. Never commit a `CLAUDE.md` or `AGENTS.md` to a product
+  repo; on branches that still carry the stale copies, never unset skip-worktree.
 - No internal wording in anything committed to a product repo (git hooks enforce it); internal records stay in
   `docs/issues-info-docs/` in the workspace.
 - The workspace repository commits straight to its default branch.
@@ -61,8 +62,8 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
 
 - The root file's "Standing rules (repeated in every repo, restated here so they hold from this folder too)" section
   repeats the repo rules on purpose. Flag it only when a restatement differs from its master.
-- The stale committed `CLAUDE.md` files in the product repos stay committed; propose nothing that commits their
-  deletion.
+- Agent instructions and plans stay out of the product repos: `jp-dev` holds no `CLAUDE.md` and no plan (12 December
+  2026); the older branches lose theirs when `jp-dev` reaches them.
 - The enforcement table lives in the guide's "Enforcement table" (since 12 December 2026), with a two-line pointer
   in the root; do not propose moving it back or out again.
 - `inspection-worx-be/.mcp.json` holds only `postgres-dev` (the `copy-drift` finding): the root file says so.
