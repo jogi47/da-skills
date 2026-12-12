@@ -37,6 +37,9 @@ NOISE = re.compile(
 )
 WORKTREE_ADD = re.compile(r"git\s+(?:-C\s+(\S+)\s+)?worktree\s+add\s+([^;&|\n]+)")
 BACKGROUND_HINT = re.compile(r"\b(agent-test\s+(start|up|session)|iwx\s+(up|world)|npm\s+run\s+dev|dotnet\s+run|flutter\s+run|docker\s+compose\s+up)\b")
+# A project world outlives the shell that started it: its containers and database stay up until its own
+# `world down`, a prune, or the workspace's land or finish command takes it down.
+WORLD_UP = re.compile(r"\b(?:pnpm\s+(?:--dir\s+\S+\s+)?ex|cmx|iwx)\s+world\s+up\b[^\n;&|]*")
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 # Tools with their own cleanup. Their ids and agent names are collected so the agent can ask each
 # tool what is still held, instead of removing anything by hand.
@@ -188,7 +191,7 @@ def scan_transcript(m):
     born = datetime.fromtimestamp((m.get("createdAt") or 0) / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     ev = {"last_user": None, "last_user_text": "", "last_said": "", "wrap": None, "plan": [], "plan_at": None,
           "open_questions": [], "worktrees_added": [], "edited": set(), "plan_left_at_wrap": [], "background": [], "proposals": [],
-          "scheduled": [], "agent_test_agents": set(), "agent_test_envs": set(), "agent_dev_runs": set()}
+          "worlds": [], "scheduled": [], "agent_test_agents": set(), "agent_test_envs": set(), "agent_dev_runs": set()}
     pending_q = {}
     tool_names = {}
     files = []
@@ -234,6 +237,7 @@ def scan_transcript(m):
                     bare = re.sub(r"'[^']*'|\"[^\"]*\"", "", cmd)
                     if inp.get("run_in_background") or BACKGROUND_HINT.search(bare):
                         ev["background"].append(clip(cmd, 160))
+                    ev["worlds"] += [clip(w.group(0), 160) for w in WORLD_UP.finditer(bare)]
                     if AGENT_TEST_CMD.search(cmd):
                         tool_names[c.get("id")] = "agent-test"
                         ev["agent_test_agents"] |= set(AGENT_TEST_AGENT.findall(cmd))
@@ -260,6 +264,7 @@ def scan_transcript(m):
                     ev["proposals"].append({"at": ts, "title": inp.get("title")})
     ev["open_questions"] = list(pending_q.values())
     ev["background"] = list(dict.fromkeys(ev["background"]))
+    ev["worlds"] = list(dict.fromkeys(ev["worlds"]))
     ev["scheduled"] = list(dict.fromkeys(ev["scheduled"]))
     return ev
 
@@ -373,6 +378,10 @@ def main():
             report["check"].append(f"{label}: started servers or background jobs ({len(ev['background'])}"
                                    + (f", last {len(shown)} shown" if more else "") + "), confirm none still runs: "
                                    + " | ".join(shown))
+        if ev["worlds"]:
+            report["check"].append(f"{label}: project worlds started ({len(ev['worlds'])}): run the tool's `world list` in the "
+                                   "checkout or worktree that started each, and take down any still up with its `world down`: "
+                                   + " | ".join(ev["worlds"][-6:]))
         for sc in ev["scheduled"]:
             if sc.startswith("ScheduleWakeup") and '"stop": true' not in sc:
                 report["check"].append(

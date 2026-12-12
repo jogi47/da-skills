@@ -23,7 +23,9 @@ anything is, clean up what the session made, then archive it.
 - **What it never approves, even after the user says "archive anyway":**
   - discarding work: `--force`, `git reset`, `git clean`, `git stash drop`, `git checkout -- <file>`,
     removing a worktree that holds changes or unpushed commits;
-  - deleting a branch (local or remote), closing or merging a PR, stopping an agent-dev run;
+  - deleting a branch (local or remote), closing or merging a PR, stopping an agent-dev run. The one
+    exception is the local branch a workspace's finish command removes with its worktree in step 5.3;
+    that command refuses a branch with unpushed work;
   - committing or pushing, unless the workspace rules allow it without asking for that branch (for
     example the agents' own `claude/*` branches), or the user says so in this conversation;
   - anything the user keeps: artifacts and published pages, HTML pages, reports, PDFs, screenshots,
@@ -139,15 +141,19 @@ In this order, each step only for things this family made:
      started for the family's own check whose evidence is recorded (also removes its own worktrees
      and `agent-test/<id>` branches, keeping any with work in them). Report anything it kept.
    - agent-dev: nothing to run. Report its runs.
-   - Other tools the workspace rules name with their own stop or cleanup command (a test world, a
-     tracer, a simulator session): that command, for what the family started.
+   - Project worlds (`pnpm ex world`, `cmx world`, `iwx world`): `world down` for each one the family
+     started that is still up, unless step 3 removes its worktree through the finish command.
+   - Other tools the workspace rules name with their own stop or cleanup command (a tracer, a
+     simulator session): that command, for what the family started.
 2. **Servers and jobs.** `preview_stop` for this session's preview servers; stop a background process
    the family started only by its own stop command or the agent's task stop tool. Never kill a port
    listener you cannot tie to the family. Delete scheduled jobs the session made for its own polling.
-3. **Worktrees.** For each `CLEAN` row created with `git worktree add`:
-   `git -C <main repo> worktree remove <path>` (no `--force`), then confirm it is gone with
-   `git -C <main repo> worktree list`. The branch stays. If `remove` refuses, keep the worktree and
-   report why. Worktrees the desktop app made for a session go with that session's archive; the app
+3. **Worktrees.** For each `CLEAN` row created with `git worktree add`: when the workspace rules name a
+   command that removes a task worktree (`agent-test worktree finish <topic> --project <p>`, which
+   also takes its worlds and test databases down and deletes its local branch), run it with
+   `--dry-run` first, then for real. Otherwise `git -C <main repo> worktree remove <path>` (no
+   `--force`); the branch stays. Confirm it is gone with `git -C <main repo> worktree list`. If either
+   refuses, keep the worktree and report why. Worktrees the desktop app made for a session go with that session's archive; the app
    refuses to archive one that holds unsaved changes.
 4. **Coordinator ledger**, if any: final "closed" line with the date, then move it into
    `tmp/skills/coordinator/archive/`.

@@ -56,7 +56,8 @@ flowchart LR
 - `/session-report` covers the whole chain of sessions (hand-offs, children, forks) and is written to
   `tmp/keep/session-report/`. A second run updates the same page.
 - `/archive-session` lists unanswered questions, unfinished task lists, uncommitted or unpushed work, open
-  PRs, running servers and test sessions. It archives only when nothing is pending or you agree. It never
-  deletes branches, pages or documents.
+  PRs, running servers, test sessions and project worlds. It archives only when nothing is pending or you
+  agree. It removes a task worktree through the workspace's finish command where there is one. It never
+  deletes pages, documents, remote branches or branches with unpushed work.
 - `/timesheet-report 17 Nov` writes the day's work per project, worded as your own work.
 - `/reflect` at the end of a session proposes edits to the skills it used, from what went wrong or right.
