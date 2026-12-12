@@ -22,9 +22,8 @@ Checked on 12 December 2026, da-skills at `9ed9209` plus uncommitted work (below
   `opencode.json`, nested ones for path-scoped rules, and a plugin (`assets/claude-hooks-bridge/index.js`) that
   runs Claude's PreToolUse hooks. The reading and the OpenCode writing are mixed in one file: `expected()`,
   `audit()` and `write()` know both sides.
-- **Uncommitted work in progress:** 286 changed lines across all five skill files (nested `opencode.json` per
-  repository, the probe comparing on-read rules), from the session that applied the skill to Inspection Worx.
-  It is not this plan's to change.
+- **The Inspection Worx trial's changes** (nested `opencode.json` per repository, the probe comparing on-read
+  rules) were committed as `d3d1315` on 12 December; the split in step 3 starts from that commit.
 - **Codex is the usual T3 child** (`hosts/t3.md`), and the skill does nothing for it. What Codex uses on this
   Mac, from its files:
   - Instructions: `AGENTS.md` files from the git root down to the start folder, never below
@@ -78,9 +77,8 @@ running `write` on any project (each is its own task, on the user's word).
 
 ## 3. Risks
 
-- **Clashing with the work in progress.** Building on the uncommitted 286 lines, or editing beside them, mixes
-  two sessions' changes. Check: start only after that session commits; step 1 confirms `git status` is clean
-  for `skills/opencode-parity/`.
+- **Clashing with another session's edits.** Another session may be editing the skill again. Check: step 1
+  confirms `git status` is clean for `skills/opencode-parity/` before anything else.
 - **The split changes OpenCode behaviour.** Moving code out of `parity.py` could change what `write` produces.
   Check: before the split, save `plan` output (values masked) and `audit` output for Inspection Worx and ERIK;
   after it, they must be identical, and `test_parity.py` must pass unchanged.
@@ -111,7 +109,7 @@ running `write` on any project (each is its own task, on the user's word).
 
 ## 5. Steps
 
-- [ ] 1. Wait for the opencode-parity session to commit; confirm `git status` is clean there. Prove the Codex facts on a throwaway trusted project under `~/` with a live `codex exec`: which `AGENTS.md` files load from a nested repo and from a workspace root, whether a project-level hook file exists and blocks, `prefix_rule` with `prompt` and `forbidden`, whether `.agents/skills` loads, whether an untrusted project loads its config. Write `references/how-codex-loads.md` with the evidence (skills: `writing-standard`)
+- [ ] 1. Confirm `git status` is clean for `skills/opencode-parity/`. Prove the Codex facts on a throwaway trusted project under `~/` with a live `codex exec`: which `AGENTS.md` files load from a nested repo and from a workspace root, whether a project-level hook file exists and blocks, `prefix_rule` with `prompt` and `forbidden`, whether `.agents/skills` loads, whether an untrusted project loads its config. Write `references/how-codex-loads.md` with the evidence (skills: `writing-standard`)
 - [ ] 2. Save the current outputs as the baseline: `audit` and masked `plan` for Inspection Worx and ERIK, and `test_parity.py` (skills: none)
 - [ ] 3. Split `parity.py` into `claude_layers.py` and `adapters/opencode.py` behind the interface; `agent_parity.py` as the entry point; the baseline outputs and tests unchanged (skills: `codebase-design`, `agent-proof-architecture`, `code-comments`)
 - [ ] 4. Codex adapter, read side: `view` and `audit` rows for every Claude layer, tests first (skills: `tdd`, `code-comments`)
