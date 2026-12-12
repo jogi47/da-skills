@@ -71,7 +71,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `session-report` | Installed (both) | yes | yes | yes | no (manual) |
 | `slack-digest` | Installed (both) | yes | yes | yes | no (manual) |
 | `statechart` | Installed (both) | yes | yes | yes | no (manual) |
-| `tappable-backups` | Installed (both) | yes | yes | yes | yes |
+| `tappable-backups` | Installed (both) | yes | yes | yes | no (manual) |
 | `tappable-doc` | Installed (both) | yes | yes | yes | no (manual) |
 | `tdd` | Installed (both) | yes | yes | yes | no (manual) |
 | `teach` | Installed (both) | yes | yes | yes | no (manual) |

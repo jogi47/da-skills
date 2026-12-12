@@ -1,6 +1,7 @@
 ---
 name: tappable-backups
 description: Back up, check, restore and put back the local files Git does not keep (env files, keys, client material, tmp/keep, Claude memory and settings, agent-dev and agent-test set-up) for every Tappable workspace and the home folder, using the tappable-backups repository and its ./hub command. Use when asked to back up, to check how old the backups are, to restore a project or a whole new Mac, to add a workspace or a path to the backup, or to find out what would be lost if this Mac were lost.
+disable-model-invocation: true
 ---
 
 # Tappable backups
