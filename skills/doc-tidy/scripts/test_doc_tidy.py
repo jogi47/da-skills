@@ -128,17 +128,49 @@ class StatusTests(unittest.TestCase):
     def test_archive_candidate_needs_a_finished_status_and_fourteen_quiet_days(self):
         self.p.write("docs/implementation-plans/old-done-plan.md", "# P\n\nStatus: done, 12 Oct 2026\n")
         self.p.write("docs/implementation-plans/old-merged-plan.md", "# P\n\nStatus: merged-dev, 12 Oct 2026\n")
+        self.p.write("docs/implementation-plans/old-staging-plan.md", "# P\n\nStatus: on-stag, 12 Oct 2026\n")
+        self.p.write("docs/implementation-plans/old-built-plan.md", "# P\n\nStatus: built, 12 Oct 2026\n")
         self.p.write("docs/implementation-plans/old-parked-plan.md", "# P\n\nStatus: parked, 1 Oct 2026\n")
         self.p.write("docs/implementation-plans/old-draft-plan.md", "# P\n\nStatus: draft, 1 Sep 2026\n")
         self.p.commit(OLD)
         self.p.write("docs/implementation-plans/new-done-plan.md", "# P\n\nStatus: done, 25 Nov 2026\n")
         self.p.commit(RECENT)
         r = self.p.scan()
-        self.assertIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/old-done-plan.md"))
+        for finished in ("old-done-plan", "old-merged-plan", "old-staging-plan"):
+            self.assertIn("archive-candidate", self.p.signals(r, f"docs/implementation-plans/{finished}.md"))
         self.assertNotIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/new-done-plan.md"))
-        self.assertNotIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/old-merged-plan.md"))
+        self.assertNotIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/old-built-plan.md"))
         self.assertEqual(self.p.signals(r, "docs/implementation-plans/old-parked-plan.md"), set())
         self.assertIn("stale-status", self.p.signals(r, "docs/implementation-plans/old-draft-plan.md"))
+
+    def test_moving_a_plan_to_another_folder_does_not_restart_its_quiet_days(self):
+        self.p.write("docs/implementation-plans/moved-plan.md", "# P\n\nStatus: merged-dev, 12 Oct 2026\n")
+        self.p.commit(OLD)
+        self.p.write("docs/implementation-plans/product/edited-plan.md", "# E\n\nStatus: merged-dev, 12 Oct 2026\n")
+        git(self.p.root, "mv", "docs/implementation-plans/moved-plan.md", "docs/implementation-plans/product/moved-plan.md")
+        self.p.commit(RECENT)
+        r = self.p.scan()
+        self.assertIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/product/moved-plan.md"))
+        self.assertNotIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/product/edited-plan.md"))
+        cfg = doc_tidy.load_config(self.p.root)
+        self.assertEqual(doc_tidy.content_date(cfg, "docs/implementation-plans/product/moved-plan.md"), OLD[:10])
+
+    def test_a_project_can_keep_merged_plans_live_until_production(self):
+        self.p.config["archive_statuses"] = ["done", "superseded", "dropped"]
+        self.p.write_config()
+        self.p.write("docs/implementation-plans/old-merged-plan.md", "# P\n\nStatus: merged-dev, 12 Oct 2026\n")
+        self.p.write("docs/implementation-plans/old-done-plan.md", "# P\n\nStatus: done, 12 Oct 2026\n")
+        self.p.commit(OLD)
+        r = self.p.scan()
+        self.assertNotIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/old-merged-plan.md"))
+        self.assertIn("archive-candidate", self.p.signals(r, "docs/implementation-plans/old-done-plan.md"))
+
+    def test_archive_statuses_refuses_a_word_outside_the_set_or_a_held_status(self):
+        for bad in (["merged"], ["parked"], ["done", "open"]):
+            self.p.config["archive_statuses"] = bad
+            self.p.write_config()
+            with self.assertRaises(SystemExit):
+                doc_tidy.load_config(self.p.root)
 
     def test_a_status_only_commit_does_not_reset_the_quiet_days(self):
         f = self.p.write("docs/implementation-plans/old-plan.md",
@@ -637,6 +669,64 @@ class DecisionTests(unittest.TestCase):
         os.environ["DOC_TIDY_TODAY"] = TODAY
         report = doc_tidy.apply(doc_tidy.load_config(self.p.root), self.triage(""))
         self.assertEqual(report["undecided"], 1)
+
+
+class StatusListTests(unittest.TestCase):
+    README = "docs/implementation-plans/README.md"
+
+    def setUp(self):
+        self.p = Project()
+        self.addCleanup(self.p.tmp.cleanup)
+        self.p.config["status_list"] = self.README
+        self.p.write_config()
+        self.p.write(self.README, "# Plans\n\nIntro.\n\n<!-- doc-tidy:status-list:start -->\n"
+                                  "<!-- doc-tidy:status-list:end -->\n\n## Rules\n\nKept as written.\n")
+        plan = "---\nstatus: {s}\nupdated: {d}\n---\n\n# {t}\n"
+        self.p.write("docs/implementation-plans/product/b-plan.md", plan.format(s="parked", d="2026-11-01", t="Parked one"))
+        self.p.write("docs/implementation-plans/a-plan.md", plan.format(s="in-progress", d="2026-11-20", t="Going"))
+        self.p.write("docs/implementation-plans/c-plan.md", plan.format(s="in-progress", d="2026-11-25", t="Newer"))
+        self.p.write("docs/implementation-plans/d-plan.md", plan.format(s="merged-dev", d="2026-11-25", t="Merged"))
+        self.p.write("docs/implementation-plans/e-plan.md", "# No status\n\nWords.\n")
+        self.p.write("docs/implementation-plans/archive/f-plan.md", plan.format(s="draft", d="2026-10-01", t="Old"))
+        self.p.write("app-repo/docs/implementation-plans/g-plan.md", plan.format(s="built", d="2026-11-24", t="Repo"))
+
+    def run_cmd(self, *extra: str) -> int:
+        with open(os.devnull, "w") as null:
+            old, sys.stdout = sys.stdout, null
+            try:
+                return doc_tidy.main(["status-list", "--root", str(self.p.root), *extra])
+            finally:
+                sys.stdout = old
+
+    def readme(self) -> str:
+        return (self.p.root / self.README).read_text(encoding="utf-8")
+
+    def test_writes_unfinished_plans_by_status_between_the_markers_only(self):
+        self.assertEqual(self.run_cmd(), 0)
+        text = self.readme()
+        self.assertTrue(text.startswith("# Plans\n\nIntro.\n\n<!-- doc-tidy:status-list:start -->"))
+        self.assertTrue(text.endswith("<!-- doc-tidy:status-list:end -->\n\n## Rules\n\nKept as written.\n"))
+        self.assertIn("### In progress (2)\n\n- [c-plan.md](c-plan.md), 2026-11-25: Newer\n"
+                      "- [a-plan.md](a-plan.md), 2026-11-20: Going\n", text)
+        self.assertIn("### Parked (1)\n\n- [product/b-plan.md](product/b-plan.md), 2026-11-01: Parked one\n", text)
+        self.assertIn("- [../../app-repo/docs/implementation-plans/g-plan.md](../../app-repo/docs/implementation-plans/"
+                      "g-plan.md), 2026-11-24: Repo", text)
+        self.assertIn("### No valid status (1)\n\n- [e-plan.md](e-plan.md), no date: No status\n", text)
+        self.assertIn("### Draft (0)\n\nNone.\n", text)
+        self.assertIn("Finished and not yet archived: 1 `merged-dev`.", text)
+        self.assertNotIn("f-plan", text)
+
+    def test_check_fails_while_out_of_date_and_passes_after_a_write(self):
+        self.assertEqual(self.run_cmd("--check"), 1)
+        self.run_cmd()
+        self.assertEqual(self.run_cmd("--check"), 0)
+        self.p.write("docs/implementation-plans/a-plan.md", "---\nstatus: built\nupdated: 2026-11-27\n---\n\n# Going\n")
+        self.assertEqual(self.run_cmd("--check"), 1)
+
+    def test_a_file_without_the_markers_is_refused_and_left_alone(self):
+        self.p.write(self.README, "# Plans\n")
+        self.assertEqual(self.run_cmd(), 1)
+        self.assertEqual(self.readme(), "# Plans\n")
 
 
 if __name__ == "__main__":

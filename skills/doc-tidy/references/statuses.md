@@ -61,8 +61,8 @@ after a move and lists anything still naming the old path.
 | `approved` | approved, not started | flag when quiet 30 days |
 | `in-progress` | being built | flag when quiet 30 days |
 | `built` | built, not merged | flag when quiet 30 days |
-| `merged-dev` | merged to the development branch | nothing: stays live until it reaches staging and production |
-| `on-stag` | merged to staging | nothing |
+| `merged-dev` | merged to the development branch | archive after 14 quiet days |
+| `on-stag` | merged to staging | archive after 14 quiet days |
 | `done` | released to production, or a finished one-off | archive after 14 quiet days |
 | `parked` | stopped on purpose, may return | never touched |
 | `superseded` | replaced; must name the replacing doc | archive after 14 quiet days |
@@ -70,6 +70,12 @@ after a move and lists anything still naming the old path.
 | `open` | audits only: findings still open | never touched |
 
 An audit is `done` when every finding is fixed or ticketed.
+
+A plan's work ends when it is merged into the development branch: release to staging and production moves the
+whole branch, and git and the ticket board record it. So `merged-dev` and `on-stag` archive like `done`. A project
+that wants plans kept live until production sets `archive_statuses` in its config to `["done", "superseded",
+"dropped"]`. A plan that needs more work after it is archived gets a new plan, or is moved back with its status
+changed.
 
 Free-text statuses written before the set are mapped to a suggestion (`not pursued` to `dropped`, `on hold` to
 `parked`, `merged to dev` to `merged-dev`, and so on). A suggestion is a lead with medium confidence; read the plan

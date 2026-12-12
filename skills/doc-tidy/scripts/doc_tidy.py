@@ -19,6 +19,7 @@ Commands:
   links <path>              every inbound reference to a file
   migrate [scope ...]       move body `Status:` lines with a word from the set into frontmatter; leaves held docs
           [--dry-run]       and lines that name a second state for a triage row
+  status-list [--check]     write the unfinished plans by status into the config's `status_list` file
 """
 from __future__ import annotations
 
@@ -36,7 +37,7 @@ CONFIG_REL = "docs/doc-tidy/config.json"
 
 STATUSES = ("draft", "approved", "in-progress", "built", "merged-dev", "on-stag", "done", "parked", "superseded",
             "dropped", "open")
-ARCHIVABLE = {"done", "superseded", "dropped"}
+ARCHIVABLE = ("merged-dev", "on-stag", "done", "superseded", "dropped")
 STALE_CHECK = {"draft", "approved", "in-progress", "built"}
 NEVER_TOUCH = {"parked", "open"}
 STATUS_KINDS = {"plan", "audit"}
@@ -121,6 +122,12 @@ def load_config(start: Path) -> dict:
             cfg.setdefault("name_prefix", "")
             cfg.setdefault("enforce_status", False)
             cfg.setdefault("vague_name_words", [])
+            cfg.setdefault("archive_statuses", list(ARCHIVABLE))
+            wrong = [w for w in cfg["archive_statuses"] if w not in STATUSES or w in NEVER_TOUCH | STALE_CHECK]
+            if wrong:
+                raise SystemExit(f"doc-tidy: archive_statuses in {f} has {', '.join(wrong)}; use words from "
+                                 f"{', '.join(ARCHIVABLE)}")
+            cfg.setdefault("status_list", "")
             return cfg
     raise SystemExit(f"doc-tidy: no {CONFIG_REL} in {here} or its parents; run `init` first")
 
@@ -162,7 +169,8 @@ def git_dates(top: Path, paths: list[str], content_only: bool = False) -> dict[s
 
     With `content_only`, a commit that changed nothing in a file but its status (frontmatter status keys, a body
     `Status:` line, its `Approval note:` relabel, blank lines) does not count for that file, so setting a status
-    does not restart the quiet days that archiving and staleness are measured by."""
+    does not restart the quiet days that archiving and staleness are measured by. Renames are followed, so moving
+    a doc to another folder does not restart them either."""
     if not paths or not ((top / ".git").exists()):
         return {}
     if not content_only:
@@ -175,16 +183,21 @@ def git_dates(top: Path, paths: list[str], content_only: bool = False) -> dict[s
             elif ln.strip() and cur:
                 dates.setdefault(ln.strip(), cur)
         return dates
-    out = git(top, "log", "--format=@%cs", "-p", "-U0", "--no-renames", "--no-color", "--", *paths)
+    # --follow takes one file only; a folder's own renames are found by -M when both ends sit inside it.
+    follow = ["--follow"] if len(paths) == 1 and (top / paths[0]).is_file() else []
+    out = git(top, "log", "--format=@%cs", "-p", "-U0", "-M", *follow, "--no-color", "--", *paths)
     content: dict[str, str] = {}
     anyc: dict[str, str] = {}
+    current: dict[str, str] = {}  # a path in an older commit -> the doc's current path
     cur = path = None
     in_hunk = False
     for ln in out.splitlines():
         if ln.startswith("@") and not ln.startswith("@@"):
             cur, path, in_hunk = ln[1:], None, False
         elif ln.startswith("diff --git "):
-            path, in_hunk = ln.rsplit(" b/", 1)[-1], False
+            old, new = ln[len("diff --git a/"):].rsplit(" b/", 1)
+            path, in_hunk = current.get(new, new), False
+            current[old] = path
             if cur:
                 anyc.setdefault(path, cur)
         elif ln.startswith("@@"):
@@ -574,7 +587,7 @@ def scan(cfg: dict, scope: list[str], with_git: bool = False, with_gh: bool = Fa
                 d["signals"] = [s for s in d["signals"] if s["type"] in {"invalid-status", "missing-status"}
                                 and effective not in NEVER_TOUCH]
                 continue
-            if effective in ARCHIVABLE and d["age_days"] >= cfg["archive_after_days"]:
+            if effective in cfg["archive_statuses"] and d["age_days"] >= cfg["archive_after_days"]:
                 sig({"type": "archive-candidate", "detail": f"{effective}, {d['age_days']} days since last edit"})
             if effective in STALE_CHECK and d["age_days"] >= cfg["stale_after_days"]:
                 sig({"type": "stale-status", "detail": f"{effective}, {d['age_days']} days since last edit"})
@@ -1214,6 +1227,62 @@ def init(root: Path) -> Path:
     return f
 
 
+LIST_START = "<!-- doc-tidy:status-list:start -->"
+LIST_END = "<!-- doc-tidy:status-list:end -->"
+LIST_GROUPS = [("draft", "Draft"), ("approved", "Approved"), ("in-progress", "In progress"), ("parked", "Parked"),
+               ("built", "Built, not yet merged"), (None, "No valid status")]
+
+
+def status_section(cfg: dict, target: Path) -> str:
+    """The marked section for `target`: live plans not yet merged, by status, then counts of the finished ones."""
+    plans = []
+    for d in collect_docs(cfg):
+        if d["kind"] != "plan":
+            continue
+        p = cfg["root"] / d["path"]
+        text = p.read_text(encoding="utf-8", errors="replace")
+        value, word = parse_status(text)
+        date = split_status_value(value)[1] if value else None
+        title = re.search(r"^#[ \t]+(.+?)[ \t]*$", frontmatter(text)[1], re.M)
+        plans.append({"link": Path(os.path.relpath(p, target.parent)).as_posix(),
+                      "status": word if word in STATUSES else None, "date": date or "",
+                      "title": title.group(1) if title else p.stem})
+    plans.sort(key=lambda x: x["link"])
+    plans.sort(key=lambda x: x["date"], reverse=True)
+    lines = [LIST_START, "", "Written by the doc-tidy skill's `status-list` command from each plan's status. "
+                             "Do not edit it by hand.", ""]
+    for word, heading in LIST_GROUPS:
+        group = [x for x in plans if x["status"] == word]
+        if word is None and not group:
+            continue
+        lines += [f"### {heading} ({len(group)})", ""]
+        lines += [f"- [{x['link']}]({x['link']}), {x['date'] or 'no date'}: {x['title']}" for x in group] or ["None."]
+        lines.append("")
+    listed = {w for w, _ in LIST_GROUPS}
+    counts = [(w, sum(x["status"] == w for x in plans)) for w in STATUSES if w not in listed]
+    finished = ", ".join(f"{n} `{w}`" for w, n in counts if n)
+    lines += [f"Finished and not yet archived: {finished or 'none'}.", "", LIST_END]
+    return "\n".join(lines)
+
+
+def status_list(cfg: dict, check_only: bool) -> tuple[int, str]:
+    """(exit code, message) after writing or checking the section in the config's `status_list` file."""
+    if not cfg["status_list"]:
+        return 1, "set status_list in the config to the file that holds the list"
+    target = expand(cfg, cfg["status_list"])
+    text = target.read_text(encoding="utf-8") if target.is_file() else ""
+    start, end = text.find(LIST_START), text.find(LIST_END)
+    if start == -1 or end < start:
+        return 1, f"{rel(cfg, target)} needs the lines {LIST_START} and {LIST_END}"
+    current, fresh = text[start:end + len(LIST_END)], status_section(cfg, target)
+    if current == fresh:
+        return 0, f"{rel(cfg, target)}: the status list is current"
+    if check_only:
+        return 1, f"{rel(cfg, target)}: the status list is out of date; run doc_tidy.py status-list"
+    target.write_text(text[:start] + fresh + text[end + len(LIST_END):], encoding="utf-8")
+    return 0, f"{rel(cfg, target)}: rewrote the status list"
+
+
 # ----------------------------------------------------------------------------------------------------- CLI
 
 def free_path(p: Path) -> Path:
@@ -1227,7 +1296,7 @@ def free_path(p: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="doc_tidy.py", description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=["init", "scan", "apply", "check", "links", "migrate"])
+    ap.add_argument("command", choices=["init", "scan", "apply", "check", "links", "migrate", "status-list"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--root", default=".")
     ap.add_argument("--json", action="store_true")
@@ -1235,6 +1304,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gh", action="store_true", help="scan: also search pull requests with gh (implies --git)")
     ap.add_argument("--no-triage", action="store_true")
     ap.add_argument("--strict", action="store_true", help="check: fail even when the config does not enforce yet")
+    ap.add_argument("--check", action="store_true", help="status-list: exit 1 when the list is out of date, write nothing")
     ap.add_argument("--dry-run", action="store_true", help="migrate: list what would change and what is left, write nothing")
     a = ap.parse_args(argv)
 
@@ -1304,6 +1374,11 @@ def main(argv: list[str] | None = None) -> int:
         enforced = cfg["enforce_status"] or a.strict
         print(f"{len(problems)} status problem(s){'' if enforced else ' (warning only: enforce_status is false)'}")
         return 1 if problems and enforced else 0
+
+    if a.command == "status-list":
+        code, message = status_list(cfg, a.check)
+        print(message, file=sys.stderr if code else sys.stdout)
+        return code
 
     if a.command == "links":
         if not a.args:

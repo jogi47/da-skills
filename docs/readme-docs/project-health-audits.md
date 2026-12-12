@@ -34,7 +34,7 @@ flowchart TB
 | `/tune-permissions` | permission prompts and risky calls from the project's own history, in both directions | when agents keep stopping for the same prompts |
 | `/tune-instructions` | every instruction file, skill, tool and MCP server an agent meets, checked against the tools it has and the project's own history; proposes trims, moves behind pointer lines and new rules, then applies the ones you pick | when instruction files have grown long, or agents ignore a rule or a tool |
 | `/opencode-parity` | what Claude obeys in the project (instruction files, ask and deny rules, hooks, MCP servers, skills) against what OpenCode in T3 obeys; writes the machine-local OpenCode config from Claude's files and proves it with a live OpenCode run | when a project starts being worked on from T3, and after its CLAUDE files, settings, hooks or MCP servers change |
-| `/doc-tidy` | plans and audits, each given a status backed by git and PRs | when docs pile up without a status |
+| `/doc-tidy` | plans and audits, each given a status backed by git and PRs; plans archived once merged, unfinished ones listed by status in the plans README | when docs pile up without a status |
 | `/project-manual` | the developer and product manuals, rewritten only where code changed | after features change |
 | `/agent-workflow-map` | one page of how an agent works under the project's rules, and where rules disagree | after rule files, hooks or permissions change |
 | `/tidy-tmp` | the `tmp/` layout and finished worktrees | when `tmp/` grows |

@@ -1,6 +1,6 @@
 ---
 name: doc-tidy
-description: Keep a project's Markdown docs in order - plans, audits and explainers across a workspace and its repos. Gives every plan and audit a status from a fixed set (draft, approved, in-progress, built, merged-dev, on-stag, done, parked, superseded, dropped, open) backed by git and PR evidence, archives what is finished, superseded or dropped into a flat archive/ folder and rewrites every inbound link, deletes only exact duplicates and empty files, and finds stale facts in explainers (broken links and paths, docs older than the code they name, stray root docs, drifted copies, docs missing from the index). Proposes a triage first and applies only the rows a person approved. Use when asked to tidy, clean up, archive or audit docs or plans, when a plan's status is stale or missing, when a doc folder has grown messy, after a plan ships, or when a closeout check says to run /doc-tidy on a file. One global skill; each project keeps its config in docs/doc-tidy/config.json.
+description: Keep a project's Markdown docs in order - plans, audits and explainers across a workspace and its repos. Gives every plan and audit a status from a fixed set (draft, approved, in-progress, built, merged-dev, on-stag, done, parked, superseded, dropped, open) backed by git and PR evidence, lists the unfinished plans by status in the plans README, archives what is merged, finished, superseded or dropped into a flat archive/ folder and rewrites every inbound link, deletes only exact duplicates and empty files, and finds stale facts in explainers (broken links and paths, docs older than the code they name, stray root docs, drifted copies, docs missing from the index). Proposes a triage first and applies only the rows a person approved. Use when asked to tidy, clean up, archive or audit docs or plans, when a plan's status is stale or missing, when a doc folder has grown messy, after a plan ships, or when a closeout check says to run /doc-tidy on a file. One global skill; each project keeps its config in docs/doc-tidy/config.json.
 disable-model-invocation: true
 ---
 
@@ -22,6 +22,7 @@ The skill is project-neutral. Everything project-specific lives in the project's
 | `migrate [scope] [--dry-run]` | Move older body `Status:` lines whose word is in the set into frontmatter (`status`, `updated`, `evidence`). Mechanical, so it leaves and lists held docs, words outside the set and lines that name a second state ("Approved 2 Nov. Built the same day"); run `--dry-run` first |
 | `check [--strict]` | Status rules for live plans and audits; exit 1 only when the config enforces them or `--strict` |
 | `links <path>` | Every inbound reference to a file, across the link roots |
+| `status-list [--check]` | Write the live plans not yet merged (draft, approved, in progress, parked, built, no valid status), newest first, and a count of the finished ones, between the markers in the config's `status_list` file. `--check` writes nothing and exits 1 when the list is out of date. Run it after any status change, and after `apply` |
 
 The script never runs a git write. Moves are plain file moves; whoever lands the change commits them.
 
@@ -38,7 +39,7 @@ The script never runs a git write. Moves are plain file moves; whoever lands the
    - `stray-root`, `duplicate`, `empty`, `copy-drift`: follow the project's rules on where docs live and whether repos may share files.
    Drop rows that are noise. Add rows the scan could not see.
 3. **Ask once.** Give the person a short summary (counts per action, anything surprising) and the triage path. They approve rows by putting `y` in the first column, or tell you which to approve and you mark them. Every row should end `y` or `n`: when they approve "high confidence only", put the medium and low rows to them as one short list, a line each with your recommendation, and mark their answer. A declined row is remembered; a blank one comes back on every run.
-4. **Apply** the approved rows. Then make the by-hand edits the triage lists (index entries for moved explainers, fixed facts).
+4. **Apply** the approved rows. Then make the by-hand edits the triage lists (index entries for moved explainers, fixed facts), and run `status-list` when the config names a list.
 5. **Land** the change the way the project's rules say. Typically: a docs-only workspace change is left in the working tree with a suggested commit message; a product repo change goes on a task branch, committed and pushed, then one bundled question for a draft PR.
 6. **Prove.** Rerun `scan` on the scope: applied rows are gone, no new broken link appeared, the project's doc tests pass. If `apply` reported files it could not write (a sandboxed folder, a read-only memory folder) or files outside the link roots that name a moved doc, fix those by hand and run the tests that read them.
 

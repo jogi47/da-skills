@@ -19,7 +19,9 @@ with `~` or `/`.
 | `holds` | list | Filenames never proposed for change |
 | `name_prefix` | string | Prefix stripped from a filename to get its topic for evidence search (`clubmatch-`) |
 | `archive_after_days` | int | Quiet days before a finished doc becomes an archive candidate (default 14). Counted from the last content change; a status-only commit does not count |
+| `archive_statuses` | list | Statuses that make a quiet doc an archive candidate (default `merged-dev`, `on-stag`, `done`, `superseded`, `dropped`). Only those words are allowed; `["done", "superseded", "dropped"]` keeps merged plans live until production |
 | `stale_after_days` | int | Quiet days before an unfinished status is flagged (default 30), counted the same way |
+| `status_list` | string | The file whose `<!-- doc-tidy:status-list:start -->` and `<!-- doc-tidy:status-list:end -->` lines `status-list` writes between, usually the plans README. Empty turns the command off |
 | `ignore_path_prefixes` | list | Backticked paths never checked (default `tmp/`) |
 | `out_dir` | string | Where scans and triages are written (default `tmp/skills/doc-tidy`, keep it gitignored) |
 | `enforce_status` | bool | Whether `check` (and any project test reading this key) fails on status problems |
