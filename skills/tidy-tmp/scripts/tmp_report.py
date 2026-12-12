@@ -27,7 +27,7 @@ PLAN_NAME = "tidy-tmp-plan.json"
 FETCHED = set()
 # Remote branches that count as "merged" when they contain a worktree's tip (release/* included).
 INTEGRATION = {"dev", "develop", "development", "main", "master", "stag", "stage", "staging",
-               "production", "sandbox", "release"}
+               "production", "sandbox", "release", "jp-dev"}
 
 
 def sh(args, cwd=None):
