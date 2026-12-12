@@ -161,6 +161,9 @@ Pick one per piece and keep it:
 - **Analysis:** clipped and numbers-forward, like a good investment memo. Commercial analysis, board
   material.
 
+In text for a client or an outside party, name roles (the club, our developer), not people, unless the
+person asks for a name.
+
 `references/client-voice.md` has the softer guidance for client-facing documents.
 
 ## Product wording
