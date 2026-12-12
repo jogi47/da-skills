@@ -9,8 +9,9 @@ Facts seen on 12 December 2026, when the workspace repo replaced the git-ignored
 The person's workspace repo `~/tappable-repos/erik-workspace` (private GitHub `jogi47/erik-workspace`, branch
 `main`) holds the rules, `.claude/`, plans, requirements, proposals, backlogs, manuals and the bookkeeping. The product repo, a pnpm and Turbo monorepo
 (`apps/`, `packages/`, `infra/`, `tools/`), is checked out inside it at `erik-platform/` (git-ignored there; Azure
-DevOps `Tappable/ERIK`), stays on `jp-dev` and clean. Every product change is made in a worktree at
-`erik-platform/tmp/worktrees/<topic>/erik-platform`; `.claude/worktrees` is forbidden. Sessions start in the
+DevOps `Tappable/ERIK`), stays on `jp-dev` and clean. Every product change is made in a worktree at the
+workspace's `tmp/worktrees/<topic>/erik-platform` and landed with the workspace's `scripts/worktree-land.mjs`;
+`.claude/worktrees` is forbidden. All agent scratch is in the workspace `tmp/`. Sessions start in the
 workspace and reach worktrees by absolute path, so transcript folder names say little about where work happened:
 use `edits_by_area`.
 
@@ -47,7 +48,8 @@ use `edits_by_area`.
 ## Changing instruction files here
 
 - Workspace files (rules, `.claude/`, docs) are edited in place and committed on the workspace's `main`.
-- Product READMEs change only in a worktree and land on `jp-dev` with `pnpm worktree:land <topic>`, in one step.
+- Product READMEs change only in a worktree and land on `jp-dev` with `node scripts/worktree-land.mjs <topic>`, run
+  in the workspace, in one step.
 - Pointers run one way, from the rules file to the docs and the product README; nothing in the product repo points
   back.
 
@@ -61,7 +63,7 @@ changed. Those sessions started in `~/tappable-repos/erik-platform`, before the 
 ## History options
 
 `--also ~/tappable-repos/erik-platform --also ~/tappable-repos/erik`. Markers: `pnpm ex`, `test:affected`, `docs/implementation-plans/`,
-`worktree:land`, `git worktree add`. The three workflows (plan first, test first, check from the outside with `pnpm ex`) and
+`worktree:land`, `worktree-land.mjs`, `git worktree add`. The three workflows (plan first, test first, check from the outside with `pnpm ex`) and
 `pnpm test:affected` landed between 2 and 6 December: compare sessions before and after with `--since`.
 
 ## By design: do not propose
