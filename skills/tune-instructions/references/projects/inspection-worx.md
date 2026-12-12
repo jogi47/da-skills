@@ -101,5 +101,6 @@ agent-test sessions and the manual `read-*-trace` skills.
   day: T7 (one branch and one PR per request, root and both masters) and E1 (`link.sh --worktree`, run by
   `repo-rules/git-hooks/post-checkout`), then T10 (memory note names `writing-standard`) and T11 (zsh `$O` trap in
   the `ado-work-items` recipes), then T3 to T5: the enforcement table, the Swagger block and the prune steps moved
-  into the workspace guide, and the verification sections shortened. The root went from 320 to 251 lines. Only T12
-  (global search-tool wording) is left; recheck Grep-tool errors after 12 December first. Proposal and decisions under `tmp/skills/tune-instructions/`.
+  into the workspace guide, and the verification sections shortened. The root went from 320 to 251 lines. Last, T12:
+  the global file says to use the Grep tool only when the tool list shows it. Every item of the pass is applied.
+  Next pass: check whether calls to a missing Grep tool stop after 12 December 2026. Proposal and decisions under `tmp/skills/tune-instructions/`.
