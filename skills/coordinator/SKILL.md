@@ -281,9 +281,10 @@ nothing else in its worktree: no edits, no conflict resolution, no fixes.
   - Name: `claude/<topic>-int`, topic only, no client names. Children's branches are
     `claude/<topic>-<slice>`. Never `claude/<topic>/<slice>`: git refuses a branch and a folder of the
     same name.
-  - Create it in your own worktree at `<workspace>/tmp/worktrees/<topic>/<repo>` (the `tidy-tmp`
-    layout), off `origin/<base>` with `--no-track`, then push it to its own remote branch. The host file
-    gives the commands. Before the first push, read the repo's workflow triggers once and confirm a push
+  - Create it in your own worktree under `<workspace>/tmp/worktrees/` (the `tidy-tmp` layout), off
+    `origin/<base>` with `--no-track`, then push it to its own remote branch. Where agent-test manages
+    the project's worktrees, `agent-test worktree start` makes it (the `task-worktree` skill, read by
+    path: `~/.claude/skills/task-worktree/SKILL.md`). The host file gives the commands. Before the first push, read the repo's workflow triggers once and confirm a push
     to this branch starts nothing.
   - Record the branch, worktree path and base SHA in the ledger.
 - **Children branch from it.** Every writing brief says: cut `claude/<topic>-<slice>` from

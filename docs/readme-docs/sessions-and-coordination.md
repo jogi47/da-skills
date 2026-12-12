@@ -18,7 +18,7 @@ flowchart TB
 | Skill | Host | Use it for |
 |---|---|---|
 | `/orchestrate` | Claude Code | one large task split into independent pieces in the same checkout |
-| `/coordinator` | desktop app or T3 Code | a standing session for a workspace that hands out tasks, fix rounds and reviews, and lands the results |
+| `/coordinator` | desktop app or T3 Code | a standing session for a workspace that hands out tasks, fix rounds and reviews, and lands the results; where agent-test manages the workspace's worktrees, it makes and removes them with the `task-worktree` skill's commands |
 | `/bug-hunt` | desktop app or T3 Code | a bug hunt; see [open-work-loop.md](open-work-loop.md) |
 | `/dev-run` | any | hand a ticket or bug to agent-dev for a checked draft pull request |
 

@@ -98,9 +98,16 @@ The commands for `../SKILL.md` section 9. Run each from the workspace folder wit
 Worktree commands and `git push` run outside the sandbox, each alone in its call (no pipe, no `&&`).
 In a workspace that frees `claude/*` branches, these merges and pushes run without a prompt.
 
-- Create: `git -C <repo> fetch origin`, then
+- Create, when the project has a `workspace` block in agent-test (`agent-test worktree profile --project <p>`
+  prints it): read `~/.claude/skills/task-worktree/SKILL.md`, then
+  `agent-test worktree start <topic>-int --project <p> --repo <repo> --base <base>`. It cuts
+  `claude/<topic>-int` without tracking at `<workspace>/tmp/worktrees/<topic>-int/<repo>` and fills its
+  dependencies. Then `git -C <worktree> push origin claude/<topic>-int`. Never `-u`.
+- Create, in a project without one: `git -C <repo> fetch origin`, then
   `git -C <repo> worktree add --no-track -b claude/<topic>-int <workspace>/tmp/worktrees/<topic>/<repo> origin/<base>`,
-  then the profile's worktree setup, then `git -C <worktree> push origin claude/<topic>-int`. Never `-u`.
+  then the profile's worktree setup, then the same push.
+- A child that works in a worktree of its own starts it the same way:
+  `agent-test worktree start <topic>-<slice> --project <p> --repo <repo> --base claude/<topic>-int`.
 - A child working in the repo's main checkout cuts its branch with
   `git -C <repo> fetch origin` and
   `git -C <repo> switch --no-track -c claude/<topic>-<slice> origin/claude/<topic>-int`. It cannot check
@@ -111,8 +118,11 @@ In a workspace that frees `claude/*` branches, these merges and pushes run witho
   (or `cherry-pick --abort`).
 - Before each merge, confirm `git -C <worktree> branch --show-current` is the integration branch and
   `git -C <worktree> status --short` is empty.
-- Batch end, once the batch has landed and the user agrees to clean up: for each worktree under
-  `tmp/worktrees/<topic>*`, confirm `git -C <worktree> status --porcelain` is empty and its HEAD is an
+- Batch end, once the batch has landed and the user agrees to clean up, in a project with a `workspace`
+  block: `agent-test worktree finish <t> --project <p> --dry-run`, then without `--dry-run`, for each
+  topic `<t>` of the batch (`<topic>-int` and each `<topic>-<slice>`). It refuses a worktree holding
+  uncommitted or unpushed work, takes its worlds down, removes it and deletes its local `claude/` branch;
+  remote branches stay. In a project without one: for each worktree under `tmp/worktrees/<topic>*`, confirm `git -C <worktree> status --porcelain` is empty and its HEAD is an
   ancestor of the base, then `git -C <repo> worktree remove --force <worktree>` and
   `git -C <repo> branch -d` its local `claude/<topic>-*` branches. The topic folders are left holding only
   `.DS_Store`; delete them. Keep the remote branches.
