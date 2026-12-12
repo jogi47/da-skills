@@ -5,7 +5,8 @@
   "accepted": [],
   "probe_accepted": [],
   "notes": [
-    "Not applied yet. write reads hooks, ask and deny rules from both .claude/settings.json and .claude/settings.local.json.",
+    "Applied 12 Dec 2026 with write: one root opencode.json and the hook bridge; no nested opencode.json is needed.",
+    "All hooks, ask and deny rules live in the tracked .claude/settings.json; a settings.local.json is folded into it at session start.",
     "erik-platform has no rule files of its own."
   ]
 }

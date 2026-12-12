@@ -65,3 +65,10 @@ No `opencode.json`. Route: `write`. `erik-platform` has no rule files of its own
   `worktree-finish-guard.py`).
 - The ask and deny rules (force pushes, worktree removal, `agent-test` clean-ups) are in the same
   `.claude/settings.json`; `write` converts them with the skill rules.
+
+12 December 2026, applied with `write`: 22 GAPs closed (6 bridged hooks, 10 shell ask and deny rules,
+61 skill asks for the manual skills). Audit GAP 0; `opencode debug config` lists the root file from the
+root and from `erik-platform`; the probe found nothing MISSING in either; the bridge blocked
+`az repos pr create --help` directly and in a live `opencode run`. The SessionStart hook
+`fold-local-settings.py` stays CLAUDE-ONLY. Run `probe` on `erik-platform` by name: with a folder
+argument it probes only that folder.
