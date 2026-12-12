@@ -63,6 +63,8 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
   repeats the repo rules on purpose. Flag it only when a restatement differs from its master.
 - The stale committed `CLAUDE.md` files in the product repos stay committed; propose nothing that commits their
   deletion.
+- The enforcement table lives in the guide's "Enforcement table" (since 12 December 2026), with a two-line pointer
+  in the root; do not propose moving it back or out again.
 - `inspection-worx-be/.mcp.json` holds only `postgres-dev` (the `copy-drift` finding): the root file says so.
 - `missing-path` false findings: `api/v2` (a URL fragment the web rules forbid), `e2e/.auth/` (git-ignored, live
   session), `docs/local-development.md` in the frontend README (link text; the link target exists),
@@ -98,4 +100,6 @@ agent-test sessions and the manual `read-*-trace` skills.
   table move, T4 verification sections, T5 Swagger and prune moves, T10 to T12 outside the project. Later the same
   day: T7 (one branch and one PR per request, root and both masters) and E1 (`link.sh --worktree`, run by
   `repo-rules/git-hooks/post-checkout`), then T10 (memory note names `writing-standard`) and T11 (zsh `$O` trap in
-  the `ado-work-items` recipes). Proposal and decisions under `tmp/skills/tune-instructions/`.
+  the `ado-work-items` recipes), then T3 to T5: the enforcement table, the Swagger block and the prune steps moved
+  into the workspace guide, and the verification sections shortened. The root went from 320 to 251 lines. Only T12
+  (global search-tool wording) is left; recheck Grep-tool errors after 12 December first. Proposal and decisions under `tmp/skills/tune-instructions/`.
