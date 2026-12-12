@@ -34,7 +34,7 @@ No mutation tool is installed in either repo. Proposing StrykerJS or Stryker.NET
 
 - Scratch output: the workspace's `tmp/skills/test-audit/<date>/` (the default `--out` when `--root` is the workspace).
 - The finished report is an internal record: it goes in the workspace's `docs/issues-info-docs/`, never in a product repo, because the client has access to those repos.
-- Clean-up plans follow the workspace's plan placement rules (one repo's plan in that repo's `docs/implementation-plans/`).
+- Clean-up plans follow the workspace's plan placement rules (every plan in the workspace's `docs/implementation-plans/`, one repo's plan in that repo's folder there).
 
 ## Traps
 
