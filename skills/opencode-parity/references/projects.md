@@ -29,7 +29,8 @@ Audit on 12 December 2026, after workspace commit a0bbf6e: GAP 0 (was 8).
   `scripts/agent-policy/opencode-hooks-bridge/`, with `ROOT` three folders up; it replaced the env-guard
   plugin. A change to the asset must be copied there too; the workspace's `tests/test_hooks_bridge.py`
   runs the real hooks through it.
-- Wording, not applied: `CLAUDE.md` names `preview_start`; the backend rules name `mcp__mongodb...` tools.
+- Wording applied 12 December 2026: `CLAUDE.md` and the backend rules now say which tool name is Claude's
+  and give the OpenCode way; audit CHECK 0. The empty leftover `opencode-env-guard/` folder was removed.
 - All five repo rules load in every OpenCode session (EARLY in the probe); scoping them would need an
   `opencode.json` in each repo and worktree.
 - CLAUDE-ONLY: three PostToolUse hooks (`git-npm-guard.py`, `test-scope-nudge.py`,
