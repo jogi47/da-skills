@@ -1,6 +1,6 @@
 ---
 name: code-comments
-description: The rule for code comments in any language. Write none by default; keep only comments that say why the code is the way it is or warn of something the code cannot show. Never restate the code, narrate the edit (added, changed, now, previously), or put dates, ticket or PR numbers, authorship or commented-out code in a comment; that history belongs in the commit, the PR and the plan. Includes a checker that scans only the lines a change adds. Use whenever writing, editing or reviewing code, before every commit, and when asked to clean up or audit comments.
+description: The comment rule for any language, with a checker that scans only the lines a change adds. Use when writing, editing or reviewing code, before every commit, and when asked to audit comments.
 ---
 
 # Code comments

@@ -1,6 +1,6 @@
 ---
 name: ado-work-items
-description: Read Azure DevOps sprints, work items, comments, wiki pages and pull requests, draft questions for tickets, and make explicitly requested ticket changes. Use for sprint summaries, ticket investigation, ticket questions, status changes and QA handoffs across Azure DevOps projects. Has profiles for Clubmatch, Inspection Worx (Veridate) and ERIK, and a helper script, scripts/ado.py, that reads, links, moves and hands off their tickets in one call each. Read-only by default.
+description: Read and update Azure DevOps sprints, work items, comments, wiki pages and pull requests for Clubmatch, Inspection Worx (Veridate) and ERIK. Use for sprint summaries, ticket investigation, drafting ticket questions, status changes and QA handoffs. Read-only unless the user asks for a change.
 ---
 
 # Azure DevOps work items

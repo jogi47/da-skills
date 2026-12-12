@@ -1,6 +1,6 @@
 ---
 name: plan-work
-description: Write and carry out an implementation plan that names, at each step, the skill the agent loads for it, so design, test, proof and writing skills are used when their step comes up instead of being remembered mid-task. Use before building a feature, a change across several files, a behaviour change or a risky fix, when asked for a plan, and when starting or resuming work on an existing plan. Finds the project's own plan template and project skills, chooses only the skills the plan needs, writes a Skills section and a skills tag on every step, then loads each skill at its step while the work is done. Not for a small edit, a one-file fix or a question.
+description: Write and carry out an implementation plan in the project's template, naming on each step the skill to load for it. Use before a feature, a change across several files, a behaviour change or a risky fix, when asked for a plan, and when starting or resuming an existing plan. Not for a small edit, a one-file fix or a question.
 ---
 
 # Plan work

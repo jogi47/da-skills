@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Run a read-only security audit of a web product the user owns, from the outside in, and deliver one report covering transport, headers, the browser client, the API surface and the third-party back end. Finds what an attacker could reach, shows the evidence, explains how each weakness would be used and what to change. Includes a passive scanner, a check list with per-layer probes and a report renderer. Use when asked for a security audit, security scan, penetration test, vulnerability report, 360 security review, API exploitation review, or "how could this be attacked" on a site or API, and when turning that audit into a repeatable check for a product.
+description: Read-only, outside-in security audit of a web product the user owns (transport, headers, browser client, API, third-party back end), delivered as one report with evidence, attack paths and fixes. Use when asked for a security audit, scan, penetration test, vulnerability report or "how could this be attacked" on a site or API, or to turn that audit into a repeatable check.
 ---
 
 # Security audit
