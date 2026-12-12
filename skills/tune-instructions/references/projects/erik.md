@@ -22,8 +22,10 @@ reach the worktree by absolute path, so transcript folder names say little about
   only `block-raw-pr.mjs` is registered in the committed `.claude/settings.json`.
 - `main-checkout-clean.py` reads commands literally: `git -C "$W" add` or `cd "$W" && git add` is refused as a change
   to the main checkout. When landing a README change, write the worktree path out in full (seen 12 December).
-- `jogi-docs/agent-context.md` holds the private context moved out of the rules file on 12 December (sources,
-  source order, decisions, open points, call notes); the rules file keeps "The project in brief" and a pointer.
+- `jogi-docs/agents-context/` is the person's chosen home for agent-only content kept out of git; agents may
+  create files there freely. Raw client material is in `jogi-docs/project-context/`. `agents-context/agent-context.md` holds the private context moved out of the rules file on
+  12 December (sources, source order, decisions, open points, call notes); the rules file keeps "The project in
+  brief" and a pointer.
 - Memory (`~/.claude/projects/-Users-jogimac-tappable-repos-erik-platform/memory/`) loads beside the rules file and
   has restated rules that then drifted: check its branch and worktree notes against the Git section on every pass.
 - `.claude/cli-tools.json` lists the rules file.
@@ -34,8 +36,12 @@ reach the worktree by absolute path, so transcript folder names say little about
 
 - `README.md` (about 325 lines) holds the stack, setup and commands and is the right home for reference facts the
   rules file repeats. `GLOSSARY.md` holds the domain words; `docs/readme-docs/README.md` indexes the explainers.
-- These are committed: they must never name `CLAUDE.local.md` or `CLAUDE.md`, and they get no agent rules.
-- `jogi-docs/` is the git-ignored home for private material, the target for moved private notes. `tmp/keep/` holds
+- These are committed: they must never name `CLAUDE.local.md` or `CLAUDE.md`, and they get no agent rules. They
+  also get nothing from the person's own setup (`agent-test`, worker Macs, `.claude/` and `launch.json`, skills, the
+  Claude apps, `tmp/worktrees/` habits): only facts a developer with a fresh checkout can use. Pass 2 moved
+  `launch.json` server entries into `README.md`; that was wrong and is listed for removal.
+- `jogi-docs/` is the git-ignored home for private material: `agents-context/` for agent notes (the target for
+  moved private notes), `project-context/` for raw client material. `tmp/keep/` holds
   the ticket and requirement bookkeeping agents read instead of querying Azure DevOps.
 
 ## Changing instruction files here
@@ -61,7 +67,7 @@ Claude Code only; no Codex sessions. 317 sessions in the 30 days to 12 December,
 
 - Moving the rules into a committed `CLAUDE.md` or `AGENTS.md`, or into committed docs: the person decided against it.
   Mention the Codex gap once, as a note.
-- The "Private working notes" section stays the person's; propose moving parts of it to `jogi-docs/` only when they
+- The "Private working notes" section stays the person's; propose moving parts of it to `jogi-docs/agents-context/` only when they
   are long and few tasks need them.
 - `missing-path` entries for runtime files such as `.claude/main-checkout-open`.
 - Classifier blocks for "Destructive or Unwanted Actions": almost all are commits in other repositories (`da-skills`)
@@ -71,7 +77,7 @@ Claude Code only; no Codex sessions. 317 sessions in the 30 days to 12 December,
 ## Project checks
 
 - The rules file (299 lines after pass 2 on 12 December) is all always loaded: trims go to the README (facts), local
-  skills (procedures) or `jogi-docs/agent-context.md` (private context).
+  skills (procedures) or `jogi-docs/agents-context/` (private context and other agent-only notes).
 - The worktree rule decides most first moves and sits at the top; the create and set-up steps live only in
   `local-run` section 4. Check that no skill says a worktree is needed only in some cases.
 - Pull requests are on Azure DevOps, so the app's `ccd_pr` tools fail on them; the host prompt's advice to bind every
