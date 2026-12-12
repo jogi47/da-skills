@@ -3,20 +3,28 @@
 Covers `clubmatch-workspace/docs/implementation-plans/`, which holds every Clubmatch plan: the product repos
 keep none. The rule for every project is in [../naming.md](../naming.md); this file adds the shape.
 
+## Folders
+
+The top of the folder holds only folders, each with its own `archive/`:
+
+- `cross-repo/`: a product change in two or more repos.
+- `workspace/`: our own tooling, hooks, rules, skills and process.
+- One folder per repo, named for it (`clubmatch-backend/`, `clubmatch-app/`, `clubmatch-user-frontend/`,
+  `clubmatch-admin-frontend/`, `Clubmatch-webiste/`, `clubmatch-cicd/`): a change in that repo alone.
+
 ## Pattern
 
-- Cross-repo plans, at the top of the folder: `clubmatch-<ticket>-<what changes>-plan.md`, or
+- In `cross-repo/` and `workspace/`: `clubmatch-<ticket>-<what changes>-plan.md`, or
   `clubmatch-<what changes>-plan.md` with no ticket. An index over several plans is
   `clubmatch-<topic>-overview.md`.
-- One repo's plans, in a folder named for the repo (`clubmatch-backend/`, `clubmatch-app/`,
-  `clubmatch-user-frontend/`, `clubmatch-admin-frontend/`, `Clubmatch-webiste/`, `clubmatch-cicd/`):
-  `ado-<ticket>-<what changes>-plan.md`, or `<area>-<what changes>-plan.md` with no ticket. No `clubmatch-`
-  prefix: the folder already says it.
+- In a repo folder: `ado-<ticket>-<what changes>-plan.md`, or `<area>-<what changes>-plan.md` with no ticket. No
+  `clubmatch-` prefix: the folder already says it. Plans written before this rule keep their `clubmatch-` names.
 
 ## Examples
 
-- `clubmatch-28670-invite-not-found-plan.md` (cross-repo)
-- `clubmatch-backend/ado-25886-gender-change-from-other-plan.md` (one repo)
+- `cross-repo/clubmatch-28670-invite-not-found-plan.md`
+- `workspace/clubmatch-doc-tidy-plan.md`
+- `clubmatch-backend/ado-25886-gender-change-from-other-plan.md`
 
 ## What enforces it
 
