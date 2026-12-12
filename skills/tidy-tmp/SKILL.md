@@ -46,10 +46,10 @@ Run from the project root. The report needs `git` and `gh`, so run it outside th
 3. **Apply.** After a yes: `python3 <this-skill>/scripts/tmp_report.py --apply`. It acts only on the
    saved plan: `git worktree remove` for worktrees, then deletes or moves the rest, then runs
    `git worktree prune` in each repo it touched. Rows the user said to keep: edit them out of the plan
-   file (or set their verdict to `KEEP`) before applying. In a workspace agent-test knows (its rules
-   name `agent-test worktree finish --project <p>`), add `--project <p>`: a topic whose worktrees are all
-   REMOVE then goes through `agent-test worktree finish`, which takes its worlds and test databases down
-   first, and the rest through `git worktree remove` as before.
+   file (or set their verdict to `KEEP`) before applying. When agent-test manages `tmp/worktrees/`, apply
+   finds the project and says so (`--project <p>` chooses one): a topic whose worktrees are all REMOVE
+   then goes through `agent-test worktree finish`, which takes its worlds and test databases down first.
+   Any failed row prints its reason, keeps the plan file and makes apply exit 1.
 4. **Prove it.** Run the report again and show that only KEEP rows are left.
 
 What the rules say (the script follows them; you can judge a row by hand with the same rules):
@@ -58,7 +58,7 @@ What the rules say (the script follows them; you can judge a row by hand with th
 | --- | --- |
 | `worktrees/<topic>/<repo>` | no uncommitted changes, no commits missing from the remote, and the branch's PR is merged or closed (GitHub), or its tip is already in an integration branch on the remote, or every one of its commits is there as a copy (`git cherry`: a cherry-pick or a rebase) (Azure DevOps and others; a squash merge is not detected, so that row stays KEEP for you to judge) |
 | `worktrees/...` on a detached HEAD | never: usually a standing worktree a scheduled job reuses |
-| `worktrees/...` not a worktree, or empty | always (leftover folder) |
+| `worktrees/...` not a worktree, or empty | always (leftover folder); apply deletes only empty topic folders in the plan or emptied by the same run |
 | `tasks/<topic>` | nothing changed in it for 7 days and no `worktrees/<topic>` exists |
 | `skills/<name>/<entry>` | not changed for 14 days, unless that skill's own instructions say otherwise |
 | `run/<file>.pid` | the process is gone |

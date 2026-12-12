@@ -5,6 +5,7 @@ Usage (from the project root, outside the sandbox: it calls git and gh):
   python3 tmp_report.py            # print the report and save tmp/run/tidy-tmp-plan.json
   python3 tmp_report.py --apply    # act on the saved plan (REMOVE and MOVE rows only)
   python3 tmp_report.py --apply --project erik   # finished topics through agent-test worktree finish
+                                                 # (found by itself when agent-test manages tmp/worktrees)
   python3 tmp_report.py --root path/to/tmp
 """
 import argparse
@@ -30,12 +31,37 @@ INTEGRATION = {"dev", "develop", "development", "main", "master", "stag", "stage
                "production", "sandbox", "release", "jp-dev"}
 
 
-def sh(args, cwd=None):
+def sh(args, cwd=None, with_stderr=False):
+    """Exit code and stdout. with_stderr adds stderr, for commands whose failure reason is shown; callers
+    that parse the output leave it off."""
     try:
         r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=60)
-        return r.returncode, r.stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        return 1, ""
+        out = r.stdout + ("\n" + r.stderr if with_stderr else "")
+        return r.returncode, out.strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e) if with_stderr else ""
+
+
+def agent_test_project(root):
+    """The registered agent-test project whose workspace.worktrees is <root>/worktrees, or None. agent-test
+    has no read-only command that prints it, so this reads its registry: <home>/projects/<name>.json
+    points at the config, and workspace.worktrees is relative to the config file."""
+    wt = os.path.realpath(os.path.join(root, "worktrees"))
+    home = os.environ.get("AGENT_TEST_HOME") or os.path.expanduser("~/.agent-test")
+    projects = os.path.join(home, "projects")
+    if not shutil.which("agent-test") or not os.path.isdir(wt) or not os.path.isdir(projects):
+        return None
+    for entry in sorted(os.listdir(projects)):
+        if not entry.endswith(".json"):
+            continue
+        try:
+            config = json.load(open(os.path.join(projects, entry)))["config"]
+            worktrees = json.load(open(config))["workspace"]["worktrees"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if os.path.realpath(os.path.join(os.path.dirname(config), worktrees)) == wt:
+            return entry.removesuffix(".json")
+    return None
 
 
 def newest_mtime(path):
@@ -195,7 +221,11 @@ def build_plan(root):
                 continue
             subs = [s for s in sorted(os.listdir(tp)) if s != ".DS_Store"]
             if not subs:
-                add(tp, "REMOVE", "empty topic folder")
+                age = now - newest_mtime(tp)
+                if age < FRESH:
+                    add(tp, "KEEP", f"empty topic folder, changed {days(age)} ago")
+                else:
+                    add(tp, "REMOVE", "empty topic folder", kind="empty-topic")
                 continue
             topics_with_worktree.add(topic)
             strays, kept_worktree = [], False
@@ -282,48 +312,94 @@ def finishable_topics(rows, root):
     return {topic for topic, seen in verdicts.items() if seen == {"REMOVE"}}
 
 
+def is_empty_dir(path):
+    return os.path.isdir(path) and not [x for x in os.listdir(path) if x != ".DS_Store"]
+
+
+def delete(path):
+    """Delete a file or folder; returns the error text, or None on success."""
+    try:
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
+            os.unlink(path)
+    except OSError as e:
+        return str(e)
+    return None
+
+
 def apply(root, project=None):
     plan_path = os.path.join(root, "run", PLAN_NAME)
     rows = json.load(open(plan_path))
+    wt = os.path.join(root, "worktrees")
+    if not project and (project := agent_test_project(root)):
+        print(f"{wt} belongs to agent-test project {project}: finished topics go through "
+              f"agent-test worktree finish --project {project}")
     repos = set()
     finish = finishable_topics(rows, root) if project else set()
     # Leftovers go first: `agent-test worktree finish` refuses a topic folder holding anything else.
     rows = sorted(rows, key=lambda r: r.get("kind") == "worktree")
-    finished = set()
+    finished, failed = set(), []
+    emptied = set()   # topic folders this run removed something from; deleted below if nothing is left
+
+    def fail(what, why):
+        failed.append(what)
+        print(f"FAILED {what}: {why}")
+
+    def delete_reported(path, label="deleted "):
+        err = delete(path)
+        if err is None:
+            print(label + path)
+        else:
+            fail("delete " + path, err)
+        return err is None
+
     for r in rows:
         p = r["path"]
+        topic_dir = os.path.dirname(p) if os.path.dirname(os.path.dirname(p)) == wt else None
         if r["verdict"] == "REMOVE":
             if r.get("kind") == "worktree":
                 topic = os.path.basename(os.path.dirname(p))
                 if topic in finish:
                     if topic not in finished:
                         finished.add(topic)
-                        code, out = sh(["agent-test", "worktree", "finish", topic, "--project", project])
-                        print(("finished topic " if code == 0 else "FAILED agent-test worktree finish ")
-                              + topic + ("" if code == 0 else f": {out[-400:]}"))
+                        code, out = sh(["agent-test", "worktree", "finish", topic, "--project", project],
+                                       with_stderr=True)
+                        if code == 0:
+                            print("finished topic " + topic)
+                        else:
+                            fail("agent-test worktree finish " + topic, out[-400:] or f"exit {code}")
                     continue
-                code, out = sh(["git", "-C", r["repo_git_dir"], "worktree", "remove", p])
+                code, out = sh(["git", "-C", r["repo_git_dir"], "worktree", "remove", p], with_stderr=True)
                 repos.add(r["repo_git_dir"])
-                print(("removed worktree " if code == 0 else "FAILED worktree remove ") + p)
-            elif os.path.isdir(p) and not os.path.islink(p):
-                shutil.rmtree(p, ignore_errors=True)
-                print("deleted " + p)
+                if code == 0:
+                    print("removed worktree " + p)
+                    emptied.add(topic_dir)
+                else:
+                    fail("worktree remove " + p, out[-400:] or f"exit {code}")
+            elif r.get("kind") == "empty-topic":
+                if is_empty_dir(p):
+                    delete_reported(p, "deleted empty ")
+                elif os.path.lexists(p):
+                    print(f"skipped {p}: no longer empty")
             elif os.path.lexists(p):
-                os.unlink(p)
-                print("deleted " + p)
+                if delete_reported(p):
+                    emptied.add(topic_dir)
         elif r["verdict"] == "MOVE":
-            os.makedirs(os.path.dirname(r["dest"]), exist_ok=True)
-            shutil.move(p, r["dest"])
-            print(f"moved {p} -> {r['dest']}")
+            try:
+                os.makedirs(os.path.dirname(r["dest"]), exist_ok=True)
+                shutil.move(p, r["dest"])
+                print(f"moved {p} -> {r['dest']}")
+                emptied.add(topic_dir)
+            except (OSError, shutil.Error) as e:
+                fail(f"move {p}", e)
     for repo in repos:
         sh(["git", "-C", repo, "worktree", "prune"])
-    wt = os.path.join(root, "worktrees")
-    if os.path.isdir(wt):
-        for topic in os.listdir(wt):
-            tp = os.path.join(wt, topic)
-            if os.path.isdir(tp) and not [x for x in os.listdir(tp) if x != ".DS_Store"]:
-                shutil.rmtree(tp, ignore_errors=True)
-                print("deleted empty " + tp)
+    for tp in sorted(t for t in emptied if t and is_empty_dir(t)):
+        delete_reported(tp, "deleted empty ")
+    if failed:
+        print(f"\n{len(failed)} failed; plan kept at {plan_path}")
+        sys.exit(1)
     os.unlink(plan_path)
 
 
@@ -331,7 +407,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="tmp")
     ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--project", help="agent-test project: finished topics go through agent-test worktree finish")
+    ap.add_argument("--project", help="agent-test project: finished topics go through agent-test worktree finish "
+                                      "(default: the project whose workspace is <root>/worktrees, if any)")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     if not os.path.isdir(root):
