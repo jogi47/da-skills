@@ -26,6 +26,8 @@ HOME = Path.home()
 SKILL = Path(__file__).resolve().parents[1]
 BRIDGE_ASSET = SKILL / 'assets' / 'claude-hooks-bridge' / 'index.js'
 BRIDGE_DIR = '.opencode/claude-hooks-bridge'
+PROFILES = SKILL / 'references' / 'profiles'
+OPENCODE_RECORD = SKILL / 'references' / 'opencode.json'
 # Hash of the opencode.json this script last wrote, so a rerun knows the file is its own to replace.
 RECORD = '.opencode/opencode-parity.json'
 BRIDGE_ID = 'claude-hooks-bridge'
@@ -662,17 +664,108 @@ def audit(root):
     sandbox = any(read_json(p).get('sandbox') for p in settings_files(root))
     if sandbox:
         add('other', 'CLAUDE-ONLY', 'Claude sandbox settings', '.', 'OpenCode has no sandbox setting')
-    return {'root': str(root), 'generators': [str(p) for p in generator_scripts(root)],
+    upgrade = version_finding(installed_opencode(), read_json(OPENCODE_RECORD))
+    if upgrade:
+        findings.append(upgrade)
+    generators = generator_scripts(root)
+    profile = load_profile(root)
+    if profile:
+        findings = apply_profile(findings, profile, generators, root)
+    return {'root': str(root), 'generators': [str(p) for p in generators], 'profile': profile,
             'sessions': [str(s) for s in sessions], 'findings': findings}
+
+
+def load_profile(root, folder=PROFILES):
+    """The profile in references/profiles/ whose root is this project root, or None."""
+    for path in sorted(folder.glob('*.json')):
+        profile = read_json(path)
+        if real(Path(str(profile.get('root', ''))).expanduser()) == real(root):
+            return {**profile, 'file': path.name}
+    return None
+
+
+def apply_profile(findings, profile, generators, root):
+    """Judge the findings against the project's own decisions. A GAP is never accepted: it stays open
+    whatever the profile says, so a profile can quiet a known difference but never hide a missing rule."""
+    result = []
+    used = set()
+    for f in findings:
+        entries = [i for i, a in enumerate(profile.get('accepted') or [])
+                   if a.get('area') == f['area'] and a.get('match') and a['match'] in f['item']]
+        used.update(entries)
+        if not entries:
+            result.append(f)
+        elif f['status'] == 'GAP':
+            result.append(f)
+            result.append({'area': 'profile', 'status': 'CHECK', 'item': f"profile accepts a GAP: {f['item']}",
+                           'where': profile.get('file', ''), 'fix': 'a GAP cannot be accepted; fix it or drop the entry'})
+        elif f['status'] in ('CHECK', 'CLAUDE-ONLY'):
+            entry = profile['accepted'][entries[0]]
+            result.append({**f, 'status': 'ACCEPTED', 'fix': f"{entry.get('reason', '')} ({entry.get('decided', 'no date')})"})
+        else:
+            result.append(f)
+    for i, entry in enumerate(profile.get('accepted') or []):
+        if i not in used:
+            result.append({'area': 'profile', 'status': 'CHECK', 'item': f"accepted `{entry.get('match')}` is no longer found",
+                           'where': profile.get('file', ''), 'fix': 'remove it from the profile'})
+    route = profile.get('route')
+    if route == 'write' and generators:
+        result.append({'area': 'profile', 'status': 'CHECK', 'item': 'profile route is write, but a script writes opencode.json',
+                       'where': ', '.join(str(g) for g in generators), 'fix': 'set route to generator, or remove the script'})
+    if route == 'generator':
+        found = {real(g) for g in generators}
+        for script in profile.get('generator') or []:
+            if real(root / script) not in found:
+                result.append({'area': 'profile', 'status': 'CHECK', 'item': f'profile generator {script} is missing',
+                               'where': profile.get('file', ''), 'fix': 'update the profile route'})
+    return result
+
+
+def version_finding(installed, record):
+    """A CHECK when the installed OpenCode is not the version references/how-opencode-loads.md was checked on."""
+    if not installed:
+        return None
+    match = re.search(r'\d+\.\d+\.\d+', installed)
+    version = match.group(0) if match else installed.strip()
+    if version == record.get('checked_version'):
+        return None
+    return {'area': 'global', 'status': 'CHECK',
+            'item': f"OpenCode {version} installed; the loading facts were checked on {record.get('checked_version')}",
+            'where': 'references/opencode.json',
+            'fix': 'rerun probe and the bridge test, recheck how-opencode-loads.md, then update references/opencode.json'}
+
+
+def installed_opencode():
+    if not shutil.which('opencode'):
+        return None
+    result = subprocess.run(['opencode', '--version'], capture_output=True, text=True, timeout=30)
+    return result.stdout.strip() or None if result.returncode == 0 else None
+
+
+def probe_note(path, profile):
+    """The reason a profile gives for keeping this probe line, or None."""
+    for entry in (profile or {}).get('probe_accepted') or []:
+        if entry.get('match') and entry['match'] in str(path):
+            return entry.get('reason', '')
+    return None
 
 
 def print_audit(report):
     findings = report['findings']
-    counts = {s: sum(f['status'] == s for f in findings) for s in ('GAP', 'CHECK', 'CLAUDE-ONLY')}
+    counts = {s: sum(f['status'] == s for f in findings) for s in ('GAP', 'CHECK', 'CLAUDE-ONLY', 'ACCEPTED')}
     print(f"# OpenCode parity: {report['root']}\n")
     print(f"Sessions checked: {len(report['sessions'])}. GAP {counts['GAP']}, CHECK {counts['CHECK']}, "
-          f"CLAUDE-ONLY {counts['CLAUDE-ONLY']}.")
-    if report['generators']:
+          f"CLAUDE-ONLY {counts['CLAUDE-ONLY']}, ACCEPTED {counts['ACCEPTED']}.")
+    profile = report.get('profile')
+    if not profile:
+        print('\nNo profile for this project in references/profiles/: every difference is judged by the generic rules.')
+    elif profile.get('route') == 'generator':
+        print(f"\nProfile {profile['file']}: route generator. Fix gaps in "
+              f"{', '.join(profile.get('generator') or [])}, then run `{profile.get('regenerate', '?')}` "
+              f"and `{profile.get('verify', '?')}`; `write` refuses here.")
+    else:
+        print(f"\nProfile {profile['file']}: route {profile.get('route')}.")
+    if report['generators'] and not (profile and profile.get('route') == 'generator'):
         print('\nThis project already generates opencode.json: ' + ', '.join(report['generators'])
               + '. Fix gaps in that generator, not with `write`.')
     for area in dict.fromkeys(f['area'] for f in findings):
@@ -779,6 +872,7 @@ def write(root, replace):
 def probe(folders, root):
     if not shutil.which('opencode'):
         raise SystemExit('opencode is not on PATH')
+    profile = load_profile(root)
     status = 0
     for folder in folders:
         result = subprocess.run(['opencode', 'run', PROBE_PROMPT], cwd=folder, capture_output=True, text=True, timeout=240)
@@ -796,7 +890,10 @@ def probe(folders, root):
             note = ' (outside HOME OpenCode stops at the git root)' if outside else ''
             print(f'MISSING {path}{note}')
         for path in extra:
-            if path in on_read:
+            note = probe_note(path, profile)
+            if note is not None:
+                print(f'ACCEPTED {path} ({note})')
+            elif path in on_read:
                 print(f'EARLY   {path} (Claude loads it on a matching read)')
             elif path.is_relative_to(folder.resolve()):
                 print(f'EARLY   {path} (Claude loads it on first read there)')

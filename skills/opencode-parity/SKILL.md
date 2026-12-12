@@ -14,8 +14,10 @@ follow the same rules. OpenCode reads some Claude files by itself (every `CLAUDE
 `disable-model-invocation` switch. This skill finds every such gap and closes it from Claude's files.
 
 [references/how-opencode-loads.md](references/how-opencode-loads.md) holds what OpenCode loads and how
-each fact was checked. [references/projects.md](references/projects.md) holds what each known project
-needs. Read both before step 2.
+each fact was checked; `references/opencode.json` records the OpenCode version they were checked on.
+Each known project has a profile in `references/profiles/<project>.json`: its route (its own generator or
+`write`), the differences the user has decided to keep, and notes. [references/projects.md](references/projects.md)
+holds each project's history. Read the facts, the project's profile and its history before step 2.
 
 ## Rules
 
@@ -47,12 +49,19 @@ home folder that has a `CLAUDE.md`, `.claude/settings.json` or `.mcp.json`.
    - CHECK: needs a look (an `AGENTS.md` beside a `CLAUDE.md`, a nested `opencode.json`, wording).
    - CLAUDE-ONLY: has no OpenCode equivalent (PostToolUse hooks, the sandbox, `.claude/agents`).
    - PERSONAL: a gap in the global layer; report it, change it only on the user's word.
-   Exit 1 means a GAP is open.
-2. **Choose the route.** The audit names any script that already writes `opencode.json`.
-   - None: go to step 3.
-   - One exists: skip step 3. Map each GAP to that generator as
-     [references/projects.md](references/projects.md) shows for ClubMatch, make the change there, run the
-     generator and its own check, then go to step 4.
+   - ACCEPTED: a CHECK or CLAUDE-ONLY item the project's profile keeps on purpose, shown with its reason.
+   Exit 1 means a GAP is open. A GAP is never accepted; a profile entry that matches one, or that matches
+   nothing any more, shows as a CHECK in the `profile` area, as does a route that no longer fits the project.
+   When the installed OpenCode is not the version in `references/opencode.json`, a CHECK asks for a recheck.
+2. **Choose the route.** The profile's `route` says which; without a profile, the audit names any script
+   that already writes `opencode.json`.
+   - `write`, or no script: go to step 3.
+   - `generator`: skip step 3. Map each GAP to the generator the profile names, make the change there under
+     the project's own plan and commit rules, run the profile's `regenerate` and `verify` commands, then go
+     to step 4.
+   - A project with no profile: add one once the user has chosen its route.
+   Only the user decides what goes in a profile's `accepted` list: add an entry, with `reason` and `decided`
+   (the date), when they say a difference stays. The same goes for `probe_accepted`.
 3. **Write.** `python3 parity.py plan <folder>` shows the config with values masked; read it. Then
    `python3 parity.py write <folder>`. It writes `opencode.json`, the hook bridge
    (`.opencode/claude-hooks-bridge/index.js`, only when the project has PreToolUse hooks), a nested
@@ -104,9 +113,13 @@ Run the skill again whenever a project's CLAUDE files, settings, hooks, `.mcp.js
 ## Files
 
 - `scripts/parity.py`: audit, plan, write and probe.
-- `scripts/test_parity.py`: unit tests for the rule mapping and the bridge
+- `scripts/test_parity.py`: unit tests for the rule mapping, the profiles and the bridge
   (`python3 scripts/test_parity.py`). Run them after changing either file.
-- `assets/claude-hooks-bridge/index.js`: the OpenCode plugin `write` copies into a project.
+- `assets/claude-hooks-bridge/index.js`: the OpenCode plugin `write` copies into a project. A project with
+  its own generator keeps a copy (ClubMatch's profile says where): copy a change there too.
 - `references/how-opencode-loads.md`: what OpenCode loads, with the evidence; recheck after an OpenCode
-  upgrade.
-- `references/projects.md`: what each known project needs.
+  upgrade, then update `references/opencode.json`.
+- `references/profiles/<project>.json`: one per project; fields `name`, `root`, `route` (`generator` or
+  `write`), with `generator`, `regenerate` and `verify` for a generator; `accepted` (`area`, `match`,
+  `reason`, `decided`), `probe_accepted` (`match`, `reason`, `decided`) and `notes`.
+- `references/projects.md`: each project's history: what the audits found and what was done.

@@ -1,0 +1,11 @@
+{
+  "name": "ERIK",
+  "root": "~/tappable-repos/erik-workspace",
+  "route": "write",
+  "accepted": [],
+  "probe_accepted": [],
+  "notes": [
+    "Not applied yet. write reads hooks, ask and deny rules from both .claude/settings.json and .claude/settings.local.json.",
+    "erik-platform has no rule files of its own."
+  ]
+}

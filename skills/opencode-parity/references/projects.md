@@ -1,7 +1,9 @@
 # Projects
 
-What `parity.py audit` found in each known project on 12 December 2026, and the route for each. Rerun
-the audit before acting: these lists age as the projects change.
+What `parity.py audit` found in each known project on 12 December 2026, and what was done. Rerun the
+audit before acting: these lists age as the projects change. Each project's route, the differences it
+keeps on purpose and its open decisions are in its profile, `profiles/<project>.json`, which the audit
+reads; this file is the history behind them.
 
 ## Every project: the global layer
 

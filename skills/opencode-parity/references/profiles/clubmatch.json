@@ -1,0 +1,22 @@
+{
+  "name": "ClubMatch",
+  "root": "~/tappable-repos/clubmatch-workspace",
+  "route": "generator",
+  "generator": ["scripts/agent-policy/sync.py"],
+  "regenerate": "python3 scripts/agent-policy/sync.py",
+  "verify": "python3 scripts/agent-policy/sync.py --verify --integration",
+  "accepted": [],
+  "probe_accepted": [
+    {
+      "match": "Clubmatch-webiste/AGENTS.md",
+      "reason": "written by next dev, untracked; it only points at the Next.js docs and hides no CLAUDE.md",
+      "decided": "2026-12-12"
+    }
+  ],
+  "notes": [
+    "The hook bridge is a committed copy in scripts/agent-policy/opencode-hooks-bridge/ with ROOT three folders up. Copy any change to assets/claude-hooks-bridge/index.js there too.",
+    "All five .claude/rules files load in every OpenCode session (EARLY in the probe). Scoping them needs an opencode.json in each repo and worktree; not asked for.",
+    "Open: CLAUDE.md names preview_start and the backend rules name mcp__mongodb tools. Reword or accept when the user decides.",
+    "Open: PostToolUse hooks do not run in OpenCode, so an OpenCode edit to the settings or a hook leaves the repo copies behind until sync.py runs."
+  ]
+}

@@ -154,6 +154,68 @@ class SkillRulesAndMasking(unittest.TestCase):
         self.assertIn('"sh"', shown)
 
 
+def finding(area, status, item):
+    return {'area': area, 'status': status, 'item': item, 'where': '.', 'fix': 'x'}
+
+
+class Profiles(unittest.TestCase):
+    def apply(self, findings, profile, generators=(), root=Path('/p')):
+        return parity.apply_profile(findings, profile, [Path(g) for g in generators], root)
+
+    def statuses(self, findings):
+        return [(f['area'], f['status'], f['item']) for f in findings]
+
+    def test_a_profile_is_found_by_its_root(self):
+        with tempfile.TemporaryDirectory() as folder:
+            profiles, root = Path(folder) / 'profiles', Path(folder) / 'project'
+            profiles.mkdir()
+            root.mkdir()
+            (profiles / 'p.json').write_text(json.dumps({'name': 'P', 'root': str(root), 'route': 'write'}))
+            self.assertEqual(parity.load_profile(root, profiles)['name'], 'P')
+            self.assertIsNone(parity.load_profile(Path(folder), profiles))
+
+    def test_an_accepted_check_is_shown_with_its_reason(self):
+        profile = {'route': 'write', 'accepted': [
+            {'area': 'wording', 'match': 'names `Skill tool`', 'reason': 'kept on purpose', 'decided': '2026-12-12'}]}
+        [result] = self.apply([finding('wording', 'CHECK', 'CLAUDE.md:138 names `Skill tool`')], profile)
+        self.assertEqual(result['status'], 'ACCEPTED')
+        self.assertIn('kept on purpose', result['fix'])
+
+    def test_a_gap_is_never_accepted(self):
+        profile = {'route': 'write', 'accepted': [
+            {'area': 'hooks', 'match': 'sleep-guard', 'reason': 'r', 'decided': '2026-12-12'}]}
+        result = self.apply([finding('hooks', 'GAP', 'PreToolUse [Bash] sleep-guard.py')], profile)
+        self.assertEqual([f['status'] for f in result], ['GAP', 'CHECK'])
+        self.assertIn('sleep-guard', result[1]['item'])
+
+    def test_an_accepted_entry_that_matches_nothing_is_reported(self):
+        profile = {'route': 'write', 'accepted': [
+            {'area': 'wording', 'match': 'gone', 'reason': 'r', 'decided': '2026-12-12'}]}
+        [result] = self.apply([], profile)
+        self.assertEqual((result['area'], result['status']), ('profile', 'CHECK'))
+        self.assertIn('gone', result['item'])
+
+    def test_the_route_is_compared_with_the_project(self):
+        [result] = self.apply([], {'route': 'write'}, generators=['/p/scripts/gen.py'])
+        self.assertEqual((result['area'], result['status']), ('profile', 'CHECK'))
+        [result] = self.apply([], {'route': 'generator', 'generator': ['scripts/gen.py']})
+        self.assertEqual((result['area'], result['status']), ('profile', 'CHECK'))
+        self.assertEqual(self.apply([], {'route': 'generator', 'generator': ['scripts/gen.py']},
+                                    generators=['/p/scripts/gen.py']), [])
+
+    def test_an_opencode_upgrade_asks_for_a_recheck(self):
+        result = parity.version_finding('opencode v2.6.0', {'checked_version': '2.5.1', 'checked_on': '2026-12-12'})
+        self.assertEqual(result['status'], 'CHECK')
+        self.assertIn('2.6.0', result['item'])
+        self.assertIsNone(parity.version_finding('opencode v2.5.1', {'checked_version': '2.5.1'}))
+        self.assertIsNone(parity.version_finding(None, {'checked_version': '2.5.1'}))
+
+    def test_probe_lines_a_profile_accepts_are_marked(self):
+        profile = {'probe_accepted': [{'match': 'web/AGENTS.md', 'reason': 'written by next dev'}]}
+        self.assertEqual(parity.probe_note('/w/web/AGENTS.md', profile), 'written by next dev')
+        self.assertIsNone(parity.probe_note('/w/api/AGENTS.md', profile))
+
+
 class Bridge(unittest.TestCase):
     def decide(self, root, tool, data):
         result = subprocess.run(['node', str(BRIDGE), str(root), tool, json.dumps(data)],
