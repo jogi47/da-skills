@@ -3,13 +3,14 @@
 ```init
 title: ERIK
 surfaces: the web app, the API, emails or reports
-explainers: `docs/readme-docs/`
-plans: `docs/implementation-plans/`
+explainers: `erik-platform/docs/readme-docs/`
+plans: `docs/implementation-plans/` (in `erik-platform/` and `workspace/`, each with `archive/`)
 decisions: `docs/requirements/decisions.md`
 types: FN, UX, TL
 ```
 
-- **Root:** `~/tappable-repos/erik-workspace`, the person's workspace repo, which holds every ERIK doc. The
+- **Root:** `~/tappable-repos/erik-workspace`, the person's workspace repo, which holds every ERIK doc except the
+  code explainers and the glossary (in `erik-platform/docs/readme-docs/` and `erik-platform/GLOSSARY.md`). The
   code is the pnpm monorepo checked out inside it at `erik-platform/` (`apps/api`, `apps/web`, `packages/`;
   Azure DevOps `Tappable/ERIK`), and code paths in rows are relative to that folder. Folder:
   `docs/issues-info-docs/` in the workspace, edited in place and committed on `main`. The code's base branch is
@@ -25,7 +26,7 @@ types: FN, UX, TL
 - **Repo column:** not used (one repo); name the app (`apps/web`, `apps/api`) inside Finding.
 - **Source:** the backlogs have no Source column, so a row's source goes at the end of Finding in brackets,
   for example `(bug-hunt:today-features-2026-12-09#BUG-003)`.
-- **Glossary for Area:** `GLOSSARY.md` at the workspace root.
+- **Glossary for Area:** `erik-platform/GLOSSARY.md`, in the product repo.
 - **Decisions:** product decisions in `docs/requirements/decisions.md`; a decision needed from the client
   (Juniper) marks the row Blocked and adds the question to `docs/requirements/open-questions.md`.
 - **Tickets:** Azure DevOps project ERIK; read states with `ado.py show <ids...>` (profile `erik`).

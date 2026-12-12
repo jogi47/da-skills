@@ -7,7 +7,7 @@ Facts seen on 12 December 2026, when the workspace repo replaced the git-ignored
 ## Layout
 
 The person's workspace repo `~/tappable-repos/erik-workspace` (private GitHub `jogi47/erik-workspace`, branch
-`main`) holds the rules, `.claude/`, every doc and the bookkeeping. The product repo, a pnpm and Turbo monorepo
+`main`) holds the rules, `.claude/`, plans, requirements, proposals, backlogs, manuals and the bookkeeping. The product repo, a pnpm and Turbo monorepo
 (`apps/`, `packages/`, `infra/`, `tools/`), is checked out inside it at `erik-platform/` (git-ignored there; Azure
 DevOps `Tappable/ERIK`), stays on `jp-dev` and clean. Every product change is made in a worktree at
 `erik-platform/tmp/worktrees/<topic>/erik-platform`; `.claude/worktrees` is forbidden. Sessions start in the
@@ -33,12 +33,15 @@ use `edits_by_area`.
 
 ## READMEs and docs
 
-- Every doc is in the workspace: explainers in `docs/readme-docs/` (indexed by its `README.md`), requirements,
-  proposals, all backlogs, manuals and `GLOSSARY.md` at the root. `scripts/docs.test.mjs` checks them against the
-  code in `erik-platform/` (or `ERIK_PLATFORM`).
-- The product repo keeps only `README.md` and `infra/README.md`: the stack, setup and commands. They never name the
-  workspace, a doc, `CLAUDE.md`, or the person's own setup (`agent-test`, worker Macs, `.claude/`, skills, the
-  Claude apps, worktree habits); its own `scripts/docs.test.mjs` fails on a `docs/` path.
+- The code explainers live with the code, in `erik-platform/docs/readme-docs/` (indexed by its `README.md`), with
+  `GLOSSARY.md` at the product repo root. They are written for a developer with only that repo: requirements,
+  proposals and backlogs are named in words, never linked, and the person's own setup (`agent-test`, worker Macs,
+  `.claude/`, skills, `CLAUDE.md`, plans, the feature map, the workspace) is never named. The product repo's
+  `scripts/docs.test.mjs` fails on those names, dead links and `.md` names it does not hold; its own suites check
+  the schema, user messages and AI prompt explainers against the code.
+- The workspace keeps requirements, proposals, backlogs, manuals and its own `docs/readme-docs/erik-*.md` explainers
+  of the agent setup; its `scripts/docs.test.mjs` checks proposals, that index and every link. Plans sit in
+  `docs/implementation-plans/erik-platform/` or `workspace/`, each with `archive/` (`scripts/plans.test.mjs`).
 - `docs/keep/` holds the ticket and requirement bookkeeping agents read instead of querying Azure DevOps.
 
 ## Changing instruction files here
