@@ -4,6 +4,7 @@
 Usage (from the project root, outside the sandbox: it calls git and gh):
   python3 tmp_report.py            # print the report and save tmp/run/tidy-tmp-plan.json
   python3 tmp_report.py --apply    # act on the saved plan (REMOVE and MOVE rows only)
+  python3 tmp_report.py --apply --project erik   # finished topics through agent-test worktree finish
   python3 tmp_report.py --root path/to/tmp
 """
 import argparse
@@ -267,14 +268,40 @@ def print_plan(rows, root):
           f"{counts['KEEP']} to keep.")
 
 
-def apply(root):
+def finishable_topics(rows, root):
+    """Topics under worktrees/ whose every worktree row is REMOVE, so `agent-test worktree finish` may
+    take the whole topic down."""
+    wt = os.path.join(root, "worktrees")
+    verdicts = {}
+    for r in rows:
+        if r.get("kind") != "worktree":
+            continue
+        topic_dir = os.path.dirname(r["path"])
+        if os.path.dirname(topic_dir) == wt:
+            verdicts.setdefault(os.path.basename(topic_dir), set()).add(r["verdict"])
+    return {topic for topic, seen in verdicts.items() if seen == {"REMOVE"}}
+
+
+def apply(root, project=None):
     plan_path = os.path.join(root, "run", PLAN_NAME)
     rows = json.load(open(plan_path))
     repos = set()
+    finish = finishable_topics(rows, root) if project else set()
+    # Leftovers go first: `agent-test worktree finish` refuses a topic folder holding anything else.
+    rows = sorted(rows, key=lambda r: r.get("kind") == "worktree")
+    finished = set()
     for r in rows:
         p = r["path"]
         if r["verdict"] == "REMOVE":
             if r.get("kind") == "worktree":
+                topic = os.path.basename(os.path.dirname(p))
+                if topic in finish:
+                    if topic not in finished:
+                        finished.add(topic)
+                        code, out = sh(["agent-test", "worktree", "finish", topic, "--project", project])
+                        print(("finished topic " if code == 0 else "FAILED agent-test worktree finish ")
+                              + topic + ("" if code == 0 else f": {out[-400:]}"))
+                    continue
                 code, out = sh(["git", "-C", r["repo_git_dir"], "worktree", "remove", p])
                 repos.add(r["repo_git_dir"])
                 print(("removed worktree " if code == 0 else "FAILED worktree remove ") + p)
@@ -304,12 +331,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="tmp")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--project", help="agent-test project: finished topics go through agent-test worktree finish")
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     if not os.path.isdir(root):
         sys.exit(f"no tmp folder at {root}")
     if a.apply:
-        apply(root)
+        apply(root, a.project)
         return
     rows = build_plan(root)
     os.makedirs(os.path.join(root, "run"), exist_ok=True)

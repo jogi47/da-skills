@@ -257,8 +257,10 @@ The host file says how a child gets its own worktree. These rules apply on both 
   did not create.
 - **Offer removal once a worktree is finished:** its work has merged into the base (or the user
   dropped the task), `status` is clean, nothing is unpushed and nothing runs from it. Merged into the
-  integration branch only is not finished. Ask once, listing each worktree; on a yes run
-  `git -C <repo> worktree remove <path>` (never `--force`) and `git -C <repo> branch -d <branch>`.
+  integration branch only is not finished. Ask once, listing each worktree; on a yes, remove it with the
+  command the workspace's rules or coordinator profile name, which takes its worlds and test databases
+  down first (`agent-test worktree finish <topic> --project <p>` in the workspaces agent-test knows).
+  Elsewhere run `git -C <repo> worktree remove <path>` (never `--force`) and `git -C <repo> branch -d <branch>`.
   App-made worktrees in the desktop app go with the child's archive (section 10).
 - **Sweep before closing:** offer to remove every finished worktree still present; for the rest, say
   what keeps them.

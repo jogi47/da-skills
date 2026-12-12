@@ -46,7 +46,10 @@ Run from the project root. The report needs `git` and `gh`, so run it outside th
 3. **Apply.** After a yes: `python3 <this-skill>/scripts/tmp_report.py --apply`. It acts only on the
    saved plan: `git worktree remove` for worktrees, then deletes or moves the rest, then runs
    `git worktree prune` in each repo it touched. Rows the user said to keep: edit them out of the plan
-   file (or set their verdict to `KEEP`) before applying.
+   file (or set their verdict to `KEEP`) before applying. In a workspace agent-test knows (its rules
+   name `agent-test worktree finish --project <p>`), add `--project <p>`: a topic whose worktrees are all
+   REMOVE then goes through `agent-test worktree finish`, which takes its worlds and test databases down
+   first, and the rest through `git worktree remove` as before.
 4. **Prove it.** Run the report again and show that only KEEP rows are left.
 
 What the rules say (the script follows them; you can judge a row by hand with the same rules):
