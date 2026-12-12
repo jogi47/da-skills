@@ -69,6 +69,7 @@ come last, from the commits that actually shipped.
 | `/test-audit` | after a big burst of new tests, or when CI is slow or flaky |
 | `/doc-tidy` | when plans and audits pile up without a status |
 | `/tune-permissions` | when agents keep stopping for the same prompts |
+| `/tune-instructions` | when instruction files have grown long, or agents keep missing a rule, a skill or a tool |
 | `/project-manual`, `/agent-workflow-map` | after features or rules change, to bring the manuals up to date |
 | `/tidy-tmp` | when `tmp/` or the worktree list grows |
 | `/security-audit` | before a launch, and after sign-in or access changes |

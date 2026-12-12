@@ -15,7 +15,7 @@ flowchart TB
     A1 --> T1["/agent-trust-audit<br/>/fast-feedback-loop"]
     A2 --> T2["/test-audit"]
     A3 --> T3["/improve-codebase-architecture<br/>/agent-proof-architecture"]
-    A4 --> T4["/correct, /trap-hunt<br/>/tune-permissions"]
+    A4 --> T4["/correct, /trap-hunt<br/>/tune-permissions<br/>/tune-instructions"]
     A5 --> T5["/doc-tidy, /project-manual<br/>/agent-workflow-map"]
     A6 --> T6["/security-audit"]
 ```
@@ -32,6 +32,7 @@ flowchart TB
 | `/trap-hunt` | traps across every repository, with a baseline that only falls | monthly; see [open-work-loop.md](open-work-loop.md) |
 | `/correct` | one mistake agents repeat, turned into a guard (architecture, type, lint, test) | each time you correct the same thing twice |
 | `/tune-permissions` | permission prompts and risky calls from the project's own history, in both directions | when agents keep stopping for the same prompts |
+| `/tune-instructions` | every instruction file, skill, tool and MCP server an agent meets, checked against the tools it has and the project's own history; proposes trims, moves behind pointer lines and new rules, then applies the ones you pick | when instruction files have grown long, or agents ignore a rule or a tool |
 | `/doc-tidy` | plans and audits, each given a status backed by git and PRs | when docs pile up without a status |
 | `/project-manual` | the developer and product manuals, rewritten only where code changed | after features change |
 | `/agent-workflow-map` | one page of how an agent works under the project's rules, and where rules disagree | after rule files, hooks or permissions change |
