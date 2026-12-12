@@ -13,10 +13,13 @@ flowchart TB
 
 - **Model can load:** the agent sees the description and loads the skill when the task matches. These are
   rules that should apply everywhere without asking: `code-comments`, `plan-work`, `agent-proof-architecture`,
-  `principle-prove-it-works`, `ado-work-items`, `dev-progress-page`, `security-audit`, `tidy-tmp`.
-- **Manual** (`disable-model-invocation: true`): the agent never sees the description. It runs when you type
-  `/<name>`, or when a skill or rule file tells the agent to read `~/.claude/skills/<name>/SKILL.md`. Most
-  skills are manual, so a long pass (a bug hunt, an upkeep pass, an audit) never starts by accident.
+  `principle-prove-it-works`, `ado-work-items`, `dev-progress-page`, `security-audit`.
+- **Manual** (`disable-model-invocation: true` for Claude Code, and `agents/openai.yaml` with
+  `policy: allow_implicit_invocation: false` for Codex): the agent never sees the description. It runs when
+  you type `/<name>` (`$<name>` in Codex), or when a skill or rule file tells the agent to read
+  `~/.claude/skills/<name>/SKILL.md`. Most skills are manual, so a long pass (a bug hunt, an upkeep pass, an
+  audit) never starts by accident. Codex ignores `disable-model-invocation`, so a manual skill without the
+  `openai.yaml` policy still puts its description in every Codex session.
 
 [skills-status.md](../../skills-status.md) says which is which.
 

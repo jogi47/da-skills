@@ -14,6 +14,9 @@ installed, retired or archived; [README.md](README.md) describes the installed o
   unless Jigar names that skill. To retire a skill, remove both symlinks, move it to
   `skills/retired/` with `git mv` and add `disable-model-invocation: true`.
 - Every retired and archived skill has `disable-model-invocation: true`.
+- A manual skill also has `agents/openai.yaml` with `policy:` / `allow_implicit_invocation: false`, since
+  Codex ignores `disable-model-invocation`. Add or remove the two together, here and in agent-dev and
+  agent-test.
 - When a skill is added, linked, retired or archived, update `skills-status.md` and the README list in
   the same commit, and the page in `docs/readme-docs/` that covers its group (the user guide; its README
   lists the pages). A change to when a skill runs or what it hands to another skill updates that page too.

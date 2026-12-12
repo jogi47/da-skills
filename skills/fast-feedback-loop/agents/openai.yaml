@@ -1,3 +1,5 @@
 interface:
   display_name: "Fast Feedback Loop"
   short_description: "Run only the checks a change can reach, full suites once at the end"
+policy:
+  allow_implicit_invocation: false

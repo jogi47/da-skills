@@ -12,7 +12,8 @@ Status values:
 - **Archived**: moved to `skills/archive/`. Every archived skill is also retired.
 
 "Model can load" shows whether an agent may load the skill without being asked. "No (manual)" means
-the skill has `disable-model-invocation: true` and runs only when someone types `/<name>`. Every
+the skill has `disable-model-invocation: true` (and, for Codex, `allow_implicit_invocation: false` in
+`agents/openai.yaml`) and runs only when someone types `/<name>`. Every
 retired and archived skill is manual, so none can load by itself if it is ever linked again.
 
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`

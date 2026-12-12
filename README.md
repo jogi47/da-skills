@@ -14,7 +14,7 @@ Skills that only one project uses live in that project's workspace, not here (fo
 - **Retired**: moved to `skills/retired/` and not linked anywhere, on purpose. Do not link a retired skill again without deciding to bring it back.
 - **Archived**: moved to `skills/archive/`. Archived skills are also retired.
 
-Skills marked "manual" below have `disable-model-invocation: true`: agents never see their description and they run only when someone types `/<name>`, or when another skill reads their `SKILL.md` by path (`plan-work` does this for the manual skills in its skill map). The others can be loaded by the model when the task matches.
+Skills marked "manual" below have `disable-model-invocation: true` and, for Codex, `allow_implicit_invocation: false` in `agents/openai.yaml`: agents never see their description and they run only when someone types `/<name>`, or when another skill reads their `SKILL.md` by path (`plan-work` does this for the manual skills in its skill map). The others can be loaded by the model when the task matches.
 
 ## Installed skills
 
@@ -123,7 +123,7 @@ ln -s ~/playgrounds/da-skills/skills/<name> ~/.claude/skills/<name>
 ln -s ~/playgrounds/da-skills/skills/<name> ~/.agents/skills/<name>
 ```
 
-To retire a skill, remove both symlinks, move its folder to `skills/retired/` with `git mv`, add `disable-model-invocation: true` and update [skills-status.md](skills-status.md). Restart your agent afterwards.
+To retire a skill, remove both symlinks, move its folder to `skills/retired/` with `git mv`, add `disable-model-invocation: true` and the Codex policy in `agents/openai.yaml`, and update [skills-status.md](skills-status.md). Restart your agent afterwards.
 
 ## Install with the skills CLI
 
