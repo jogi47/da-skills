@@ -62,6 +62,13 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn('api/CLAUDE.local.md', files)
         self.assertIn('~/.claude/CLAUDE.md', files)
 
+    def test_finds_path_scoped_rule_files_in_claude_rules(self):
+        self.p.write('.claude/rules/api.md', '---\npaths: ["api/**"]\n---\napi rules\n')
+        self.p.write('.claude/rules/web/forms.md', 'form rules\n')
+        files = self.p.discover()['files']
+        self.assertIn('.claude/rules/api.md', files)
+        self.assertIn('.claude/rules/web/forms.md', files)
+
     def test_credential_files_are_listed_by_name_and_never_hashed(self):
         self.p.write('.mcp.json', '{"secret": "value"}')
         out = self.p.discover()

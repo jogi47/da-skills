@@ -26,7 +26,7 @@ BLOCK_RE = re.compile(r'(<script type="application/json" id="' + BLOCK_ID + r'">
 # Relative to the project root, and to each nested repository (a folder with its own .git) one level down.
 PROJECT_PATTERNS = [
     'CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.md', 'AGENTS.local.md', 'GEMINI.md', '.cursorrules',
-    '.claude/settings.json', '.claude/settings.local.json', '.claude/launch.json',
+    '.claude/rules/**/*.md', '.claude/settings.json', '.claude/settings.local.json', '.claude/launch.json',
     '.claude/hooks/*', '.claude/skills/*/SKILL.md', '.claude/agents/*.md', '.claude/commands/*.md',
     '.github/copilot-instructions.md', 'opencode.json', '.mcp.json',
 ]

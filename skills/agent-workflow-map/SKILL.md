@@ -30,7 +30,7 @@ hold credentials (`.mcp.json`, `.env*`) are listed by name only.
 
 | Command | Does |
 | --- | --- |
-| `discover <root>` | Every rule source (root, nested repos one level down, `repo-rules/`, global `~/.claude` files, the project's memory index), a settings summary (allow, ask, deny, hooks, auto-mode lists, sandbox) and mechanical alignment findings |
+| `discover <root>` | Every rule source (root, nested repos one level down, `.claude/rules/`, `repo-rules/`, global `~/.claude` files, the project's memory index), a settings summary (allow, ask, deny, hooks, auto-mode lists, sandbox) and mechanical alignment findings |
 | `check <page>` | Rule files changed, added or removed since the page's sources block, and which page sections read them |
 | `stamp <page>` | Rewrites the sources block with today's date and current fingerprints, keeping the section map |
 
