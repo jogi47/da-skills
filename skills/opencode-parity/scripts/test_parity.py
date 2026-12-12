@@ -81,6 +81,79 @@ class Generator(unittest.TestCase):
             self.assertNotIn('secret-value', json.dumps(parity.masked(config)))
 
 
+class PathScopedRules(unittest.TestCase):
+    def project(self, folder):
+        root = Path(folder)
+        (root / '.claude/rules').mkdir(parents=True)
+        (root / 'CLAUDE.md').write_text('# root\n')
+        for repo in ('be', 'fe', 'legacy'):
+            (root / repo / '.git').mkdir(parents=True)
+        (root / 'be/src.cs').write_text('')
+        (root / 'fe/app.ts').write_text('')
+        (root / '.claude/rules/be.md').write_text('---\npaths:\n  - "be/**"\n  - "tmp/worktrees/*/be/**"\n---\n# be\n')
+        (root / '.claude/rules/docs.md').write_text('---\npaths: "docs/**"\n---\n# docs\n')
+        (root / '.claude/rules/all.md').write_text('# always\n')
+        (root / '.claude/rules/any-ts.md').write_text('---\npaths: ["**/*.ts"]\n---\n# ts\n')
+        return root
+
+    def test_front_matter(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.project(folder)
+            self.assertEqual(parity.rule_paths(root / '.claude/rules/be.md'), ['be/**', 'tmp/worktrees/*/be/**'])
+            self.assertEqual(parity.rule_paths(root / '.claude/rules/docs.md'), ['docs/**'])
+            self.assertEqual(parity.rule_paths(root / '.claude/rules/any-ts.md'), ['**/*.ts'])
+            self.assertIsNone(parity.rule_paths(root / '.claude/rules/all.md'))
+
+    def test_empty_repository_is_not_a_session(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.project(folder)
+            sessions = parity.session_folders(root, parity.nested_folders(root))
+            self.assertEqual(sessions, [root, root / 'be', root / 'fe'])
+
+    def test_rules_go_where_their_paths_reach(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.project(folder)
+            plan = parity.expected(root)
+            instructions = plan['config']['instructions']
+            self.assertIn(str(root / '.claude/rules/all.md'), instructions)
+            self.assertIn(str(root / '.claude/rules/any-ts.md'), instructions)
+            self.assertIn('.claude/rules/be.md', instructions)
+            self.assertIn('.claude/rules/docs.md', instructions)
+            self.assertNotIn(str(root / '.claude/rules/be.md'), instructions)
+            self.assertEqual(plan['nested_configs'][root / 'be']['instructions'], [str(root / '.claude/rules/be.md')])
+            self.assertNotIn(root / 'fe', plan['nested_configs'])
+
+    def test_claude_view_marks_scoped_rules_as_read_time(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.project(folder)
+            fe = {p.name: when for _, p, when in parity.claude_files_for(root / 'fe', root)}
+            be = {p.name: when for _, p, when in parity.claude_files_for(root / 'be', root)}
+            self.assertEqual(be['be.md'], 'read')
+            self.assertNotIn('be.md', fe)
+            self.assertNotIn('docs.md', fe)
+            self.assertEqual(fe['all.md'], 'start')
+
+
+class SkillRulesAndMasking(unittest.TestCase):
+    def test_a_switched_off_skill_gets_only_a_deny(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            skill = root / '.claude/skills/tool-x'
+            skill.mkdir(parents=True)
+            (skill / 'SKILL.md').write_text('---\nname: tool-x\ndisable-model-invocation: true\n---\n')
+            (root / '.claude/settings.json').write_text(json.dumps({'skillOverrides': {'tool-x': 'off'}}))
+            rules = [r for r in parity.expected(root)['config']['permissions'] if r['resource'] == 'tool-x']
+            self.assertEqual(rules, [{'action': 'skill', 'resource': 'tool-x', 'effect': 'deny'}])
+
+    def test_plan_masks_command_arguments_and_url_queries(self):
+        config = {'mcp': {'servers': {
+            'a': {'type': 'local', 'command': ['sh', '-c', 'TOKEN=secret-value run']},
+            'b': {'type': 'remote', 'url': 'https://x.test/mcp?key=secret-value'}}}}
+        shown = json.dumps(parity.masked(config))
+        self.assertNotIn('secret-value', shown)
+        self.assertIn('"sh"', shown)
+
+
 class Bridge(unittest.TestCase):
     def decide(self, root, tool, data):
         result = subprocess.run(['node', str(BRIDGE), str(root), tool, json.dumps(data)],

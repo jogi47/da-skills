@@ -21,8 +21,9 @@ needs. Read both before step 2.
 
 - **Claude's files are the source.** Never write a rule only into OpenCode's files. If OpenCode needs a
   rule Claude lacks, add it to the Claude file first, then regenerate.
-- **The generated files are machine-local:** `opencode.json` and `.opencode/` at the project root, mode
-  0600, listed in `.git/info/exclude`. They hold MCP credentials: never print them, never commit them,
+- **The generated files are machine-local:** `opencode.json` and `.opencode/` at the project root, an
+  `opencode.json` in each nested repository that path-scoped rules reach, all mode 0600 and listed in the
+  `.git/info/exclude` of the repository they sit in. They hold MCP credentials: never print them, never commit them,
   never `cat` them (a project's secret guard may block it anyway). Look at them with `parity.py plan`,
   which masks every value.
 - **A project that already generates `opencode.json` keeps its generator.** `write` refuses there. Turn
@@ -54,9 +55,9 @@ home folder that has a `CLAUDE.md`, `.claude/settings.json` or `.mcp.json`.
      generator and its own check, then go to step 4.
 3. **Write.** `python3 parity.py plan <folder>` shows the config with values masked; read it. Then
    `python3 parity.py write <folder>`. It writes `opencode.json`, the hook bridge
-   (`.opencode/claude-hooks-bridge/index.js`, only when the project has PreToolUse hooks) and
-   `.opencode/opencode-parity.json` (the hash that lets a rerun replace its own file), and adds the
-   exclude lines. When a hand-written `opencode.json` is already there, `write` stops: show the user its
+   (`.opencode/claude-hooks-bridge/index.js`, only when the project has PreToolUse hooks), a nested
+   `opencode.json` per repository that path-scoped rules reach, and `.opencode/opencode-parity.json` (the
+   hashes that let a rerun replace, or remove, its own files), and adds the exclude lines. When a hand-written `opencode.json` is already there, `write` stops: show the user its
    keys, copy it to the project's scratch folder, and pass `--replace` only on their word.
 4. **Prove.** All four, and keep the output for the report:
    1. `parity.py audit` again: GAP 0.
@@ -64,17 +65,18 @@ home folder that has a `CLAUDE.md`, `.claude/settings.json` or `.mcp.json`.
       `XDG_DATA_HOME=<scratch>/data XDG_STATE_HOME=<scratch>/state XDG_CACHE_HOME=<scratch>/cache opencode debug config --standalone`
       lists the root `opencode.json`.
    3. `python3 parity.py probe <folder>` runs one short OpenCode session per session folder (the root
-      and each nested Git repository) and compares the instruction files it loaded with Claude's. MISSING
-      must be empty. EARLY is expected (a deeper rule file loaded at the start instead of on first read).
-      Explain any EXTRA. Each run costs one small model call.
+      and each nested Git repository) and compares the instruction files it loaded with what Claude loads
+      at the start and, for path-scoped rules, on a matching read. MISSING must be empty. EARLY is
+      expected (a rule Claude adds on a read, loaded at the start). EXTRA means a rule reached a session
+      it does not belong to: explain or fix it. Each run costs one small model call.
    4. The hook bridge, for one PreToolUse hook: pick a harmless command that hook blocks (a read-only
       command; never a destructive one, even though the hook should stop it), run
       `node <root>/.opencode/claude-hooks-bridge/index.js <root> bash '{"command":"<command>"}'` and see
       BLOCK, then ask a live `opencode run` in the project to run it and see the hook's message come back.
 5. **Report.** A short table: what now matches, what stays CLAUDE-ONLY, the PERSONAL items, the wording
    proposals. Say that OpenCode reads its config at start: in T3, open a new thread. Give the undo as plain
-   text, not a runnable block: delete `opencode.json` and `.opencode/` at the root and the
-   `opencode-parity` lines in `.git/info/exclude`.
+   text, not a runnable block, as `write` prints it: delete the generated files and the `opencode-parity`
+   lines in each `.git/info/exclude`.
 
 Run the skill again whenever a project's CLAUDE files, settings, hooks, `.mcp.json` or skills change:
 `write` is safe to repeat and rewrites only what moved.
@@ -89,8 +91,13 @@ Run the skill again whenever a project's CLAUDE files, settings, hooks, `.mcp.js
 - **Allow rules.** Not copied; OpenCode's own global config decides what runs without asking.
 - **Other permission entries** (WebFetch, Skill, Agent), the Claude sandbox, `.claude/agents` and
   `.claude/commands`.
-- **Timing of deeper rule files.** Claude loads a `CLAUDE.local.md` or `.claude/rules` file below the
-  session folder on first read there; OpenCode loads it at the start (EARLY in the probe).
+- **When a rule loads.** Claude loads a `CLAUDE.local.md` below the session folder on first read there,
+  and a `.claude/rules` file with `paths:` front matter on the first read that matches. OpenCode has no
+  such trigger, so it loads them at the start (EARLY in the probe). A root rule whose paths reach only
+  some nested repositories goes into those repositories' own `opencode.json` (OpenCode adds a nested
+  file's instructions to the root's), so a backend session never carries the frontend rules. A session
+  at the root loads every scoped rule. A nested repository's own `.claude/rules` all load in its
+  sessions, whatever their `paths:`.
 - **Projects outside the home folder.** There OpenCode stops looking for `CLAUDE.md` at the Git root, so
   a nested repository misses its parent's `CLAUDE.md`. Every project under `~/` is fine.
 

@@ -39,18 +39,23 @@ backend rule master, the same set Claude loads.
 
 ## Inspection Worx (`~/tappable-repos/inspection-worx-space`)
 
-No `opencode.json`. Route: `write`. Gaps found:
+Route: `write`. Applied on 12 December 2026, the skill's first field trial; audit 60 GAPs to 0, and a
+live OpenCode run got `env-guard.py`'s block message back.
 
-- Instructions: the repository rules never reach OpenCode. `inspection-worx-be/CLAUDE.local.md` and
-  `inspection-worx-fe/CLAUDE.local.md` (links to `repo-rules/` masters), and five deeper ones
-  (`InspectionWorx.API`, `.Business`, `.DataAccess`, `.Identity`, `e2e`). The live probe in
-  `inspection-worx-be` loaded only the two `CLAUDE.md` files.
-- 4 PreToolUse hooks: `env-guard.py`, `claude-branch-git.py`, `worktree-finish-guard.py`, `scratch-rm.py`.
+- Instructions: the repository rules are nine `.claude/rules/*.md` files, each scoped with `paths:` to
+  `inspection-worx-be/...` or `inspection-worx-fe/...` (and the same under `tmp/worktrees/*/`). They
+  replaced the `CLAUDE.local.md` links to `repo-rules/` masters; at the time of the trial that move was
+  another session's uncommitted change. `write` puts the five backend rules in
+  `inspection-worx-be/opencode.json` and the four frontend ones in `inspection-worx-fe/opencode.json`;
+  the root session loads all nine. The probe: root 11 files, backend 7, frontend 6, none missing.
+- `Inspection%20Worx` is an empty legacy repository (only `.git`) and is not a session folder.
+- 4 PreToolUse hooks through the bridge: `env-guard.py`, `claude-branch-git.py`,
+  `worktree-finish-guard.py`, `scratch-rm.py`.
 - 4 MCP servers (`postgres-dev`, `-stg`, `-prod`, `-dev-write`). Their commands read the connection from
   the Keychain or the Azure CLI, so the generated file holds no password. `postgres-dev-write` and
   `postgres-prod` are asks in Claude and become `postgres_dev_write_*` and `postgres_prod_*` asks.
-- About 110 permission rules, skill rules included.
-- Wording: `CLAUDE.md` line 134 names the Skill tool.
+- 113 permission rules, skill rules included.
+- Wording proposal, not applied: `CLAUDE.md` line 136 names the Skill tool.
 
 ## ERIK (`~/tappable-repos/erik-workspace`)
 

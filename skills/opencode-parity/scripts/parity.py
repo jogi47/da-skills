@@ -93,8 +93,58 @@ def nested_folders(root, depth=2):
 
 
 def session_folders(root, nested):
-    """Where a session can start: the root and every nested Git repository."""
-    return [root, *[f for f in nested if (f / '.git').exists()]]
+    """Where a session can start: the root and every nested Git repository that holds more than .git."""
+    return [root, *[f for f in nested if (f / '.git').exists() and any(p.name != '.git' for p in f.iterdir())]]
+
+
+def rule_paths(path):
+    """The globs in a rule file's `paths:` front matter, or None when the rule always applies."""
+    text = path.read_text(errors='ignore')
+    if not text.startswith('---'):
+        return None
+    front = text.split('---', 2)[1]
+    match = re.search(r'^paths:[ \t]*(.*)$', front, re.M)
+    if not match:
+        return None
+    inline = match.group(1).strip()
+    if inline:
+        items = re.split(r'\s*,\s*', inline.strip('[]'))
+    else:
+        items = []
+        for line in front[match.end():].split('\n')[1:]:
+            item = re.match(r'^\s*-\s*(.+)$', line)
+            if not item:
+                break
+            items.append(item.group(1))
+    globs = [i.strip().strip('"\'') for i in items if i.strip().strip('"\'')]
+    return globs or None
+
+
+def glob_prefix(glob):
+    """The fixed folders at the start of a glob: `a/b/**/*.ts` -> a/b."""
+    fixed = []
+    for part in Path(glob).parts:
+        if any(c in part for c in '*?[{'):
+            break
+        fixed.append(part)
+    return Path(*fixed) if fixed else Path('.')
+
+
+def rule_sessions(path, owner, sessions):
+    """The session folders a path-scoped rule applies to, or None when it applies to every session.
+
+    The owner folder always counts: a session there can read any file the globs name."""
+    globs = rule_paths(path)
+    if globs is None:
+        return None
+    prefixes = [owner / glob_prefix(g) for g in globs]
+    if any(p == owner for p in prefixes):
+        return None
+    applies = {owner}
+    for session in sessions:
+        if any(p.is_relative_to(session) or session.is_relative_to(p) for p in prefixes) and session.is_relative_to(owner):
+            applies.add(session)
+    return applies
 
 
 def deeper_files(session, sessions, nested):
@@ -190,7 +240,8 @@ def instruction_files(folder):
 
 
 def claude_files_for(session_dir, root):
-    """Every instruction file Claude loads for a session started in session_dir."""
+    """Every instruction file Claude loads for a session started in session_dir, as (kind, path, when):
+    `start` when the session starts, `read` for a path-scoped rule Claude adds on the first matching read."""
     chain = []
     folder = session_dir.resolve()
     while True:
@@ -198,13 +249,20 @@ def claude_files_for(session_dir, root):
         if folder == HOME or folder == folder.parent:
             break
         folder = folder.parent
-    files = [('global', HOME / '.claude/CLAUDE.md')] if (HOME / '.claude/CLAUDE.md').exists() else []
+    files = [('global', HOME / '.claude/CLAUDE.md', 'start')] if (HOME / '.claude/CLAUDE.md').exists() else []
     if (HOME / '.claude/rules').is_dir():
-        files += [('global rules', p) for p in sorted((HOME / '.claude/rules').rglob('*.md'))]
+        files += [('global rules', p, 'start') for p in sorted((HOME / '.claude/rules').rglob('*.md'))]
+    root = root.resolve()
+    sessions = session_folders(root, nested_folders(root))
     for folder in reversed(chain[:-1] if chain[-1] == HOME else chain):
-        files += instruction_files(folder)
-    for _, path in list(files):
-        files += [('@import', target) for target in import_targets(path)]
+        for kind, path in instruction_files(folder):
+            scope = rule_sessions(path, folder, sessions) if kind == '.claude/rules' else None
+            if scope is None:
+                files.append((kind, path, 'start'))
+            elif session_dir.resolve() in scope:
+                files.append((kind, path, 'read'))
+    for _, path, when in list(files):
+        files += [('@import', target, when) for target in import_targets(path)]
     return files
 
 
@@ -425,25 +483,42 @@ def expected(root):
             skipped.append((effect, entry, source))
         elif rule not in rules:
             rules.append(rule)
-    skills = [{'action': 'skill', 'resource': n, 'effect': 'ask'} for n in manual_skills(skill_dirs(root, nested))]
-    for rule in skill_overrides(settings + global_settings()):
+    overrides = skill_overrides(settings + global_settings())
+    denied = {r['resource'] for r in overrides if r['effect'] == 'deny'}
+    skills = [{'action': 'skill', 'resource': n, 'effect': 'ask'}
+              for n in manual_skills(skill_dirs(root, nested)) if n not in denied]
+    for rule in overrides:
         if rule not in skills:
             skills.append(rule)
     # Files that apply to every session under the root go in by absolute path: global rules, the folders
     # above the root and the root itself. OpenCode finds every CLAUDE.md on its own.
-    instructions = []
+    sessions = session_folders(root, nested)
+    instructions, nested_instructions = [], {}
     if (HOME / '.claude/rules').is_dir():
         instructions += [str(p) for p in sorted((HOME / '.claude/rules').rglob('*.md'))]
     above, folder = [], root.parent
     while folder != HOME and folder != folder.parent:
         above.insert(0, folder)
         folder = folder.parent
-    for folder in [*above, root]:
+    for folder in above:
         instructions += [str(p) for k, p in instruction_files(folder) if k != 'CLAUDE.md']
+    # A root rule with `paths:` Claude adds only on a matching read. OpenCode has no such trigger, so the
+    # rule goes where its paths can be read: the root session through an entry relative to the folder
+    # OpenCode starts in (it resolves nowhere else), each nested repository its paths reach through that
+    # repository's own opencode.json, whose instructions OpenCode adds to the root's.
+    for kind, path in instruction_files(root):
+        if kind == 'CLAUDE.md':
+            continue
+        scope = rule_sessions(path, root, sessions) if kind == '.claude/rules' else None
+        if scope is None:
+            instructions.append(str(path))
+            continue
+        instructions.append(str(path.relative_to(root)))
+        for session in scope - {root}:
+            nested_instructions.setdefault(session, []).append(str(path))
     # Each nested session folder's own files, by an entry relative to the folder OpenCode starts in.
     # Files further down are loaded by Claude on the first read there; OpenCode does that only for
     # CLAUDE.md, so a relative glob loads them when the session starts instead.
-    sessions = session_folders(root, nested)
     relative = set()
     for session in sessions[1:]:
         relative |= {relative_entry(p.relative_to(session)) for k, p in instruction_files(session) if k != 'CLAUDE.md'}
@@ -463,7 +538,10 @@ def expected(root):
         config['instructions'] = list(dict.fromkeys(instructions))
     if servers:
         config['mcp'] = {'servers': {name: opencode_server(name, c) for name, c in servers.items()}}
-    return {'config': config, 'nested': nested, 'skipped': skipped, 'hooks': bool(hooks)}
+    nested_configs = {session: {'$schema': SCHEMA, 'instructions': entries}
+                      for session, entries in sorted(nested_instructions.items())}
+    return {'config': config, 'nested': nested, 'nested_configs': nested_configs, 'skipped': skipped,
+            'hooks': bool(hooks)}
 
 
 
@@ -484,24 +562,31 @@ def audit(root):
             '~/.config/opencode', 'remove it or make it the same file')
 
     sessions = session_folders(root, nested)
+    ours = set(read_json(root / RECORD))
+    uncovered, beside_agents = {}, set()
     for session in sessions:
         view = opencode_view(session)
         label = '.' if session == root else str(session.relative_to(root))
         for path in deeper_files(session, sessions, nested):
             if not instruction_covered(path, session, view):
-                add('instructions', 'GAP', f'{path.relative_to(session)} (Claude loads it on first read there)', label,
-                    'add a relative glob to opencode.json instructions (write does)')
-        for kind, path in claude_files_for(session, root):
+                uncovered.setdefault((path, 'on first read'), []).append(label)
+        for kind, path, when in claude_files_for(session, root):
             if kind in ('global', 'CLAUDE.md'):
                 if kind == 'CLAUDE.md' and (path.parent / 'AGENTS.md').exists():
-                    add('instructions', 'CHECK', f'{path} sits beside an AGENTS.md', label,
-                        'run `parity.py probe` to see which one OpenCode loads')
+                    beside_agents.add(path)
                 continue
-            if instruction_covered(path, session, view):
-                continue
-            add('instructions', 'GAP', f'{kind}: {path}', label, 'add to opencode.json instructions (write does)')
-        if session != root and any(p.name == 'opencode.json' for p in [session / 'opencode.json'] if p.exists()):
-            add('config', 'CHECK', f'{session}/opencode.json adds to (and may override) the root one', label, 'fold it into the root file')
+            if not instruction_covered(path, session, view):
+                uncovered.setdefault((path, 'at start' if when == 'start' else 'on a matching read'), []).append(label)
+        nested_config = session / 'opencode.json'
+        if session != root and nested_config.exists() and str(nested_config.relative_to(root)) not in ours:
+            add('config', 'CHECK', f'{nested_config} adds to the root one and was not written by this skill', label,
+                'fold it into Claude\'s files, or keep it on purpose')
+    for path in sorted(beside_agents):
+        add('instructions', 'CHECK', f'{path} sits beside an AGENTS.md', '', 'run `parity.py probe` to see which one OpenCode loads')
+    for (path, when), labels in uncovered.items():
+        shown = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+        add('instructions', 'GAP', f'{shown} (Claude loads it {when})', ', '.join(labels),
+            'write adds it to opencode.json instructions')
 
     view = opencode_view(root)
     present = view['permissions']
@@ -600,20 +685,48 @@ def print_audit(report):
 
 
 def masked(config):
+    """The config with every value that could hold a secret replaced: environment, headers, command
+    arguments and URL queries."""
     copy = json.loads(json.dumps(config))
     for server in ((copy.get('mcp') or {}).get('servers') or {}).values():
         for key in ('environment', 'headers'):
             if key in server:
                 server[key] = {k: '***' for k in server[key]}
+        if len(server.get('command') or []) > 1:
+            server['command'] = [server['command'][0], f'*** {len(server["command"]) - 1} argument(s)']
+        if '?' in server.get('url', ''):
+            server['url'] = server['url'].split('?', 1)[0] + '?***'
     return copy
 
 
 def outputs(root):
+    """Every file write produces, keyed by path, and the repository each one belongs to."""
     plan = expected(root)
     files = {root / 'opencode.json': json.dumps(plan['config'], indent=2) + '\n'}
     if plan['hooks']:
         files[root / BRIDGE_DIR / 'index.js'] = BRIDGE_ASSET.read_text()
+    for session, config in plan['nested_configs'].items():
+        files[session / 'opencode.json'] = json.dumps(config, indent=2) + '\n'
+    hashes = {str(p.relative_to(root)): hashlib.sha256(t.encode()).hexdigest()
+              for p, t in files.items() if p.name == 'opencode.json'}
+    files[root / RECORD] = json.dumps(hashes, indent=2) + '\n'
     return files, plan
+
+
+def owning_repo(path, root):
+    """The Git repository a generated file sits in: the nested repository for a nested opencode.json."""
+    return path.parent if path.name == 'opencode.json' and path.parent != root else root
+
+
+def add_exclude(repo, lines):
+    exclude = Path(git(repo, 'rev-parse', '--path-format=absolute', '--git-path', 'info/exclude')[1])
+    text = exclude.read_text() if exclude.exists() else ''
+    wanted = [line for line in lines if line not in text.splitlines()]
+    if wanted:
+        block = '\n# opencode-parity: machine-local, may hold MCP credentials\n' + '\n'.join(wanted) + '\n'
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_text(text.rstrip('\n') + ('\n' if text else '') + block)
+        print(f'EXCLUDE {exclude}: ' + ' '.join(wanted))
 
 
 def write(root, replace):
@@ -622,19 +735,22 @@ def write(root, replace):
         raise SystemExit('Refused: this project already generates opencode.json with '
                          + ', '.join(map(str, generators)) + '. Change that generator instead.')
     files, _ = outputs(root)
-    target = root / 'opencode.json'
-    record = root / RECORD
-    ours = record.exists() and target.exists() and \
-        hashlib.sha256(target.read_bytes()).hexdigest() == read_json(record).get('opencode.json')
-    if target.exists() and target.read_text() != files[target] and not (replace or ours):
-        current = load_config(target)
-        raise SystemExit(f'{target} exists and differs (keys: {", ".join(current)}). '
-                         'Back it up, then rerun with --replace; anything personal belongs in ~/.config/opencode.')
-    if (root / '.git').exists():
-        for path in files:
-            relative = str(path.relative_to(root))
-            if git(root, 'ls-files', '--', relative)[1]:
-                raise SystemExit(f'Refused: {relative} is tracked by git and would hold credentials.')
+    recorded = read_json(root / RECORD)
+
+    def ours(path):
+        key = str(path.relative_to(root))
+        return path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == recorded.get(key)
+
+    for path, text in files.items():
+        if path.name == 'opencode.json' and path.exists() and path.read_text() != text and not (replace or ours(path)):
+            raise SystemExit(f'{path} exists, differs and was not written by this skill (keys: '
+                             f'{", ".join(load_config(path))}). Back it up, then rerun with --replace; anything '
+                             'personal belongs in ~/.config/opencode.')
+        repo = owning_repo(path, root)
+        if (repo / '.git').exists() and git(repo, 'ls-files', '--', str(path.relative_to(repo)))[1]:
+            raise SystemExit(f'Refused: {path} is tracked by git; generated files stay machine-local.')
+    stale = [root / key for key in recorded
+             if key != 'opencode.json' and root / key not in files and ours(root / key)]
     changed = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
     for path in changed:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -643,19 +759,20 @@ def write(root, replace):
             os.fchmod(stream.fileno(), 0o600)
             stream.write(files[path])
         print(f'WRITE {path}')
-    record.parent.mkdir(parents=True, exist_ok=True)
-    record.write_text(json.dumps({'opencode.json': hashlib.sha256(files[target].encode()).hexdigest()}) + '\n')
+    for path in stale:
+        path.unlink()
+        print(f'REMOVE {path} (no longer needed)')
     if (root / '.git').exists():
-        exclude = Path(git(root, 'rev-parse', '--path-format=absolute', '--git-path', 'info/exclude')[1])
-        text = exclude.read_text() if exclude.exists() else ''
-        wanted = [line for line in ('/opencode.json', '/.opencode/') if line not in text.splitlines()]
-        if wanted:
-            block = '\n# opencode-parity: machine-local, holds MCP credentials\n' + '\n'.join(wanted) + '\n'
-            exclude.parent.mkdir(parents=True, exist_ok=True)
-            exclude.write_text(text.rstrip('\n') + ('\n' if text else '') + block)
-            print(f'EXCLUDE {exclude}: ' + ' '.join(wanted))
-    print(f'{len(changed)} file(s) changed. Restart OpenCode sessions (in T3: start a new thread).')
-    print(f'Undo: delete {target} and {root / ".opencode"}, and the opencode-parity lines in .git/info/exclude.')
+        add_exclude(root, ['/opencode.json', '/.opencode/'])
+    for path in files:
+        repo = owning_repo(path, root)
+        if repo != root and (repo / '.git').exists():
+            add_exclude(repo, ['/opencode.json'])
+    print(f'{len(changed) + len(stale)} file(s) changed. Restart OpenCode sessions (in T3: start a new thread).')
+    nested = [str(p) for p in files if p.name == 'opencode.json' and p.parent != root]
+    print(f'Undo: delete {root / "opencode.json"} and {root / ".opencode"}'
+          + (', ' + ', '.join(nested) if nested else '')
+          + ', and the opencode-parity lines in each .git/info/exclude.')
 
 
 
@@ -666,18 +783,25 @@ def probe(folders, root):
     for folder in folders:
         result = subprocess.run(['opencode', 'run', PROBE_PROMPT], cwd=folder, capture_output=True, text=True, timeout=240)
         loaded = [real(line.strip()) for line in result.stdout.splitlines() if line.strip().startswith(('/', '~'))]
-        wanted = [real(p) for _, p in claude_files_for(folder, root)]
-        missing = [p for p in dict.fromkeys(wanted) if p not in loaded]
-        extra = [p for p in dict.fromkeys(loaded) if p not in wanted]
+        claude = claude_files_for(folder, root)
+        at_start = list(dict.fromkeys(real(p) for _, p, when in claude if when == 'start'))
+        on_read = list(dict.fromkeys(real(p) for _, p, when in claude if when == 'read'))
+        missing = [p for p in at_start + on_read if p not in loaded]
+        extra = [p for p in dict.fromkeys(loaded) if p not in at_start]
         twice = sorted({str(p) for p in loaded if loaded.count(p) > 1})
-        print(f'## {folder}\nOpenCode loaded {len(set(loaded))} file(s); Claude loads {len(set(wanted))} at start.')
+        print(f'## {folder}\nOpenCode loaded {len(set(loaded))} file(s) at start. Claude loads {len(at_start)} '
+              f'at start and {len(on_read)} path-scoped rule(s) on a matching read.')
         for path in missing:
             outside = not folder.resolve().is_relative_to(HOME) and not path.is_relative_to(folder.resolve())
             note = ' (outside HOME OpenCode stops at the git root)' if outside else ''
             print(f'MISSING {path}{note}')
         for path in extra:
-            early = path.is_relative_to(folder.resolve())
-            print(f'EARLY   {path} (Claude loads it on first read there)' if early else f'EXTRA   {path}')
+            if path in on_read:
+                print(f'EARLY   {path} (Claude loads it on a matching read)')
+            elif path.is_relative_to(folder.resolve()):
+                print(f'EARLY   {path} (Claude loads it on first read there)')
+            else:
+                print(f'EXTRA   {path}')
         for path in twice:
             print(f'TWICE   {path}')
         if result.returncode or not loaded:
