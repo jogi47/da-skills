@@ -1,6 +1,6 @@
 ---
 name: maintain-issue-docs
-description: Keep a project's known-issues folder (docs/issues-info-docs) current - one backlog file per issue type (functional, UX, security, environment, tooling, tech debt), outstanding issues only. Sweeps every place issues get written down (bug hunt runs, tester and review reports, session reports and task notes in the gitignored tmp/ folder, plans, archived reports, session notes), adds what is new with its detail copied in, deletes every row whose fix is merged or whose issue no longer happens in the code, re-files rows under the right type, and builds or rebuilds the folder from scratch when it is missing or messy. An organiser only - reads code, git and reports to judge each row, never runs the app or tests and never fixes anything. Use when asked to tidy, rebuild, refresh or sweep the known issues, after a bug hunt, tester run or review, before planning a sprint or release, or when a session ends with issues it did not fix. Has profiles for Clubmatch, ERIK and Inspection Worx.
+description: Keep a project's known-issues backlog (docs/issues-info-docs, one file per issue type) current. Sweeps reports, notes and plans for new issues, removes rows whose fix is merged or that no longer happen, re-files misplaced rows and rebuilds the folder when needed. Organises only; never runs the app or fixes anything. Use after a bug hunt, tester run or review, before planning a sprint, or to tidy the known issues.
 disable-model-invocation: true
 ---
 

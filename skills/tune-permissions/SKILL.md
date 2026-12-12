@@ -1,6 +1,6 @@
 ---
 name: tune-permissions
-description: Tune what agents may run in one project or workspace, in both directions, from the project's own history. Reads past Claude Code sessions and finds where agents stopped for permission or waited on an auto-mode classifier check they always pass (to loosen and speed up), and where they did something risky that got through, were rightly blocked, were refused by the user or were corrected in chat (to tighten). Proposes allow rules, narrower or removed rules, deterministic hooks that are replayed against the project's history before they ship, and auto-mode sentences, checked against the project's rules and the user's auto-mode trust settings. After one go-ahead it updates the Claude settings, hooks, the OpenCode rules made from them, tests, docs and a ledger so the next run only looks at what is new. Run it periodically, from the project folder. For mistakes in how agents write code, use correct or trap-hunt instead.
+description: Tune what agents may run in a project, in both directions, from its past sessions. Loosens what agents keep stopping for and always pass; tightens what was risky, blocked or refused. Proposes allow rules, replay-tested hooks and auto-mode sentences, and after one go-ahead updates settings, hooks, OpenCode rules, tests, docs and a ledger. For mistakes in how agents write code, use correct or trap-hunt.
 disable-model-invocation: true
 ---
 

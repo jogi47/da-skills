@@ -1,6 +1,6 @@
 ---
 name: tappable-doc
-description: Produce a document as a Tappable-branded PDF in the house format (dark cover with pink glow, numbered pink section headings, Inter type, tappable.co.uk footer), taken from the Clubmatch Club Onboarding overview v6. Use whenever someone asks for a document, write-up, overview, explainer, proposal, handover, release note, triage pack or summary that will go to a client or the Tappable team as a file, or says "Tappable style", "make it a Tappable doc", "house format", "branded PDF", "like the Clubmatch overview". Prefer this over the generic docs, docx and pdf skills for any Tappable or client document, unless they ask for an editable Word or Google file. Not for Statements of Work (Andy's Gilroy template; write-sow handles their text), PBIs, Slack posts or emails.
+description: Produce a document as a Tappable-branded PDF in the house format. Use for any document, write-up, proposal, handover or summary going to a client or the Tappable team as a file, or when asked for Tappable style or a branded PDF. Prefer it over the generic docs, docx and pdf skills unless an editable Word or Google file is wanted. Not for a client release pack (release-pack), Statements of Work, PBIs, Slack posts or emails.
 disable-model-invocation: true
 ---
 

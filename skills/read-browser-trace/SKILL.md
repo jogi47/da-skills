@@ -1,7 +1,7 @@
 ---
 name: read-browser-trace
 disable-model-invocation: true
-description: Read and diagnose a SlideTrace browser recording (session.json, timeline, interactions with locators, console logs, captured Fetch/XHR calls with caller stacks and request ids, screenshots, performance, storage snapshots), whether agent-test's traced browser wrote it (traces/<recording-id>/browser/<component>/) or the Chrome extension did (<session-start>_<session-id>/). Use when such a folder exists and the question is what happened on screen, which click caused a request, why the UI behaved as it did, how to join a request to the backend's log, or whether a fix was live. Picks the project profile (ClubMatch, InspectionWorx, ERIK) from the recording before reading. Not for backend recordings (read-backend-trace) or Flutter app runs (read-mobile-trace).
+description: Read a SlideTrace browser recording, from agent-test's traced browser or the Chrome extension, to find what happened on screen, which click caused a request, why the UI behaved as it did, how a request joins the backend log, or whether a fix was live. Not for backend recordings (read-backend-trace) or Flutter runs (read-mobile-trace).
 ---
 
 # Read browser trace

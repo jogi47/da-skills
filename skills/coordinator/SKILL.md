@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: Turn this session into the long-lived coordinator for its workspace, in the Claude desktop app (Code tab) or in T3 Code. It detects the host from the tools it has and loads that host's file for tools, models, ledger and worktrees. The coordinator never does the task work itself; it sends each task to a child (a Claude Code session in the desktop app, a delegated thread in T3), reusing an idle one that already has the context or starting a fresh one, sends every review to a fresh one, checks the results and reports back. Different from /orchestrate, which runs Sonnet subagents inside one turn in one checkout. Manual use only, through /coordinator.
+description: Make this session the long-lived coordinator for its workspace, in the Claude desktop app or T3 Code. It never does task work itself. It sends each task to a child session (reusing one that has the context), sends every review to a fresh one, checks the results and reports back. For subagents within one turn, use /orchestrate.
 argument-hint: "What should the coordinator start with? (blank = status of current children)"
 disable-model-invocation: true
 ---

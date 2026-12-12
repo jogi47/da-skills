@@ -1,6 +1,6 @@
 ---
 name: opencode-parity
-description: "Make OpenCode (as run inside T3 Code) obey the same instructions and safety rules as Claude Code in a project. Claude's own files stay the only ones a person edits; OpenCode's machine-local config is made from them. Audits every layer (instruction files at each level, CLAUDE.local.md, .claude/rules, @imports, ask and deny rules, PreToolUse hooks, MCP servers, manual and switched-off skills, Claude-only wording), writes the project's opencode.json and a plugin that runs Claude's own hooks for OpenCode, then proves it with OpenCode's config listing, a live instruction probe and a blocked-command test. For a project that already generates its OpenCode config (ClubMatch), it reports the gaps for that generator instead. Use for /opencode-parity, when a project starts being worked on from T3 with OpenCode, and after changing a project's CLAUDE files, settings, hooks, MCP servers or skills."
+description: Make OpenCode in T3 Code follow the same instructions and safety rules as Claude Code in a project. Generates OpenCode's config and a hook-running plugin from Claude's own files (or, where the project already generates its own config, as ClubMatch does, reports the gaps instead), then proves them with a live probe and a blocked-command test. Use when a project starts being worked on from T3 with OpenCode, and after changing its CLAUDE files, settings, hooks, MCP servers or skills.
 disable-model-invocation: true
 argument-hint: "Optional: a project folder (blank = the current folder)"
 ---

@@ -1,7 +1,7 @@
 ---
 name: read-backend-trace
 disable-model-invocation: true
-description: Read and diagnose a backend trace recording (per-request journey.json, application.log, OpenTelemetry spans, runtime samples, coverage.json), written by an agent-test traced session (traces/<recording-id>/backend/<component>/), or an older runs/<timestamp>/ folder in the same format. Use when a backend trace folder or an agent-test traced session exists and the question is what the backend did, why a request failed or was slow, or which queries repeat. Picks the project profile (ClubMatch, InspectionWorx, ERIK) from the recording before reading. Not for capturing a trace (test-session), browser recordings (read-browser-trace) or Flutter app runs (read-mobile-trace).
+description: Read a backend trace recording from an agent-test traced session (journey.json, application.log, OpenTelemetry spans, runtime samples, coverage) to find what the backend did, why a request failed or was slow, or which queries repeat. Not for capturing a trace (test-session), browser recordings (read-browser-trace) or Flutter runs (read-mobile-trace).
 ---
 
 <!-- writing-ok: journey -->

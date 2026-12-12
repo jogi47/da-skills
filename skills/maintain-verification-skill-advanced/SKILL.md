@@ -1,6 +1,6 @@
 ---
 name: maintain-verification-skill-advanced
-description: "Keep a project's layered verification suite true as the product changes: the tools (seed and backend CLI), the backend end-to-end skill, the run decision skill (local-run), the external feature map, and the product end-to-end skill. Checks the suite's health, then upkeeps each layer in dependency order using the project's own procedures (the tool upkeep skill, the map's audit pass), proves changes with a live run, re-tests the map's recorded Traps (and, only when asked with `fix`, fixes small low-risk product bugs on their own branch), triages findings, and ships proven corrections. Use after the product, the tools or the map have changed, before a release, or when asked to audit the verification. create-verification-skill-advanced sets the suite up."
+description: Keep a project's layered verification suite true as the product changes (tools, backend end-to-end skill, local-run, feature map, product end-to-end skill). Checks its health, updates each layer in dependency order, proves and ships each correction (one change per repository) and re-tests the feature map's recorded Traps; with `fix`, also fixes small, low-risk product bugs on their own branch. Use after product, tool or map changes, before a release, or to audit verification. create-verification-skill-advanced sets the suite up.
 disable-model-invocation: true
 ---
 

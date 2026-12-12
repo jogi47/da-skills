@@ -1,6 +1,6 @@
 ---
 name: release-pack
-description: Produce a client release pack as two independent Tappable-branded PDFs, release notes (what changed for the people who use the product, and what to set up first) and a checklist (how to try every change on the test environment, what can't be tried yet and why, and open questions for the client). Reads every change between the live and release branches of each repo, checks each label against the code, writes both documents, checks that neither mentions the other, and builds both through tappable-doc. Use when asked for release notes and a checklist, a release pack, or customer-facing notes for a version.
+description: Produce a client release pack as two separate Tappable-branded PDFs, release notes for the product's users and a test checklist for the client. Reads every change between the live and release branches, checks each against the code and builds both through tappable-doc. Use when asked for release notes and a checklist, a release pack, or customer-facing notes for a version.
 disable-model-invocation: true
 ---
 

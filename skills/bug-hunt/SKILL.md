@@ -1,6 +1,6 @@
 ---
 name: bug-hunt
-description: Run a bug hunt on a project's running application. This session becomes the hunt lead; it splits the product into areas and sends each to a child (a Claude Code session in the desktop app, a delegated thread in T3 Code) that uses the app end to end as a real person would, following the project's own verification convention (its run skill, verification skill, feature map, seed data and test logins). Children report bugs with screenshots; the lead confirms each one, merges them and writes one Markdown file and one self-contained HTML page listing every bug, its screenshots and how it affects users today. Report only: it never fixes code and never proposes fixes. Manual use only, through /bug-hunt.
+description: Hunt for bugs in a project's running app. This session leads, splits the product into areas and sends each to a child session that uses the app as a real person would, following the project's own verification setup. Confirms every bug and writes one Markdown and one HTML report with screenshots and user impact. Reports only, never fixes.
 argument-hint: "What to hunt (areas, features, roles, a release or 'everything'); blank = ask"
 disable-model-invocation: true
 ---

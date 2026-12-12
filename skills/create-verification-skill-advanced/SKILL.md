@@ -1,6 +1,6 @@
 ---
 name: create-verification-skill-advanced
-description: "Set up or complete a project's layered verification suite: the feature map (kept outside any skill), the seed tool's skill, the backend end-to-end skill that drives the backend CLI, the run decision skill (local-run) that picks and starts the stack, and the product end-to-end skill that drives the running screens from the map. Finds what already exists, creates only the missing layers in dependency order, grounds each one in the project's real tools, proves each by running it once, and registers the suite in the project's manifest. Use when a project has, or needs, separate backend and product verification skills with an external feature map, instead of one verify-<app> skill."
+description: Set up or complete a project's layered verification suite (feature map, seed tool skill, backend end-to-end skill, the local-run decision skill and product end-to-end skill). Creates only the missing layers in dependency order, proves each with one run and registers the suite. Use when a project needs separate backend and product verification with an external feature map, instead of one verify-<app> skill. To keep an existing suite current, use maintain-verification-skill-advanced.
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: archive-session
-description: Close a Claude desktop app session properly before archiving it. Checks the session and every session it started for unfinished work (unanswered questions, unfinished task lists, promised steps, uncommitted or unpushed changes, open PRs, running servers, test sessions and agent runs), refuses to archive while anything is pending and lists it, then, once clear or once the user agrees, cleans up what the family made (worktrees, test sessions through their own tools) and archives the children and the session itself. Keeps every artifact, page, report and document. Manual use only, through /archive-session.
+description: Close a Claude desktop app session and every session it started, then archive them. Refuses while anything is unfinished (questions, task lists, uncommitted or unpushed changes, open PRs, running servers, test sessions, agent runs) and lists it; once clear, or once you agree to leave what is pending, cleans up the worktrees and test sessions they made. Keeps every artifact, page and document.
 argument-hint: "Optional: a session id (local_...) to close instead of this one"
 disable-model-invocation: true
 ---

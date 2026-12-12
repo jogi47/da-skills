@@ -1,6 +1,6 @@
 ---
 name: agent-trust-audit
-description: Rate how far a repository lets you trust the coding agents that work in it, layer by layer, in any language or stack. Scores seven layers out of 10 (codebase shape, static analysis, testing, formal methods, runtime, the feedback loop, agent judgment), each with the evidence found and what is missing, then an overall score and the fixes that buy the most trust for the effort. A standard-library script collects the evidence (configs, linters, test kinds, suppressions, CI and hook steps, observability libraries, agent rule files) without running anything; the agent reads the files it points to and scores with a fixed rubric. Use when asked to rate, grade or audit a codebase for agent safety or trust, to compare a repository against the trust pyramid, or to re-run an earlier rating and show what changed.
+description: Score how far a repository lets you trust coding agents, out of 10 for each of seven layers (codebase shape, static analysis, testing, formal methods, runtime, feedback loop, agent judgment) and overall, without running anything. Reports the evidence, the gaps and the fixes worth most. Use to rate or audit a codebase for agent safety, or to re-run a rating and show what changed.
 disable-model-invocation: true
 ---
 

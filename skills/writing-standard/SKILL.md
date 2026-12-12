@@ -1,7 +1,7 @@
 ---
 name: writing-standard
 disable-model-invocation: true
-description: The writing standard for every piece of text a person other than the user will read - HTML pages, Claude artifacts, client pages on Cloudflare, PDFs, Word and Google documents, docs and READMEs, progress pages, release notes, ticket and PR text, Slack and email drafts. Removes the marks of machine-written prose (banned words, openers and sentence shapes, em-dashes, emoji, American spelling, decorative layout) without changing what the text says. Includes a checker script for the mechanical rules and examples of rewrites that keep the meaning. Use whenever writing, editing, rewriting or reviewing such text, before every publish or export, and when asked to check or de-slop a page's wording. Not for chat replies to the user.
+description: The writing standard for any text someone other than the user will read (pages, artifacts, documents, docs, release notes, ticket and PR text, message drafts). Removes the marks of machine-written prose without changing the meaning, with a checker script for the mechanical rules. Use when writing or reviewing such text and before every publish or export. Not for chat replies to the user.
 ---
 
 # Writing standard

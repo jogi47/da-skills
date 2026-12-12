@@ -1,7 +1,7 @@
 ---
 name: read-mobile-trace
 disable-model-invocation: true
-description: Read and diagnose a Flutter mobile trace recorded on an Android emulator (per-interaction journey.json, taps with widget attribution, before and after screenshots, dart:io API traffic, Flutter logs, errors, frame timings, lifecycle), written by agent-test's traced mobile component (traces/<recording-id>/mobile/<component>/), or an older runs/<timestamp>/ folder in the same format. Use when such a folder exists and the question is what the person did, why the app behaved that way, which tap caused a request, or how a call joins the backend's log. Picks the project profile (InspectionWorx, ClubMatch; ERIK has no mobile app) from the recording before reading.
+description: Read a Flutter trace recorded by agent-test on an Android emulator (taps with widget attribution, screenshots, API traffic, logs, errors, frame timings) to find what the person did, why the app behaved that way, which tap caused a request, or how a call joins the backend log. Not for backend recordings (read-backend-trace) or browser recordings (read-browser-trace).
 ---
 
 <!-- writing-ok: journey -->

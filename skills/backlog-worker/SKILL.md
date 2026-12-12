@@ -1,6 +1,6 @@
 ---
 name: backlog-worker
-description: "Work through a project's open issues and traps in priority order, a few per run: security first, then tooling, then High product rows, then open traps, then the rest. Reads the backlogs in docs/issues-info-docs and the trap register in docs/traps/register.json, builds one ordered list, and fixes the top item through the skill that owns that kind of fix (maintain-cli-tools, the feature map audit, trap-hunt's fix ladder, or the project's plan and failing-test-first flow). Each fix is proved, committed under the project's rules, and closes its item in the same commit. Finds nothing new: project-upkeep, trap-hunt and maintain-issue-docs do the finding. Use for /backlog-worker, or when asked to work the backlog, fix the next issue or burn down the traps. Run only when the user types /backlog-worker."
+description: Fix a project's open issues and traps, up to three per run, in priority order (security, tooling, High product rows, open traps, then the rest). Each fix goes through the skill that owns that kind of fix, is proved, and closes its row in the same commit. Finds nothing new; project-upkeep, trap-hunt and maintain-issue-docs do the finding. Use to work the backlog, fix the next issue or burn down the traps.
 disable-model-invocation: true
 ---
 

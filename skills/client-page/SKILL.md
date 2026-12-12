@@ -1,7 +1,7 @@
 ---
 name: client-page
 disable-model-invocation: true
-description: Host any HTML page on the user's own Cloudflare site at a private link anyone can open, with optional anonymous saved answers, for readers who have no access to Claude or claude.ai (clients, QA, testers, anyone else). The name is historical, so it covers more than client pages. Use to publish, update, lock, hide or delete such a page, read its answers, add screenshots or video, set up the site, or move an existing artifact (a progress page, approval sheet, checklist, questionnaire, report or tracker) onto it. Check for an existing site before setup and keep its address, pages and saved answers.
+description: Host an HTML page on the user's Cloudflare site at a private link anyone can open, optionally collecting anonymous answers, for readers without Claude access (clients, QA, testers). Use to set up the site, publish, update, lock, hide or delete a page, read its answers, add screenshots or video, or move an existing artifact onto it. Keeps an existing site's address, pages and answers.
 ---
 
 # client-page

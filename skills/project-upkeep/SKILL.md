@@ -1,6 +1,6 @@
 ---
 name: project-upkeep
-description: "Find every gap a project's recent changes left in the layers that support it, and log each one in the project's issue backlog without fixing anything. Reads what changed in each repository since the last pass, then checks the seed tool, the verification tool and its kept scenarios, the backend, run and product skills, the feature map, agent-test's project profile and agent-dev's project file, plus any product bug seen in the changed code. Each gap becomes a row in docs/issues-info-docs through maintain-issue-docs' own numbering; nothing else is edited. Profiles per project come from the workspace's .claude/cli-tools.json (its upkeep section). Use for /project-upkeep, when asked to check that a project's tools, map, scenarios and agent profiles are up to date, or on a schedule. Run only when the user types /project-upkeep or a scheduled task names this file."
+description: Find the gaps a project's recent changes left in its support layers (seed and verification tools, kept scenarios, backend, run and product skills, feature map, agent-test and agent-dev profiles), plus any product bug seen in the changed code. Logs each as a row in docs/issues-info-docs and edits nothing else. Use to check those layers are current, or on a schedule.
 disable-model-invocation: true
 ---
 
