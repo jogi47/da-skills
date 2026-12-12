@@ -2,7 +2,7 @@
 
 Applies to: `inspection-worx-space`, `inspection-worx-be`, `inspection-worx-fe`
 
-Facts seen on 12 December 2026, not yet checked by a pass. The product is also called Veridate.
+Facts checked by the pass of 12 December 2026 unless dated otherwise. The product is also called Veridate.
 
 ## Layout
 
@@ -20,8 +20,11 @@ client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspac
   `./repo-rules/link.sh`, which also sets skip-worktree on the stale committed `CLAUDE.md` files and installs the git
   hooks in `repo-rules/git-hooks/`.
 - The committed `CLAUDE.md` files in the product repos are stale. `link.sh` marks them skip-worktree and deletes the
-  working copy when it matches the committed one. One that is still on disk (on 12 December 2026,
-  `inspection-worx-fe/apps/web/CLAUDE.md`) differs from the commit, and loads next to the `CLAUDE.local.md` beside it.
+  working copy when it matches the committed one. A checkout can bring one back: on 12 December 2026
+  `inspection-worx-fe/apps/web/CLAUDE.md` was on disk again (dated 22 November, identical to `HEAD`) and loaded next
+  to the master until `link.sh` removed it. Check for reappeared copies on every pass.
+- The separate tracer repos were removed from the workspace on 11 December 2026 (commit 6538ec5); traces come from
+  agent-test sessions. Any rule naming "the tracer" is stale.
 - Project skills in `.claude/skills/`; `.claude/cli-tools.json` lists the rule files.
 
 ## READMEs and docs
@@ -41,14 +44,18 @@ client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspac
 
 ## Agents that work here
 
-Claude Code. No Codex sessions were found. Where sessions start has not been measured yet: confirm it with
-`sessions_by_start` before weighing the load chains.
+Claude Code only: no Codex, OpenCode or T3 transcripts in the 30 days to 12 December 2026. 306 of 317 sessions
+started at the workspace root, so the root `CLAUDE.md` chain is the one to weigh. Agents edit the product repos
+mostly through worktrees under `tmp/worktrees/<topic>/<repo>` (76 sessions), by absolute path from a root-started
+session: their transcripts sit in the root's transcript folder, not in a worktree folder, so the history helper's
+`edits_by_area` shows them and the transcript-folder names do not.
 
 ## History options
 
 Older transcripts sit under earlier folder names:
 `--also ~/playgrounds/inspection-worx-space --also ~/tappable-repos/inspection-worx`. The second also matches the
-standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link.sh`, `dotnet test`, `fmt-changed`.
+standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link.sh`, `dotnet test`, `fmt-changed`,
+`agent-test`, `feature_map.py`, `local-run`.
 
 ## By design: do not propose
 
@@ -56,6 +63,10 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
   repeats the repo rules on purpose. Flag it only when a restatement differs from its master.
 - The stale committed `CLAUDE.md` files in the product repos stay committed; propose nothing that commits their
   deletion.
+- `inspection-worx-be/.mcp.json` holds only `postgres-dev` (the `copy-drift` finding): the root file says so.
+- `missing-path` false findings: `api/v2` (a URL fragment the web rules forbid), `e2e/.auth/` (git-ignored, live
+  session), `docs/local-development.md` in the frontend README (link text; the link target exists),
+  `DataAccess/Tenancy` in the backend README (shorthand for `InspectionWorx.DataAccess/Tenancy`).
 
 ## Project checks
 
@@ -64,8 +75,11 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
   that contradict the master, and propose running `link.sh` or settling the difference.
 - A new worktree checks out the stale committed `CLAUDE.md` files and none of the git-ignored rule links, so an agent
   there loads old rules and misses the masters until the links are made. The root file says what to do right after
-  creating a frontend worktree; check that it covers the backend too, and check sessions in worktree transcript
-  folders (`*--claude-worktrees-*`, `*-tmp-worktrees-*`) for edits made under the stale rules.
+  creating a frontend worktree; check that it covers the backend too. To measure it, scan every transcript for
+  sessions with an Edit or Write under `tmp/worktrees/*/inspection-worx-{fe,be}/`, and compare the first such edit
+  with the first Read of a `repo-rules/*/rules.md` or `CLAUDE.local.md`; the `Contents of …/tmp/worktrees/…/CLAUDE.md`
+  system reminders show which stale files loaded. On 12 December 2026: 76 sessions, all loaded stale files, 13
+  edited before reading a master.
 - Client detail must stay out of every instruction or doc that reaches a product repo.
 
 ## Tools and servers to route
@@ -77,4 +91,7 @@ agent-test sessions and the manual `read-*-trace` skills.
 
 ## Past passes
 
-None yet.
+- 12 December 2026: applied T1 (worktree rule first), T2 (stale web `CLAUDE.md` removed), T6 (tracer lines),
+  T8 (branch naming level with the masters), T9 (ticket doc names `writing-standard`). Not chosen yet: T3 enforcement
+  table move, T4 verification sections, T5 Swagger and prune moves, T7 one branch per request, T10 to T12 outside the
+  project, E1 `link.sh` worktree mode. Proposal and decisions under `tmp/skills/tune-instructions/`.
