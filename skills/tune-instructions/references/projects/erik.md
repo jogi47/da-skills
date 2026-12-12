@@ -47,7 +47,7 @@ use `edits_by_area`.
 
 ## Changing instruction files here
 
-- Workspace files (rules, `.claude/`, docs) are edited in place and committed on the workspace's `main`.
+- Workspace files (rules, `.claude/`, docs) are edited in place and committed on the workspace's `jp-dev` (Jigar merges it into `main`).
 - Product READMEs change only in a worktree and land on `jp-dev` with `node scripts/worktree-land.mjs <topic>`, run
   in the workspace, in one step.
 - Pointers run one way, from the rules file to the docs and the product README; nothing in the product repo points

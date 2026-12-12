@@ -13,7 +13,7 @@ types: FN, UX, TL
   code explainers and the glossary (in `erik-platform/docs/readme-docs/` and `erik-platform/GLOSSARY.md`). The
   code is the pnpm monorepo checked out inside it at `erik-platform/` (`apps/api`, `apps/web`, `packages/`;
   Azure DevOps `Tappable/ERIK`), and code paths in rows are relative to that folder. Folder:
-  `docs/issues-info-docs/` in the workspace, edited in place and committed on `main`. The code's base branch is
+  `docs/issues-info-docs/` in the workspace, edited in place and committed on the workspace's `jp-dev`. The code's base branch is
   `origin/jp-dev`, the working branch every fix lands on first (it runs ahead of `dev` until the next pull
   request): fetch it in `erik-platform/`, then from the workspace root run
   `stale docs/issues-info-docs --base origin/jp-dev --repo erik-platform`.
@@ -36,4 +36,4 @@ types: FN, UX, TL
 - **Known state (10 Dec 2026):** both backlogs lack frontmatter and FN-019 to FN-021 sit after FN-022; the
   first Sweep fixes both.
 - **Writing check:** `check_writing.py` with no `--product`.
-- **Commits:** on the workspace's `main`, as its `CLAUDE.md` says; push `origin main`.
+- **Commits:** on the workspace's `jp-dev`, as its `CLAUDE.md` says; push `origin jp-dev`.
