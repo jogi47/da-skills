@@ -14,13 +14,16 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 ## Rule sources and how they reach each repo
 
 - Root `CLAUDE.md` (the workspace rules) and `docs/readme-docs/` (explainers, indexed in its `README.md`).
-- Repo rules: `repo-rules/<repo>/rules.md` is the master; `<repo>/CLAUDE.local.md` is a git-ignored symlink to it.
+- Repo rules: `.claude/rules/<repo>.md` in the workspace, one per repo, loaded by its `paths:` front matter
+  (`<repo>/**` and `tmp/worktrees/*/<repo>/**`) once an agent reads a file there, in the main checkout and every
+  worktree alike. Nothing is linked into a repo and no repo holds a `CLAUDE.local.md` (since 12 December 2026).
   `clubmatch-cicd` has none. `Clubmatch-webiste/AGENTS.md` is a short committed file of the website repo's own.
-- "Knowledge flows one way": a repo master may never name the workspace, its docs or its conventions. A master can
+- "Knowledge flows one way": a repo rule file may never name the workspace, its docs or its conventions. It can
   therefore only drop text the root already carries; it cannot point to the root.
-- `scripts/agent-policy/sync.py` creates the symlinks, copies the workspace `.mcp.json` to every repo and into
-  `opencode.json`, and turns the ask and deny entries of `.claude/settings.json` into OpenCode rules. The workspace
-  files are the source; each repo's `.claude/settings.json` and `.mcp.json` are copies.
+- `scripts/agent-policy/sync.py` lists the rule files in `opencode.json` by absolute path, copies the workspace
+  `.mcp.json` to every repo and into `opencode.json`, and turns the ask and deny entries of `.claude/settings.json`
+  into OpenCode rules. The workspace files are the source; each repo's `.claude/settings.json` and `.mcp.json` are
+  copies.
 - Project skills in `.claude/skills/`. `.claude/cli-tools.json` lists the rule files in its `rules` key.
 
 ## READMEs and docs
@@ -28,17 +31,18 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 - The workspace has no root `README.md`; `docs/readme-docs/README.md` is its index and plays that part.
 - Each product repo has its own `README.md` (53 to 280 lines). They are committed to the product repos, so moved
   text must be neutral reference facts, and they cannot name the workspace. Since pass 2 each README's Scripts (app:
-  Commands and Toolchain) section is the one home for commands, ports, CI Node version and formatting; the masters
-  only point to it.
+  Commands and Toolchain) section is the one home for commands, ports, CI Node version and formatting; the rule
+  files only point to it.
 - `ci/README.md` describes the CI folder.
 
 ## Changing instruction files here
 
-- Edit `repo-rules/<repo>/rules.md`, never the symlink. Never hand-edit a repo `.mcp.json` or `opencode.json`; change
+- Edit `.claude/rules/<repo>.md` in the workspace. Never hand-edit a repo `.mcp.json` or `opencode.json`; change
   the workspace file or `sync.py` and run it.
 - A hook blocks printing files that hold credentials (`.env*`, `.mcp.json`, `opencode.json`): use the helper's
   summary to see them.
-- The workspace repository commits straight to its default branch, and only the person commits there. Product repo
+- The workspace repository stays on `jp-dev`: any agent commits the task's own files there and pushes with
+  `git push origin jp-dev`; the person merges `jp-dev` into `master` weekly. Product repo
   README changes go straight onto `jp-dev` (the person's working branch, no CI) and are pushed with
   `git push origin jp-dev`; the person merges `jp-dev` to `dev` later. Each portal commit runs `npm run lint` through
   husky, so a lint error already on `jp-dev` blocks a README commit.
@@ -54,29 +58,31 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 ## History options
 
 `--also ~/tappable-repos/clubmatch` (the earlier `clubmatch/<repo>` layout). Markers: `wt-deps`, `worktree finish`,
-`agent-test start`, `npm test`, `CLAUDE.local.md` (whether a worktree session read its repo rules).
+`agent-test start`, `npm test`, `.claude/rules/` (whether a worktree session read its repo rules; before 12 December
+2026 the marker was `CLAUDE.local.md`).
 
 ## By design: do not propose
 
-- `opencode.json` `instructions` naming `CLAUDE.local.md`: `sync.py` sets it so each repo's OpenCode session finds its
-  own link.
+- `opencode.json` `instructions` naming all five `.claude/rules/*.md` files: `sync.py` sets them, so every OpenCode
+  session loads all five rule files.
 - Copies of `settings.json` and `.mcp.json` across the repos: `sync.py` owns them. Drift from the workspace source
   is a finding (`hook-gap`, `copy-drift`), fixed by changing `sync.py` or running it.
 - The root file's environment and database sections are long because the auto-mode lists and MCP servers depend on
   them; move detail out, keep the rule lines.
 - The memory index repeats some root rules. The person keeps it that way (T13 declined on 12 December): do not
   propose trimming it.
-- Each repo master keeps a "Git operations" section marked as a restatement, for agents and T3 children that start
-  inside a repo. Keep it in step across the five masters; do not propose dropping it.
-- The plan review labels (`Ran`, `Proof`, `Not covered`, `Left open`, `Kept`) are defined only in each master's
+- Each repo rule file keeps a "Git operations" section marked as a restatement, for agents and T3 children that start
+  inside a repo. Keep it in step across the five rule files; do not propose dropping it.
+- The plan review labels (`Ran`, `Proof`, `Not covered`, `Left open`, `Kept`) are defined only in each rule file's
   "Primary workflow" step, and `feature_map.py` (`REVIEW_FIELDS`) checks them. They cannot move to the root.
 
 ## Project checks
 
-- Worktrees under `tmp/worktrees/<topic>/<repo>` get the repo rules only through the `CLAUDE.local.md` link that
-  `scripts/helpers/wt-deps` makes (since pass 2). Before that, 107 of 133 worktree sessions read their rules by hand
-  and 26 never did. Check that worktrees made since carry the link.
-- Pass 2 dropped from the masters the plan steps, exemptions, destructive-operations and approval blocks the root
+- Worktrees under `tmp/worktrees/<topic>/<repo>` get the repo rules through the `tmp/worktrees/*/<repo>/**` glob in
+  each rule file's `paths:` (since 12 December 2026). Before pass 2, 107 of 133 worktree sessions read their rules by
+  hand and 26 never did. Check that worktree sessions since then show the rule file loading before their first edit,
+  and that no worktree holds a `CLAUDE.local.md` or a committed `CLAUDE.md`.
+- Pass 2 dropped from the rule files the plan steps, exemptions, destructive-operations and approval blocks the root
   carries, and the backend's MongoDB server list and dated cron count. Watch for restated blocks creeping back.
 - The six repo settings copies lacked the workspace's `worktree-finish-guard.py` hook on 12 December (`hook-gap`).
 

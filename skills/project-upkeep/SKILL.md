@@ -23,7 +23,8 @@ The pass writes exactly two things:
 It never edits product code, tooling code, seed modules, scenarios, the feature map, any skill, the manifest,
 agent-test or agent-dev, and it never edits or deletes an existing row: judging and removing rows is
 `maintain-issue-docs`' job (`~/.claude/skills/maintain-issue-docs/SKILL.md`). Where the workspace's rules say how a
-tracked file may be changed (ERIK: only in a worktree, landed on `jp-dev` in one step), the new rows follow them.
+tracked file may be changed (all three projects: workspace files in place, committed on the workspace's `jp-dev`;
+product repo files only in a worktree), the new rows follow them.
 
 ## Arguments
 

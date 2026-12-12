@@ -56,7 +56,7 @@ After changing the script, run its tests from this skill's folder: `python3 -m u
    any the project has nothing for. Each section is a diagram (inline SVG or the CSS components in the template) with
    at most two lines of text under it. No worked examples, no restating rules in full: link the rule file instead.
 5. **Map sections to sources.** Fill the `sections` object of the sources block: section id to a list of file key
-   globs from `discover` (`"run-prove": [".claude/skills/local-run/SKILL.md", "*/CLAUDE.local.md"]`). Every rule
+   globs from `discover` (`"run-prove": [".claude/skills/local-run/SKILL.md", ".claude/rules/*.md"]`). Every rule
    file should feed at least one section; `check` lists any that feed none as `unmapped`. Docs the page also
    drew on that `discover` does not find (a workspace guide, a ticket workflow) go in the block's `extra` list,
    root-relative, and are fingerprinted with the rest.

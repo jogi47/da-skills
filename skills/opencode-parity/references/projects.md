@@ -62,8 +62,9 @@ live OpenCode run got `env-guard.py`'s block message back.
 
 No `opencode.json`. Route: `write`. `erik-platform` has no rule files of its own. Gaps found:
 
-- 6 PreToolUse hooks: `block-raw-pr.mjs` in `.claude/settings.json`, and five in
-  `.claude/settings.local.json` (`main-checkout-clean.py` twice, `block-discard.mjs`,
-  `claude-branch-git.py`, `worktree-finish-guard.py`). The bridge reads both files.
-- The ask and deny rules live in `.claude/settings.local.json` (force pushes, worktree removal,
-  `agent-test` clean-ups); `write` converts them with the skill rules.
+- 6 PreToolUse hooks, all in the tracked `.claude/settings.json` (`block-raw-pr.mjs`,
+  `main-checkout-clean.py` twice, `block-discard.mjs`, `claude-branch-git.py`,
+  `worktree-finish-guard.py`). Since 12 December 2026 ERIK keeps no `settings.local.json`: a
+  `SessionStart` hook folds any new one into `settings.json`.
+- The ask and deny rules (force pushes, worktree removal, `agent-test` clean-ups) are in the same
+  `.claude/settings.json`; `write` converts them with the skill rules.

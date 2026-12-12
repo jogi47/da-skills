@@ -24,5 +24,5 @@ OpenCode upgrade: `parity.py probe` and the bridge test in SKILL.md step 4 cover
 
 The probe asks OpenCode for every path after "Instructions from:" in its context. OpenCode puts that
 header before each instruction file, so the answer lists the files exactly; symlinks show as their
-targets (a `CLAUDE.local.md` link shows as its `repo-rules/.../rules.md` master), and the script compares
+targets (a linked `CLAUDE.local.md` shows as the file it points to), and the script compares
 resolved paths.

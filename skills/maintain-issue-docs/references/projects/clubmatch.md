@@ -4,13 +4,14 @@
 title: Clubmatch
 surfaces: the portal, admin console, club website, mobile app, API, environments or our own tooling
 explainers: `docs/readme-docs/` and each repo's `docs/readme-docs/`
-plans: `docs/implementation-plans/`
+plans: `docs/implementation-plans/` (in `<repo>/`, `cross-repo/` and `workspace/`, each with `archive/`)
 decisions: the plan or Azure DevOps ticket that made it
 types: FN, UX, SEC, ENV, TL, TD
 ```
 
 - **Root:** `~/tappable-repos/clubmatch-workspace`. Folder: `docs/issues-info-docs/` in the workspace repo,
-  which is the user's own: commits there need his go-ahead each time.
+  which stays on `jp-dev`: commit the rows this run changed there (stage only those files) and push with
+  `git push origin jp-dev`, without asking. The user merges `jp-dev` into `master`.
 - **Columns:** ID, Sev, Area, Repo, Finding, Fix wanted, Status, Checked, Source.
 - **Repos and base branches** (Repo column value, folder, base): backend `clubmatch-backend` `origin/dev`;
   portal `clubmatch-user-frontend` `origin/dev`; admin `clubmatch-admin-frontend` `origin/dev`; website

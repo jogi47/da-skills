@@ -7,7 +7,7 @@ Facts seen on 12 December 2026, when the workspace repo replaced the git-ignored
 ## Layout
 
 The person's workspace repo `~/tappable-repos/erik-workspace` (private GitHub `jogi47/erik-workspace`, branch
-`main`) holds the rules, `.claude/`, plans, requirements, proposals, backlogs, manuals and the bookkeeping. The product repo, a pnpm and Turbo monorepo
+`jp-dev`, merged into `main` by the person) holds the rules, `.claude/`, plans, requirements, proposals, backlogs, manuals and the bookkeeping. The product repo, a pnpm and Turbo monorepo
 (`apps/`, `packages/`, `infra/`, `tools/`), is checked out inside it at `erik-platform/` (git-ignored there; Azure
 DevOps `Tappable/ERIK`), stays on `jp-dev` and clean. Every product change is made in a worktree at the
 workspace's `tmp/worktrees/<topic>/erik-platform` and landed with the workspace's `scripts/worktree-land.mjs`;
@@ -19,8 +19,9 @@ use `edits_by_area`.
 
 - `CLAUDE.md` at the workspace root is the only instruction file. It holds the working rules, the safety rules and
   a "Private working notes" section, and is committed to the workspace repo only.
-- Project skills, hooks and `launch.json` are in the workspace's `.claude/`. Hook commands use absolute paths in
-  `.claude/settings.local.json` (git-ignored).
+- Project skills, hooks and `launch.json` are in the workspace's `.claude/`. Every permission rule and hook lives in
+  the tracked `.claude/settings.json`; there is no `settings.local.json` (a `SessionStart` hook folds any new one into
+  `settings.json`, and `scripts/settings.test.mjs` fails while one exists).
 - `main-checkout-clean.py` reads commands literally: `git -C "$W" add` or `cd "$W" && git add` is refused as a change
   to the product checkout. Write the worktree path out in full.
 - `docs/agents-context/` holds agent-only notes; agents may create files there freely. Raw client material is in

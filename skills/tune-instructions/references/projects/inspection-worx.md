@@ -7,7 +7,7 @@ Facts checked by the pass of 12 December 2026 unless dated otherwise. The produc
 ## Layout
 
 The root is `~/tappable-repos/inspection-worx-space`, a git repository of its own with a personal origin outside the
-client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspace. Product repos inside it:
+client's project, holding docs, `.claude/rules/`, `repo-rules/git-hooks/`, `tools/` and the VS Code workspace. Product repos inside it:
 `inspection-worx-be` (.NET API) and `inspection-worx-fe` (React portal, Flutter app, Playwright end-to-end tests).
 `Inspection%20Worx` is an empty legacy repo. The client has access to the product repos.
 
@@ -15,15 +15,15 @@ client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspac
 
 - Root `CLAUDE.md`, backed by `docs/readme-docs/veridate-workspace-guide.md` and the docs index
   `docs/readme-docs/README.md`.
-- Repo and folder rules: `repo-rules/<repo>/<path>/rules.md` masters, linked as git-ignored `CLAUDE.local.md`
-  symlinks at the repo root and in folders such as `InspectionWorx.API`, `apps/web`, `apps/mobile` and `e2e`, by
-  `./repo-rules/link.sh`, which also sets skip-worktree on the stale committed `CLAUDE.md` files (still on `dev`,
-  `staging` and `main`; `jp-dev` dropped them on 12 December 2026) and installs the git
-  hooks in `repo-rules/git-hooks/`.
-- The committed `CLAUDE.md` files in the product repos are stale. `link.sh` marks them skip-worktree and deletes the
-  working copy when it matches the committed one. A checkout can bring one back: on 12 December 2026
-  `inspection-worx-fe/apps/web/CLAUDE.md` was on disk again (dated 22 November, identical to `HEAD`) and loaded next
-  to the master until `link.sh` removed it. Check for reappeared copies on every pass.
+- Repo and folder rules: nine files in the workspace's `.claude/rules/`, one per repo (`inspection-worx-be.md`,
+  `inspection-worx-fe.md`) and one per project or app folder (`inspection-worx-be-api.md`, `inspection-worx-fe-web.md`
+  and the rest). Each loads by its `paths:` globs once an agent reads a file under that folder, in the main checkout
+  and under `tmp/worktrees/*/` alike. Nothing for agents sits inside a product repo: no `CLAUDE.local.md` and no link
+  (since 12 December 2026). `repo-rules/` holds only the git hooks.
+- The committed `CLAUDE.md` files in the product repos are stale (still on `dev`, `staging` and `main`; `jp-dev`
+  dropped them on 12 December 2026). `repo-rules/git-hooks/install.sh`, run by the `post-checkout` hook on every
+  checkout and `git worktree add`, marks them skip-worktree and deletes the working copy when it matches the
+  committed one. A checkout made with the hook off can bring one back. Check for reappeared copies on every pass.
 - The separate tracer repos were removed from the workspace on 11 December 2026 (commit 6538ec5); traces come from
   agent-test sessions. Any rule naming "the tracer" is stale.
 - Project skills in `.claude/skills/`; `.claude/cli-tools.json` lists the rule files.
@@ -37,11 +37,12 @@ client's project, holding docs, `repo-rules/`, `tools/` and the VS Code workspac
 
 ## Changing instruction files here
 
-- Edit the master in `repo-rules/`, never a symlink. Never commit a `CLAUDE.md` or `AGENTS.md` to a product
+- Edit the rule file in the workspace's `.claude/rules/`. Never commit a `CLAUDE.md` or `AGENTS.md` to a product
   repo; on branches that still carry the stale copies, never unset skip-worktree.
 - No internal wording in anything committed to a product repo (git hooks enforce it); internal records stay in
   `docs/issues-info-docs/` in the workspace.
-- The workspace repository commits straight to its default branch.
+- The workspace repository stays on `jp-dev`: any agent commits the task's own files there and pushes with
+  `git push origin jp-dev`; the person merges `jp-dev` into `main` weekly.
 
 ## Agents that work here
 
@@ -61,7 +62,7 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
 ## By design: do not propose
 
 - The root file's "Standing rules (repeated in every repo, restated here so they hold from this folder too)" section
-  repeats the repo rules on purpose. Flag it only when a restatement differs from its master.
+  repeats the repo rules on purpose. Flag it only when a restatement differs from its rule file.
 - Agent instructions and plans stay out of the product repos: `jp-dev` holds no `CLAUDE.md` and no plan (12 December
   2026); the older branches lose theirs when `jp-dev` reaches them.
 - The enforcement table lives in the guide's "Enforcement table" (since 12 December 2026), with a two-line pointer
@@ -73,18 +74,18 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
 
 ## Project checks
 
-- Folder rule files stack: an agent editing `apps/web` loads the root, `inspection-worx-fe/CLAUDE.local.md`,
-  `apps/web/CLAUDE.local.md` and the stale `apps/web/CLAUDE.md` (694 lines in all). Check the stale file for rules
-  that contradict the master, and propose running `link.sh` or settling the difference.
-- Since 12 December 2026 the `post-checkout` hook in `repo-rules/git-hooks` runs `link.sh --worktree` on every
-  checkout, so a new worktree gets absolute links to the masters and loses the stale committed `CLAUDE.md` files.
-  Worktrees made before then, or with the hook off, still load the stale files until relinked; check whether that
-  gap still shows in the history. The root file says what to do right after
-  creating a frontend worktree; check that it covers the backend too. To measure it, scan every transcript for
-  sessions with an Edit or Write under `tmp/worktrees/*/inspection-worx-{fe,be}/`, and compare the first such edit
-  with the first Read of a `repo-rules/*/rules.md` or `CLAUDE.local.md`; the `Contents of …/tmp/worktrees/…/CLAUDE.md`
-  system reminders show which stale files loaded. On 12 December 2026: 76 sessions, all loaded stale files, 13
-  edited before reading a master.
+- Folder rule files stack: an agent editing `apps/web` loads the root, `inspection-worx-fe.md` and
+  `inspection-worx-fe-web.md` from `.claude/rules/`. A stale committed `apps/web/CLAUDE.md` that reappears in a
+  checkout loads beside them: check for one and for rules in it that contradict the rule files, and propose
+  `./repo-rules/git-hooks/install.sh --worktree <path>`.
+- Since 12 December 2026 the `post-checkout` hook in `repo-rules/git-hooks` runs `install.sh --worktree` on every
+  checkout, so a new worktree loses the stale committed `CLAUDE.md` files. Worktrees made with the hook off still
+  load them; check whether that gap shows in the history. The root file says what to do right after creating a
+  frontend worktree; check that it covers the backend too. To measure it, scan every transcript for sessions with an
+  Edit or Write under `tmp/worktrees/*/inspection-worx-{fe,be}/`, and compare the first such edit with the first
+  load of a `.claude/rules/inspection-worx-*.md` file; the `Contents of …/tmp/worktrees/…/CLAUDE.md` system reminders
+  show which stale files loaded. Before the change, on 12 December 2026: 76 sessions, all loaded stale files, 13
+  edited before reading their repo rules.
 - Client detail must stay out of every instruction or doc that reaches a product repo.
 
 ## Tools and servers to route

@@ -184,7 +184,7 @@ class ErikHandoff(unittest.TestCase):
     def test_erik_profile_from_project_and_folder(self):
         self.assertEqual(ado.profile_for(item(1, "Bug", project="ERIK")), "erik")
         for cwd in ("/Users/x/tappable-repos/erik-workspace",
-                    "/Users/x/tappable-repos/erik-workspace/erik-platform/tmp/worktrees/fix/erik-platform"):
+                    "/Users/x/tappable-repos/erik-workspace/tmp/worktrees/fix/erik-platform"):
             with mock.patch("os.getcwd", return_value=cwd):
                 self.assertEqual(ado.profile_for(None, None), "erik")
 

@@ -4,7 +4,7 @@
 title: Veridate
 surfaces: the web portal, the mobile app, the API, the pipelines or our own tooling
 explainers: `docs/readme-docs/`
-plans: `docs/implementation-plans/`
+plans: `docs/implementation-plans/` (in `inspection-worx-be/`, `inspection-worx-fe/`, `cross-repo/` and `workspace/`, each with `archive/`)
 decisions: the plan or Azure DevOps ticket that made it
 types: FN, UX, SEC, ENV, TL, TD
 ```
@@ -28,4 +28,5 @@ types: FN, UX, SEC, ENV, TL, TD
   not a source (see `sources.md`).
 - **Writing check:** `check_writing.py --product veridate`. The Dart and .NET analyzer keep their names: add
   `<!-- writing-ok: analyzer, analyze -->` after the frontmatter of a file that names them.
-- **Commits:** the workspace repo's history is the user's: leave changes uncommitted and ask.
+- **Commits:** on the workspace's `jp-dev`, as its `CLAUDE.md` says: stage only the files this run changed, commit and
+  push `origin jp-dev` without asking. The user merges `jp-dev` into `main`.

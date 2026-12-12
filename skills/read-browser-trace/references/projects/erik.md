@@ -7,7 +7,7 @@ Product words for the report: use the domain terms in the repo's `GLOSSARY.md`.
 - agent-test project `erik`, browser component `web` (`--profile web --trace browser`).
 - Console rows prefixed `[erik]`.
 - Origin on a session's lead host (`http://<id>-lead.localhost:<port>`), a `pnpm ex world web` port or a dev server
-  from the repo's `.claude/launch.json`.
+  from the workspace's `.claude/launch.json` (`~/tappable-repos/erik-workspace`).
 
 ## How to record
 

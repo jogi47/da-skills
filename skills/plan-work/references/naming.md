@@ -27,7 +27,7 @@ Read this file, then the project's own file in `naming/`, chosen by the folder y
 
 | Project | Folders | File |
 |---|---|---|
-| ERIK | `erik-platform` | [naming/erik.md](naming/erik.md) |
+| ERIK | `erik-workspace` and `erik-platform` inside it | [naming/erik.md](naming/erik.md) |
 | Clubmatch | `clubmatch-workspace` and its product repos | [naming/clubmatch.md](naming/clubmatch.md) |
 | Inspection Worx (Veridate) | `inspection-worx-space` and its product repos | [naming/inspection-worx.md](naming/inspection-worx.md) |
 

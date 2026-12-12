@@ -12,7 +12,7 @@ Run the audit with `--root` set to the workspace folder so both repos are found 
 
 ## Rules to read first
 
-The workspace `CLAUDE.md`, then each repo's `CLAUDE.local.md` and the nested ones for the area audited (for example `apps/web/CLAUDE.local.md`). They are symlinks to masters in the workspace's `repo-rules/`. The web rules say how unit tests wait and where property tests go; judge tests against them.
+The workspace `CLAUDE.md`, then the repo rule files in the workspace's `.claude/rules/`: the repo's own (`inspection-worx-be.md`, `inspection-worx-fe.md`) and the one for the folder audited (for example `inspection-worx-fe-web.md` for `apps/web`). Nothing for agents sits inside the product repos. The web rules say how unit tests wait and where property tests go; judge tests against them.
 
 ## Running the suites
 
