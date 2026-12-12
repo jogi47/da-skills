@@ -18,15 +18,21 @@ reach the worktree by absolute path, so transcript folder names say little about
 - `CLAUDE.local.md` at the root is the only instruction file, git-ignored on purpose: the person does not want agent
   rules on the remote for now. It holds the working rules, the safety rules and a "Private working notes" section.
 - Project skills in `.claude/skills/` are local too (listed in `.git/info/exclude`).
-- The local hooks, including `main-checkout-clean.py` and `block-discard.mjs`, are in `.claude/settings.local.json`,
-  not the shared settings.
+- The local hooks, including `main-checkout-clean.py` and `block-discard.mjs`, are in `.claude/settings.local.json`;
+  only `block-raw-pr.mjs` is registered in the committed `.claude/settings.json`.
+- `main-checkout-clean.py` reads commands literally: `git -C "$W" add` or `cd "$W" && git add` is refused as a change
+  to the main checkout. When landing a README change, write the worktree path out in full (seen 12 December).
+- `jogi-docs/agent-context.md` holds the private context moved out of the rules file on 12 December (sources,
+  source order, decisions, open points, call notes); the rules file keeps "The project in brief" and a pointer.
+- Memory (`~/.claude/projects/-Users-jogimac-tappable-repos-erik-platform/memory/`) loads beside the rules file and
+  has restated rules that then drifted: check its branch and worktree notes against the Git section on every pass.
 - `.claude/cli-tools.json` lists the rules file.
 - Worktrees under `tmp/worktrees/` sit inside the checkout, so the folder walk reaches the root `CLAUDE.local.md`:
   agents there do get the rules.
 
 ## READMEs and docs
 
-- `README.md` (about 315 lines) holds the stack, setup and commands and is the right home for reference facts the
+- `README.md` (about 325 lines) holds the stack, setup and commands and is the right home for reference facts the
   rules file repeats. `GLOSSARY.md` holds the domain words; `docs/readme-docs/README.md` indexes the explainers.
 - These are committed: they must never name `CLAUDE.local.md` or `CLAUDE.md`, and they get no agent rules.
 - `jogi-docs/` is the git-ignored home for private material, the target for moved private notes. `tmp/keep/` holds
@@ -41,13 +47,14 @@ reach the worktree by absolute path, so transcript folder names say little about
 
 ## Agents that work here
 
-Claude Code only; no Codex sessions. About 300 sessions in the 30 days to 12 December, most started in the main
-checkout; 45 used subagents, which ran much of the checking.
+Claude Code only; no Codex sessions. 317 sessions in the 30 days to 12 December, 281 started in the main checkout;
+45 used subagents, which ran much of the checking. Since 10 December every tracked edit was made in
+`tmp/worktrees/`; main-checkout edits were only to the git-ignored `CLAUDE.local.md`, which many sessions change.
 
 ## History options
 
 `--also ~/tappable-repos/erik`. Markers: `pnpm ex`, `test:affected`, `docs/implementation-plans/`,
-`worktree:land`. The three workflows (plan first, test first, check from the outside with `pnpm ex`) and
+`worktree:land`, `git worktree add`. The three workflows (plan first, test first, check from the outside with `pnpm ex`) and
 `pnpm test:affected` landed between 2 and 6 December: compare sessions before and after with `--since`.
 
 ## By design: do not propose
@@ -57,12 +64,16 @@ checkout; 45 used subagents, which ran much of the checking.
 - The "Private working notes" section stays the person's; propose moving parts of it to `jogi-docs/` only when they
   are long and few tasks need them.
 - `missing-path` entries for runtime files such as `.claude/main-checkout-open`.
+- Classifier blocks for "Destructive or Unwanted Actions": almost all are commits in other repositories (`da-skills`)
+  or ERIK commits from before `claude-branch-git.py`; not an instruction gap.
+- Calls to tools named `bash` or `Grep`: model slips, not caused by an instruction.
 
 ## Project checks
 
-- The rules file (402 lines on 12 December) is all always loaded: trims go to the README (facts), local skills
-  (procedures) or `jogi-docs/` (private context).
-- The worktree rule decides most first moves and belongs near the top.
+- The rules file (299 lines after pass 2 on 12 December) is all always loaded: trims go to the README (facts), local
+  skills (procedures) or `jogi-docs/agent-context.md` (private context).
+- The worktree rule decides most first moves and sits at the top; the create and set-up steps live only in
+  `local-run` section 4. Check that no skill says a worktree is needed only in some cases.
 - Pull requests are on Azure DevOps, so the app's `ccd_pr` tools fail on them; the host prompt's advice to bind every
   pull request does not apply here.
 
@@ -75,3 +86,6 @@ skills, agent-test sessions for project `erik`, and the Azure DevOps skill for t
 
 - 12 December 2026: trial pass 1 only (8 items, 2 handoffs); nothing applied. Proposal in
   `tmp/skills/tune-instructions/2026-12-12/`.
+- 12 December 2026, pass 2: all 11 items applied (T1 to T11); E1, a `SessionStart` hook for the Node 24 path, handed
+  to `/tune-permissions` and not yet run. Rules file 399 to 299 lines, memory index 21 to 17. Proposal and
+  `decisions.json` in `tmp/skills/tune-instructions/`.
