@@ -44,9 +44,7 @@ Route: `write`. Applied on 12 December 2026, the skill's first field trial; audi
 live OpenCode run got `env-guard.py`'s block message back.
 
 - Instructions: the repository rules are nine `.claude/rules/*.md` files, each scoped with `paths:` to
-  `inspection-worx-be/...` or `inspection-worx-fe/...` (and the same under `tmp/worktrees/*/`). They
-  replaced the `CLAUDE.local.md` links to `repo-rules/` masters; at the time of the trial that move was
-  another session's uncommitted change. `write` puts the five backend rules in
+  `inspection-worx-be/...` or `inspection-worx-fe/...` (and the same under `tmp/worktrees/*/`). `write` puts the five backend rules in
   `inspection-worx-be/opencode.json` and the four frontend ones in `inspection-worx-fe/opencode.json`;
   the root session loads all nine. The probe: root 11 files, backend 7, frontend 6, none missing.
 - `Inspection%20Worx` is an empty legacy repository (only `.git`) and is not a session folder.
@@ -64,7 +62,7 @@ No `opencode.json`. Route: `write`. `erik-platform` has no rule files of its own
 
 - 6 PreToolUse hooks, all in the tracked `.claude/settings.json` (`block-raw-pr.mjs`,
   `main-checkout-clean.py` twice, `block-discard.mjs`, `claude-branch-git.py`,
-  `worktree-finish-guard.py`). Since 12 December 2026 ERIK keeps no `settings.local.json`: a
-  `SessionStart` hook folds any new one into `settings.json`.
+  `worktree-finish-guard.py`). ERIK keeps no `settings.local.json`: a `SessionStart` hook folds any
+  new one into `settings.json`.
 - The ask and deny rules (force pushes, worktree removal, `agent-test` clean-ups) are in the same
   `.claude/settings.json`; `write` converts them with the skill rules.

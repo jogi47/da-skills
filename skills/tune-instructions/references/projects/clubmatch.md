@@ -16,7 +16,7 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 - Root `CLAUDE.md` (the workspace rules) and `docs/readme-docs/` (explainers, indexed in its `README.md`).
 - Repo rules: `.claude/rules/<repo>.md` in the workspace, one per repo, loaded by its `paths:` front matter
   (`<repo>/**` and `tmp/worktrees/*/<repo>/**`) once an agent reads a file there, in the main checkout and every
-  worktree alike. Nothing is linked into a repo and no repo holds a `CLAUDE.local.md` (since 12 December 2026).
+  worktree alike. Nothing is linked into a repo and no repo holds a `CLAUDE.local.md`.
   `clubmatch-cicd` has none. `Clubmatch-webiste/AGENTS.md` is a short committed file of the website repo's own.
 - "Knowledge flows one way": a repo rule file may never name the workspace, its docs or its conventions. It can
   therefore only drop text the root already carries; it cannot point to the root.
@@ -58,8 +58,8 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 ## History options
 
 `--also ~/tappable-repos/clubmatch` (the earlier `clubmatch/<repo>` layout). Markers: `wt-deps`, `worktree finish`,
-`agent-test start`, `npm test`, `.claude/rules/` (whether a worktree session read its repo rules; before 12 December
-2026 the marker was `CLAUDE.local.md`).
+`agent-test start`, `npm test`, `.claude/rules/` and `CLAUDE.local.md` (whether a worktree session read its repo
+rules).
 
 ## By design: do not propose
 
@@ -79,9 +79,8 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 ## Project checks
 
 - Worktrees under `tmp/worktrees/<topic>/<repo>` get the repo rules through the `tmp/worktrees/*/<repo>/**` glob in
-  each rule file's `paths:` (since 12 December 2026). Before pass 2, 107 of 133 worktree sessions read their rules by
-  hand and 26 never did. Check that worktree sessions since then show the rule file loading before their first edit,
-  and that no worktree holds a `CLAUDE.local.md` or a committed `CLAUDE.md`.
+  each rule file's `paths:`. Check that worktree sessions show the rule file loading before their first edit, and
+  that no worktree holds a `CLAUDE.local.md` or a committed `CLAUDE.md`.
 - Pass 2 dropped from the rule files the plan steps, exemptions, destructive-operations and approval blocks the root
   carries, and the backend's MongoDB server list and dated cron count. Watch for restated blocks creeping back.
 - The six repo settings copies lacked the workspace's `worktree-finish-guard.py` hook on 12 December (`hook-gap`).
