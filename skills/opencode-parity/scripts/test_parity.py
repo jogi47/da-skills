@@ -186,6 +186,16 @@ class Bridge(unittest.TestCase):
             self.assertEqual(self.decide(root, 'edit', {'filePath': 'deny.txt'}), 'ALLOW')
             self.assertTrue(self.decide(root, 'db_x_find', {}).startswith('BLOCK'))
 
+    def test_a_tool_is_matched_to_the_longest_server_name(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / '.claude').mkdir()
+            (root / '.mcp.json').write_text(json.dumps({'mcpServers': {'db': {}, 'db-write': {}}}))
+            (root / '.claude/settings.json').write_text(json.dumps({'hooks': {'PreToolUse': [
+                {'matcher': 'mcp__db-write__.*', 'hooks': [{'type': 'command', 'command': 'exit 2'}]}]}}))
+            self.assertTrue(self.decide(root, 'db_write_find', {}).startswith('BLOCK'))
+            self.assertEqual(self.decide(root, 'db_find', {}), 'ALLOW')
+
 
 if __name__ == '__main__':
     unittest.main()

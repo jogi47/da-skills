@@ -16,21 +16,20 @@ the audit before acting: these lists age as the projects change.
 ## ClubMatch (`~/tappable-repos/clubmatch-workspace`)
 
 The model the other projects follow. `scripts/agent-policy/sync.py` (with `mcp_policy.py`) already makes
-the workspace `opencode.json` from Claude's files: MCP servers, ask and deny rules, skill ask rules and
-`"instructions": ["CLAUDE.local.md"]`. `write` refuses here; change the generator, under the workspace's
-own plan and commit rules, then run `python3 scripts/agent-policy/sync.py` and `sync.py --verify --integration`.
+the workspace `opencode.json` from Claude's files: MCP servers, ask and deny rules, skill ask and deny
+rules (`disable-model-invocation` and `skillOverrides`), the five `.claude/rules/*.md` files as absolute
+`instructions`, and the hook bridge. `write` refuses here; change the generator, under the workspace's own
+plan and commit rules, then run `python3 scripts/agent-policy/sync.py` and `sync.py --verify --integration`.
 
-Gaps found:
+Audit on 12 December 2026, after workspace commit a0bbf6e: GAP 0 (was 8).
 
-- 7 of 8 PreToolUse hooks do not run in OpenCode: `shared-mcp-policy.py`, `git-npm-guard.py`,
-  `claude-branch-git.py`, `worktree-finish-guard.py`, `secret-read-guard.py`, `aws-write-guard.py` and
-  `sleep-guard.py`. Only `env-copy-guard.py` is ported, by `scripts/agent-policy/opencode-env-guard/`.
-  Route: have `sync.py` copy `assets/claude-hooks-bridge/index.js` to `.opencode/claude-hooks-bridge/`,
-  list that folder in `plugins` instead of the env guard (the bridge runs the env guard too), and add
-  `.opencode/` to each exclusion it manages.
-- `skillOverrides` (`defuddle: off`) is not turned into a `deny` rule; `manual_skills` reads only
-  `disable-model-invocation`.
-- Wording: `CLAUDE.md` names `preview_start`; the backend rules name `mcp__mongodb...` tools.
+- The bridge is a committed copy of `assets/claude-hooks-bridge/index.js` in
+  `scripts/agent-policy/opencode-hooks-bridge/`, with `ROOT` three folders up; it replaced the env-guard
+  plugin. A change to the asset must be copied there too; the workspace's `tests/test_hooks_bridge.py`
+  runs the real hooks through it.
+- Wording, not applied: `CLAUDE.md` names `preview_start`; the backend rules name `mcp__mongodb...` tools.
+- All five repo rules load in every OpenCode session (EARLY in the probe); scoping them would need an
+  `opencode.json` in each repo and worktree.
 - CLAUDE-ONLY: three PostToolUse hooks (`git-npm-guard.py`, `test-scope-nudge.py`,
   `policy-copy-sync.py`) and the sandbox settings.
 

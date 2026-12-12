@@ -43,7 +43,8 @@ export function claudeEvent(tool, input = {}, root = ROOT) {
   if (known === "Write") return { tool_name: known, tool_input: { file_path: file, content: input.content } }
   if (known === "Grep") return { tool_name: known, tool_input: { pattern: input.pattern, path: input.path, glob: input.include ?? input.glob } }
   if (known) return { tool_name: known, tool_input: input }
-  for (const server of mcpServers(root)) {
+  // Longest name first: mongodb_dev_write_find also starts with mongodb_dev_.
+  for (const server of mcpServers(root).sort((a, b) => b.length - a.length)) {
     const prefix = `${fold(server)}_`
     if (name.startsWith(prefix)) return { tool_name: `mcp__${server}__${name.slice(prefix.length)}`, tool_input: input }
   }
