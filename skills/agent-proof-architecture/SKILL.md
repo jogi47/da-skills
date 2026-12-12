@@ -1,6 +1,6 @@
 ---
 name: agent-proof-architecture
-description: Repo layout and guard rules that make the locally obvious change the globally correct one for a contributor who sees only a few files, such as a coding agent. Use when setting up a repo or feature area, choosing folder layout, import rules or registries, auditing a repo for agent safety, and mid-task before adding a case to a shared switch, registry or config, importing across a layer, or writing shared state from a new place. Not for one module's interface (codebase-design).
+description: Repo layout and guard rules so the locally obvious change is the globally correct one for a contributor who sees few files, such as a coding agent. Use when setting up a repo or feature area, choosing layout, import rules or registries, checking a repo's static baseline or agent safety, and mid-task before adding a case to a shared switch, registry or config, importing across a layer, or writing shared state from a new place. Not for one module's interface (codebase-design).
 ---
 
 # Agent-proof architecture

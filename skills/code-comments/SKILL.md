@@ -1,6 +1,6 @@
 ---
 name: code-comments
-description: The comment rule for any language, with a checker that scans only the lines a change adds. Use when writing, editing or reviewing code, before every commit, and when asked to audit comments.
+description: The comment rule for any language (no comment by default; keep only the why or a warning the code cannot show), with a checker that scans only the lines a change adds. Use when writing, editing or reviewing code, before every commit, and when asked to audit comments.
 ---
 
 # Code comments
