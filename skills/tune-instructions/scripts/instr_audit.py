@@ -10,6 +10,7 @@ Prints JSON, or a short digest with --summary. Never prints the contents of .mcp
 import argparse
 import collections
 import datetime
+import difflib
 import hashlib
 import json
 import os
@@ -425,8 +426,9 @@ def inventory(root):
             if not t.startswith(PACKAGE_PREFIXES) and not resolve(t, [rp.parent] + bases):
                 findings.append(missing(r["path"], t, [rp.parent]))
         r["shared_with_rules"] = sorted({p for line in read(rp).splitlines() for p in seen.get(norm_line(line), ()) if p != r["path"]})
-        r["last_commit"] = last_commit(rp)
+        r["last_commit"] = last_commit(rp) or ("git-ignored" if git_ignored(rp) else None)
         r["commits_since_in_repo"] = commits_since(rp)
+        r["unmentioned"] = readme_unmentioned(rp, root)
 
     dups = sorted(([n[:140], sorted(ps)] for n, ps in seen.items() if len(ps) > 1), key=lambda x: -len(x[1]))
     for s in project_skills:
@@ -504,6 +506,32 @@ def norm_line(line):
     if len(n) < 50 or line.strip().startswith(("|", "#", "```")):
         return None
     return n
+
+
+def readme_unmentioned(readme, root):
+    text = read(readme)
+    folder = readme.parent
+    names = {}
+    try:
+        names["package.json scripts"] = sorted((json.loads(read(folder / "package.json") or "{}").get("scripts") or {}).keys())
+    except json.JSONDecodeError:
+        pass
+    try:
+        launch = [c.get("name", "") for c in (json.loads(read(folder / ".claude/launch.json") or "{}").get("configurations") or [])]
+    except json.JSONDecodeError:
+        launch = []
+    names[".claude/launch.json"] = sorted(set(n for n in launch if n))
+    for dc in ("docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"):
+        body = read(folder / dc)
+        if body:
+            m = re.search(r"(?ms)^services:\s*\n(.*?)(?=^\S|\Z)", body)
+            names[dc + " services"] = re.findall(r"(?m)^  ([\w.-]+):\s*$", m.group(1)) if m else []
+    out = {}
+    for kind, items in names.items():
+        gone = [n for n in items if not re.search(r"(?<![\w:-])" + re.escape(n) + r"(?![\w-])", text)]
+        if gone:
+            out[kind] = gone
+    return out
 
 
 def last_commit(p):
@@ -612,32 +640,54 @@ def genuine(text):
     return bool(t) and not t.startswith(("<", "# AGENTS.md", "Caveat:", "[Request interrupted", "This session is being continued", "Background (from"))
 
 
-def is_correction(text):
+ANSWER_ACTIONS = ("mcp__ccd_turn__wrap_up", "AskUserQuestion", "mcp__ccd_turn__update_plan", "ExitPlanMode")
+
+
+def is_correction(text, last_action=""):
     head = text.strip()[:200]
-    return bool(CORRECTION_ANYWHERE.search(head) or CORRECTION_START.match(head))
+    if CORRECTION_ANYWHERE.search(head):
+        return True
+    if not CORRECTION_START.match(head):
+        return False
+    return len(head.split()) > 4 or not last_action.startswith(ANSWER_ACTIONS)
 
 
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit", "apply_patch", "edit_file", "write_file"}
 SHELL_TOOLS = {"Bash", "shell", "exec_command", "local_shell", "local_shell_call"}
 POLICY = re.compile(r"auto mode|classifier|hook error|Blocked:|blocked by|Permission for this|safety check|doesn't want to proceed|did not confirm|user rejected", re.I)
+RETRY = re.compile(r"gave no verdict|no verdict|reviewed this call without|changed this call's input after", re.I)
 ERROR_WORDS = re.compile(r"error|fail|not found|no such|denied|cannot|can't|refus|invalid|exit code|does not exist|not available|timed out", re.I)
 WRAPPERS = ("npm", "pnpm", "git", "node", "python3", "npx", "dotnet", "make", "gh", "az", "docker", "agent-test", "flutter", "yarn")
 
 
-def shell_head(cmd):
+SKIP_HEADS = {"cd", "export", "set", "true", "then", "else", "fi", "do", "done", "{", "}", "(", ")", "esac", "in"}
+
+
+def shell_heads(cmd):
     if isinstance(cmd, list):
         cmd = cmd[-1] if cmd[:1] in (["bash"], ["zsh"], ["sh"]) or cmd[1:2] in (["-lc"], ["-c"]) else " ".join(cmd)
-    s = str(cmd).strip()
+    s = str(cmd).split("<<")[0]
     for _ in range(4):
-        s = re.sub(r"^(?:cd \S+\s*(?:&&|;)\s*|export [^;&]+(?:&&|;)\s*|[A-Z_][A-Z0-9_]*=(?:\"[^\"]*\"|'[^']*'|\$\([^)]*\)|\S*)\s+(?:&&|;)?\s*)", "", s)
-    words = s.split()
-    if not words:
-        return None
-    if words[0] == "sed":
-        return "sed -i" if any(w.startswith("-i") for w in words[1:3]) else "sed -n" if "-n" in words[1:3] else "sed"
-    if words[0] == "cat":
-        return "cat >" if ">" in s.split("<<")[0] else "cat"
-    return " ".join(words[:2]) if words[0] in WRAPPERS and len(words) > 1 else words[0]
+        s = re.sub(r"\$\([^()]*\)|`[^`]*`", "SUB", s)
+    heads = []
+    for seg in re.split(r"&&|\|\||;|\n|\bthen\b|\bdo\b", s):
+        seg = seg.split("|")[0]
+        seg = re.sub(r"^\s*(?:[A-Za-z_][A-Za-z0-9_]*=(?:\"[^\"]*\"|'[^']*'|\S*)\s*)+", "", seg).strip()
+        words = seg.split()
+        while words and words[0] in ("sudo", "time", "env", "nohup", "!", "if", "while", "for", "elif"):
+            words = words[1:] if words[0] != "for" else []
+        if not words or words[0] in SKIP_HEADS or words[0].startswith(("-", "#", "$", ">", "<", "\"", "'")):
+            continue
+        w = words[0]
+        if w == "sed":
+            heads.append("sed -i" if any(x.startswith("-i") for x in words[1:3]) else "sed -n" if "-n" in words[1:3] else "sed")
+        elif w == "cat":
+            heads.append("cat >" if ">" in seg else "cat")
+        elif w in WRAPPERS and len(words) > 1 and not words[1].startswith("-"):
+            heads.append(f"{w} {words[1]}")
+        else:
+            heads.append(w)
+    return heads
 
 
 def target_of(inp):
@@ -664,6 +714,22 @@ def area_of(path, root):
     return parts[0] if len(parts) > 1 else "."
 
 
+def folder_of(path, root):
+    a = area_of(path, root)
+    if a in ("outside root", "."):
+        return a
+    p = str(path)
+    if p.startswith("~/"):
+        p = str(home()) + p[1:]
+    parts = Path(p).resolve().relative_to(root).parts
+    if a.startswith("tmp/worktrees/*/"):
+        depth = 6 if parts[3] == root.name else 5
+        return a + ("/" + "/".join(parts[4:depth]) if len(parts) > 5 else "")
+    if a == ".claude/worktrees/*":
+        return a + ("/" + "/".join(parts[3:5]) if len(parts) > 4 else "")
+    return "/".join(parts[:2]) if len(parts) > 2 else a
+
+
 def installed_skill(name, root):
     if ":" in name:
         return "plugin"
@@ -679,6 +745,7 @@ class Session:
         self.first = self.last = None
         self.start = None
         self.edits = collections.Counter()
+        self.folders = collections.Counter()
         self.markers = collections.Counter()
         self.corrections = 0
         self.subagents = 0
@@ -704,6 +771,10 @@ class Tally:
         self.bash = collections.Counter()
         self.docs_read = collections.Counter()
         self.edits = collections.Counter()
+        self.folders = collections.Counter()
+        self.markers = collections.Counter()
+        self.retries = collections.Counter()
+        self.retry_examples = {}
 
     def in_window(self, ts):
         return bool(ts) and ts[:10] >= self.since
@@ -744,23 +815,31 @@ class Tally:
             a = area_of(fp, self.root)
             self.edits[a] += 1
             s.edits[a] += 1
+            f = folder_of(fp, self.root)
+            self.folders[f] += 1
+            s.folders[f] += 1
         text = fp
         if name in SHELL_TOOLS:
             cmd = inp.get("command") or inp.get("cmd") or ""
-            head = shell_head(cmd)
-            if head:
+            for head in shell_heads(cmd):
                 self.bash[head] += 1
             text = " ".join(cmd) if isinstance(cmd, list) else str(cmd)
         for mk in self.marker_list:
             if mk in text:
                 s.markers[mk] += 1
+                self.markers[mk] += 1
 
     def error(self, name, text):
         text = text or ""
         if not ERROR_WORDS.search(text[:400]):
             return
-        key = re.sub(r"\d+", "N", re.sub(r"(?:~|/)[\w./@+-]+", "<path>", clip(text, 160)))
-        if POLICY.search(text[:400]):
+        masked = re.sub(r"\d+", "N", re.sub(r"(?:~|/)[\w./@+<>-]+", "<path>", clip(text, 400)))
+        key = re.split(r"(?<=[.!?])\s|\. Did you mean|Note:", masked)[0][:110]
+        if RETRY.search(text[:400]):
+            rk = (name, key[:110])
+            self.retries[rk] += 1
+            self.retry_examples.setdefault(rk, clip(text, 300))
+        elif POLICY.search(text[:400]):
             reason = re.search(r"Reason: \[([^\]]+)\]", text)
             pkey = (name, reason.group(1) if reason else key[:90])
             self.policy[pkey] += 1
@@ -772,7 +851,7 @@ class Tally:
     def correction(self, s, text, ts, agent_before, last_action):
         self.prompts += 1
         s.prompts += 1
-        if is_correction(text):
+        if is_correction(text, last_action):
             s.corrections += 1
             self.corrections.append({"host": s.host, "session": s.sid, "at": ts[:16], "said": clip(text),
                                      "agent_before": clip(agent_before, 200), "last_action": last_action})
@@ -929,8 +1008,12 @@ def history(root, days, max_corrections, also=(), since=None, markers=(), per_se
         "corrections_truncated": len(corrections) > max_corrections,
         "corrections": corrections[:max_corrections],
         "edits_by_area": dict(t.edits.most_common()),
-        "tool_errors": [{"tool": n, "count": c, "example": t.error_examples[(n, k)]} for (n, k), c in t.errors.most_common(40)],
+        "edits_by_folder": dict(t.folders.most_common(40)),
+        "markers_total": {mk: {"calls": t.markers[mk], "sessions": sum(1 for s in active if s.markers.get(mk))} for mk in markers},
+        "tool_errors": [{"tool": n, "count": c, "example": t.error_examples[(n, k)]}
+                        for i, ((n, k), c) in enumerate(t.errors.most_common()) if i < 25 or (c >= 3 and i < 80)],
         "policy_blocks": [{"tool": n, "reason": r, "count": c, "example": t.policy_examples[(n, r)]} for (n, r), c in t.policy.most_common(25)],
+        "classifier_retries": [{"tool": n, "count": c, "example": t.retry_examples[(n, k)]} for (n, k), c in t.retries.most_common(15)],
         "tool_use": dict(t.tools.most_common(40)),
         "mcp_servers_used": dict(t.mcp.most_common()),
         "skills_used": {k: {"count": v, "last_used": t.skill_last.get(k), "installed": installed_skill(k.replace(" (read)", ""), root)}
@@ -941,8 +1024,37 @@ def history(root, days, max_corrections, also=(), since=None, markers=(), per_se
     if per_session:
         out["per_session"] = [{"host": s.host, "session": s.sid, "first": s.first[:16], "last": s.last[:16], "start": s.start,
                                "prompts": s.prompts, "corrections": s.corrections, "subagents": s.subagents,
-                               "edits": dict(s.edits), "markers": dict(s.markers)}
+                               "edits": dict(s.edits), "folders": dict(s.folders), "markers": dict(s.markers)}
                               for s in sorted(active, key=lambda s: s.first)]
+    return out
+
+
+def take_snapshot(data, folder):
+    root = Path(data["root"])
+    for e in data["rule_files"]:
+        dest = folder / e["path"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(read(root / e["path"]), encoding="utf-8")
+
+
+def compare_snapshot(data, folder):
+    root = Path(data["root"])
+    out = {}
+    for e in data["rule_files"]:
+        old = folder / e["path"]
+        if not old.exists():
+            out[e["path"]] = "new since the snapshot"
+            continue
+        diff = list(difflib.unified_diff(read(old).splitlines(), read(root / e["path"]).splitlines(), lineterm="", n=0))
+        added = sum(1 for d in diff if d.startswith("+") and not d.startswith("+++"))
+        removed = sum(1 for d in diff if d.startswith("-") and not d.startswith("---"))
+        if added or removed:
+            heads = sorted({d[1:].strip() for d in diff if d[:1] in "+-" and d[1:].lstrip().startswith("#")})
+            out[e["path"]] = {"added": added, "removed": removed, "headings_touched": heads[:20]}
+    for old in folder.rglob("*.md"):
+        rel = str(old.relative_to(folder))
+        if rel not in {e["path"] for e in data["rule_files"]}:
+            out[rel] = "removed since the snapshot"
     return out
 
 
@@ -963,6 +1075,10 @@ def summary(data):
             lines.append(f"  start {c['start']}: claude {c['claude']['project_lines']} project lines + {c['claude']['memory_lines']} memory, codex files {len(c['codex']['files'])}")
         for r in data.get("readmes", []):
             lines.append(f"  readme {r['path']}: {r['lines']} lines, last commit {r.get('last_commit')}, {r.get('commits_since_in_repo')} build or script commits since, shares lines with {r.get('shared_with_rules')}")
+            for kind, gone in (r.get("unmentioned") or {}).items():
+                lines.append(f"    never mentions these {kind}: {', '.join(gone[:20])}")
+        if "changed_since_snapshot" in data:
+            lines.append(f"changed since snapshot: {json.dumps(data['changed_since_snapshot'])[:600]}")
         lines.append(f"memory index: {data.get('memory_index')}")
         lines.append(f"duplicate lines: {len(data['duplicate_lines'])}")
         lines.append(f"project skills: " + ", ".join(f"{s['name']}({s['lines']})" for s in data["project_skills"]))
@@ -973,14 +1089,19 @@ def summary(data):
     else:
         for k in ("root", "since", "sessions", "other_hosts", "sessions_with_subagents", "user_prompts", "corrections_total", "corrections_truncated"):
             lines.append(f"{k}: {data.get(k)}")
-        for k in ("sessions_by_week", "sessions_by_start", "transcript_dirs", "edits_by_area", "mcp_servers_used", "skills_used", "bash_heads", "docs_read", "tool_use"):
+        for k in ("sessions_by_week", "sessions_by_start", "transcript_dirs", "edits_by_area", "edits_by_folder", "markers_total",
+                  "mcp_servers_used", "skills_used", "bash_heads", "docs_read", "tool_use"):
             top(k, data.get(k))
-        lines.append("tool_errors:")
-        for e in data["tool_errors"][:15]:
-            lines.append(f"  {e['count']} {e['tool']}: {e['example'][:150]}")
+        lines.append("tool_errors (count 3 or more):")
+        for e in data["tool_errors"]:
+            if e["count"] >= 3:
+                lines.append(f"  {e['count']} {e['tool']}: {e['example'][:150]}")
         lines.append("policy_blocks:")
         for e in data["policy_blocks"][:10]:
             lines.append(f"  {e['count']} {e['tool']}: {e['reason'][:120]}")
+        lines.append("classifier_retries:")
+        for e in data.get("classifier_retries", [])[:8]:
+            lines.append(f"  {e['count']} {e['tool']}: {e['example'][:150]}")
         lines.append("corrections (newest first):")
         for c in data["corrections"][:25]:
             lines.append(f"  {c['at']} {c['session'][:8]} [{c['last_action'][:60]}] {c['said'][:160]}")
@@ -1000,6 +1121,8 @@ def main(argv=None):
     h.add_argument("--also", action="append", default=[], help="an earlier folder name of the same project; repeatable")
     h.add_argument("--marker", action="append", default=[], help="text to count per session in commands and edited paths; repeatable")
     h.add_argument("--per-session", action="store_true", help="add one row per session")
+    a.add_argument("--snapshot", help="copy every rule file into this folder, so a later pass can --compare")
+    a.add_argument("--compare", help="a folder an earlier --snapshot wrote; reports lines added and removed per rule file")
     for p in (a, h):
         p.add_argument("--out", help="write the JSON here instead of stdout")
         p.add_argument("--summary", action="store_true", help="print a short text digest instead of JSON (with --out, both)")
@@ -1008,6 +1131,10 @@ def main(argv=None):
         ap.error(f"not a folder: {args.root}")
     if args.cmd == "inventory":
         data = inventory(args.root)
+        if args.compare:
+            data["changed_since_snapshot"] = compare_snapshot(data, Path(args.compare))
+        if args.snapshot:
+            take_snapshot(data, Path(args.snapshot))
     else:
         data = history(args.root, args.days, args.max_corrections, args.also, args.since, args.marker, args.per_session)
     text = json.dumps(data, indent=1, ensure_ascii=False)

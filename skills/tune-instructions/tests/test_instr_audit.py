@@ -16,7 +16,7 @@ def run(home, *args):
     return json.loads(out.stdout)
 
 
-class Fixture(unittest.TestCase):
+class FixtureBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         base = Path(self.tmp.name).resolve()
@@ -46,6 +46,8 @@ class Fixture(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+
+class Fixture(FixtureBase):
     def test_inventory_finds_chains_and_problems(self):
         d = run(self.home, "inventory", str(self.root))
         kinds = {(f["kind"], str(f["detail"])) for f in d["findings"]}
@@ -88,6 +90,9 @@ class Fixture(unittest.TestCase):
             {"type": "user", "uuid": "u3", "timestamp": ts(1, 3), "message": {"content": "No, I told you to use the local-run skill first"}},
             {"type": "user", "uuid": "u3", "timestamp": ts(1, 3), "message": {"content": "No, I told you to use the local-run skill first"}},
             {"type": "user", "uuid": "u4", "timestamp": ts(1, 4), "message": {"content": "Commit it. Don't push."}},
+            {"type": "assistant", "uuid": "a2", "timestamp": ts(1, 4), "message": {"content": [
+                {"type": "tool_use", "id": "t5", "name": "mcp__ccd_turn__wrap_up", "input": {}}]}},
+            {"type": "user", "uuid": "u6", "timestamp": ts(1, 4), "message": {"content": "no its fine"}},
             {"type": "user", "uuid": "u5", "timestamp": ts(1, 5), "isMeta": True, "message": {"content": "<system-reminder>x</system-reminder>"}},
         ]
         (pdir / "s1.jsonl").write_text("\n".join(json.dumps(l) for l in lines) + "\n")
@@ -106,13 +111,13 @@ class Fixture(unittest.TestCase):
         (cdir / "r.jsonl").write_text("\n".join(json.dumps(l) for l in clines) + "\n")
         old = self.home / ".claude/projects" / "".join(c if c.isalnum() else "-" for c in str(self.root.parent / "old-name"))
         old.mkdir()
-        (old / "s0.jsonl").write_text(json.dumps({"type": "user", "uuid": "o1", "timestamp": ts(3), "message": {"content": "stop using cat"}}) + "\n")
+        (old / "s0.jsonl").write_text(json.dumps({"type": "user", "uuid": "o1", "timestamp": ts(3), "message": {"content": "stop using cat for reading files please"}}) + "\n")
 
         d = run(self.home, "history", str(self.root), "--per-session", "--marker", "pnpm ex", "--marker", "test:affected")
         self.assertEqual(d["sessions"], {"claude": 1, "codex": 1})
         self.assertEqual(d["sessions_by_start"], {".": 1, "api": 1})
         self.assertEqual(d["sessions_with_subagents"], 1)
-        self.assertEqual(d["user_prompts"], 4)
+        self.assertEqual(d["user_prompts"], 5)
         said = [c["said"] for c in d["corrections"]]
         self.assertEqual(said, ["No, I told you to use the local-run skill first", "don't touch prod"])
         self.assertEqual(d["corrections_total"], 2)
@@ -122,6 +127,8 @@ class Fixture(unittest.TestCase):
         self.assertEqual(d["edits_by_area"], {"tmp/worktrees/*/api": 1})
         self.assertEqual([e["tool"] for e in d["tool_errors"]], ["Grep"])
         self.assertEqual(d["policy_blocks"][0]["reason"], "Destructive")
+        self.assertEqual(d["markers_total"], {"pnpm ex": {"calls": 1, "sessions": 1}, "test:affected": {"calls": 1, "sessions": 1}})
+        self.assertEqual(d["edits_by_folder"], {"tmp/worktrees/*/api/src": 1})
         self.assertEqual(d["skills_used"]["local-run"]["installed"], True)
         self.assertEqual(d["bash_heads"], {"pnpm test:affected": 1, "pnpm ex": 1, "git status": 1})
         row = next(r for r in d["per_session"] if r["host"] == "claude")
@@ -130,7 +137,32 @@ class Fixture(unittest.TestCase):
 
         both = run(self.home, "history", str(self.root), "--also", str(self.root.parent / "old-name"))
         self.assertEqual(both["sessions"], {"claude": 2, "codex": 1})
-        self.assertIn("stop using cat", [c["said"] for c in both["corrections"]])
+        self.assertIn("stop using cat for reading files please", [c["said"] for c in both["corrections"]])
+
+class ShellHeads(unittest.TestCase):
+    def test_counts_every_command_in_a_chain(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import instr_audit
+        heads = instr_audit.shell_heads('N24=$(ls -d ~/.nvm/versions/node/v24*/bin) && export PATH="$N24:$PATH"; cd x && sed -n 1,5p a; sleep 5 | cat > out')
+        self.assertEqual(heads, ["sed -n", "sleep"])
+
+
+class Snapshot(FixtureBase):
+    def test_readme_gaps_and_snapshot_compare(self):
+        (self.root / "api/README.md").write_text("Run `npm run dev`.\n")
+        (self.root / "api/package.json").write_text(json.dumps({"scripts": {"dev": "x", "check:source": "y"}}))
+        snap = Path(self.tmp.name) / "snap"
+        env = dict(os.environ, HOME=str(self.home))
+        subprocess.run([sys.executable, "-I", str(SCRIPT), "inventory", str(self.root), "--snapshot", str(snap), "--out", str(snap.parent / "i.json")],
+                       check=True, env=env, capture_output=True)
+        with open(self.root / "repo-rules/api/rules.md", "a") as f:
+            f.write("## New section\nA new rule.\n")
+        d = run(self.home, "inventory", str(self.root), "--compare", str(snap))
+        readme = next(r for r in d["readmes"] if r["path"] == "api/README.md")
+        self.assertEqual(readme["unmentioned"], {"package.json scripts": ["check:source"]})
+        self.assertEqual(d["changed_since_snapshot"]["api/CLAUDE.local.md"]["added"], 2)
+        self.assertEqual(d["changed_since_snapshot"]["api/CLAUDE.local.md"]["headings_touched"], ["## New section"])
+
 
 if __name__ == "__main__":
     unittest.main()

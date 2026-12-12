@@ -35,8 +35,9 @@ agent does wrong because of it. Give each item one primary group.
   was moved or deleted.
 - `unknown-script`: commands named in instructions, skills or READMEs that no `package.json` script or Makefile target
   provides. Check CLI subcommands and flags against the tool's own help.
-- READMEs: last commit against later build and script changes (`inv` `readmes`), every command and path in them,
-  and facts that disagree with the instruction files. Any README an item moves text into must pass this first.
+- READMEs: last commit against later build and script changes, and the scripts, dev servers and services they never
+  mention (`inv` `readmes`, `unmentioned`); every command and path in them; facts that disagree with the instruction
+  files. A recent commit date alone does not make a README current. Any README an item moves text into must pass this first.
 - Skills, subagents, MCP servers and slash commands named but not installed (`inv`, `ctx`).
 - Facts that drift: ports, hosts, branch names, environment lists, counts. Compare with the config that owns them;
   restated blocks (group A) are where drift hides.

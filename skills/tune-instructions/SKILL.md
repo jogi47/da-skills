@@ -41,8 +41,8 @@ screen); the full JSON is too large to print.
 
 | Command | Gives |
 | --- | --- |
-| `inventory <root>` | every instruction file with size, symlink target and lines it shares with other files; the load chain Claude Code and Codex get from each start folder, with memory lines; duplicate lines across instruction files, project skills and READMEs; each README's last commit, build or script commits since, and lines it shares with rule files; project skills, global skills, subagents, settings summaries, MCP server names, `cli-tools.json` manifests, the matching `profile`, and mechanical `findings` (over-guide, heavy-chain, missing-path with a git-ignored or git-history note, unknown-script, hook-gap, copy-drift, no-trigger, codex-blind) |
-| `history <root>` | by message date (`--days n` or `--since YYYY-MM-DD`): sessions per host, week and start folder; edits by area (repos, `tmp/worktrees/*/<repo>`, outside the root); corrections newest first, deduplicated, each with the agent's text and last action before it, and a total that says whether the list was cut; tool errors and policy blocks (classifier, hooks, refusals) apart; tool, MCP server and skill use (with last use and whether the skill is still installed); shell command heads; docs agents opened; other hosts found but not read. Subagent transcripts count under their parent. `--also <old path>` adds earlier folder names, `--marker <text>` counts a command or path per session, `--per-session` adds one row per session |
+| `inventory <root>` | every instruction file with size, symlink target and lines it shares with other files; the load chain Claude Code and Codex get from each start folder, with memory lines; duplicate lines across instruction files, project skills and READMEs; each README's last commit (or that it is git-ignored), build or script commits since, lines it shares with rule files, and the `package.json` scripts, `.claude/launch.json` entries and compose services it never mentions; project skills, global skills, subagents, settings summaries, MCP server names, `cli-tools.json` manifests, the matching `profile`, and mechanical `findings` (over-guide, heavy-chain, missing-path with a git-ignored or git-history note, unknown-script, hook-gap, copy-drift, no-trigger, codex-blind). `--snapshot <dir>` copies every rule file; `--compare <dir>` reports lines added and removed and headings touched since that copy |
+| `history <root>` | by message date (`--days n` or `--since YYYY-MM-DD`): sessions per host, week and start folder; edits by area (repos, `tmp/worktrees/*/<repo>`, outside the root) and by folder one level down; corrections newest first, deduplicated, each with the agent's text and last action before it, and a total that says whether the list was cut (short answers to the agent's own question are left out); tool errors grouped with paths masked, policy blocks (classifier, hooks, refusals) and classifier retries, each apart; tool, MCP server and skill use (with last use and whether the skill is still installed); the head of every command in a shell chain; docs agents opened; other hosts found but not read. Subagent transcripts count under their parent. `--also <old path>` adds earlier folder names, `--marker <text>` counts a command or path per session and in total, `--per-session` adds one row per session |
 
 Findings are leads, not verdicts. Confirm each by reading the source before it goes in the proposal. When the helper
 cannot answer a question, write a throwaway script in the session's scratchpad (never in the working folder) and say
@@ -61,8 +61,10 @@ scratchpad. Say which.
    `tmp/skills/tune-instructions/decisions.json` if it exists: items declined before are not proposed again unless
    their source changed.
 2. **Collect.** Start `history <root> --days 30 [--also …] [--marker …] --per-session --out history.json` in the
-   background (it takes up to a minute on a large project), and run `inventory <root> --out inventory.json --summary`
-   meanwhile. Markers are the commands and paths that show a workflow was followed; the profile names them.
+   background (it takes up to a minute on a large project), and run `inventory <root> --out inventory.json --summary
+   --snapshot rules-snapshot` meanwhile. When an earlier pass left a `rules-snapshot` in a sibling dated folder, add
+   `--compare <that folder>/rules-snapshot` to see what changed in the rule files since, git-ignored ones included.
+   Markers are the commands and paths that show a workflow was followed; the profile names them.
 3. **The agent's real tool belt.** From your own context, not from files, write `tools.md`: host, built-in tools,
    MCP servers (connected, deferred, needing auth), model-invocable and manual skills, subagent types. Note what the
    host's own system prompt tells agents about shell use, reading and searching files, pull requests and sessions:
@@ -79,7 +81,7 @@ scratchpad. Say which.
      why: buried low, contradicted, no trigger, in a file that host does not load, or about a tool the host lacks.
    - With `per_session` and the markers, check that the workflows the instructions require are followed in the
      sessions they apply to. Subagent work counts.
-   - Repeated tool errors and policy blocks with an instruction-level cause, retired skills still called, project
+   - Repeated tool errors, policy blocks and classifier retries with an instruction-level cause, retired skills still called, project
      skills never used, and docs agents open often that no instruction points to.
 5. **The first move.** For the three commonest kinds of request in the history, say which loaded line decides the
    agent's first move and how far down its file it sits. A rule that decides most first moves belongs at the top.

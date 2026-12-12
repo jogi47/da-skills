@@ -6,14 +6,24 @@ One Markdown file, `proposal.md`, in the working folder. The person reads it onc
 # Instruction tune: <project>, <date>
 
 Root: <path>. History: <n> sessions since <date> (<hosts>; hosts present but not read). Working folder: <path>.
-Read in full: <files>. Skimmed through shared lines and targeted reads: <files>.
+Rule files changed since the last pass: <from --compare, or "first pass">.
+
+Read in full:
+- <file>
+
+Skimmed through shared lines and targeted reads:
+- <file>
 
 ## Budget
 
 | Start folder | Share of sessions | Host | Project lines now | Memory | After the proposal |
 | --- | --- | --- | --- | --- | --- |
 | . | 98% | Claude Code | 338 | 122 | 255 + 108 |
+| tmp/worktrees/*/api (edited, rarely a start folder) | 91 sessions edit here | Claude Code | 0 | 122 | 140 + 108 |
 | global file (every project) | | Claude Code | 80 | | 72 |
+
+A folder where agents edit but seldom start gets a row with words in the share column. So does a forbidden start
+folder that still has history.
 
 ## Decisions for you
 
@@ -25,7 +35,7 @@ Read in full: <files>. Skimmed through shared lines and targeted reads: <files>.
 
 ## Items
 
-### T1. <short title> (group <A-H>, <move | rewrite | delete | add | skill | route>)
+### T1. <short title> (group <A-H>, see also <groups>, <move | rewrite | delete | add | skill | route>)
 
 - Where: <file and section, as the master path>; <"outside this project" when it touches the global file, memory or
   another repository>
@@ -57,6 +67,8 @@ Already fixed by a later rule:
 Rules:
 
 - Number items T1, T2 and so on in priority order; enforcement handoffs E1, E2.
+- Counts per group use the primary group only; "see also" names groups whose evidence the item also uses, and is left
+  out when there are none.
 - One item per decision the person might make differently. Group edits that only make sense together.
 - Show moved or rewritten text in full when it is under 15 lines; otherwise name the section and its first line.
 - "Looked at and left" keeps false findings out of the next pass and shows the audit was complete; keep each entry to
