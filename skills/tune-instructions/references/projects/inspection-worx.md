@@ -73,8 +73,10 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
 - Folder rule files stack: an agent editing `apps/web` loads the root, `inspection-worx-fe/CLAUDE.local.md`,
   `apps/web/CLAUDE.local.md` and the stale `apps/web/CLAUDE.md` (694 lines in all). Check the stale file for rules
   that contradict the master, and propose running `link.sh` or settling the difference.
-- A new worktree checks out the stale committed `CLAUDE.md` files and none of the git-ignored rule links, so an agent
-  there loads old rules and misses the masters until the links are made. The root file says what to do right after
+- Since 12 December 2026 the `post-checkout` hook in `repo-rules/git-hooks` runs `link.sh --worktree` on every
+  checkout, so a new worktree gets absolute links to the masters and loses the stale committed `CLAUDE.md` files.
+  Worktrees made before then, or with the hook off, still load the stale files until relinked; check whether that
+  gap still shows in the history. The root file says what to do right after
   creating a frontend worktree; check that it covers the backend too. To measure it, scan every transcript for
   sessions with an Edit or Write under `tmp/worktrees/*/inspection-worx-{fe,be}/`, and compare the first such edit
   with the first Read of a `repo-rules/*/rules.md` or `CLAUDE.local.md`; the `Contents of …/tmp/worktrees/…/CLAUDE.md`
@@ -93,5 +95,6 @@ agent-test sessions and the manual `read-*-trace` skills.
 
 - 12 December 2026: applied T1 (worktree rule first), T2 (stale web `CLAUDE.md` removed), T6 (tracer lines),
   T8 (branch naming level with the masters), T9 (ticket doc names `writing-standard`). Not chosen yet: T3 enforcement
-  table move, T4 verification sections, T5 Swagger and prune moves, T7 one branch per request, T10 to T12 outside the
-  project, E1 `link.sh` worktree mode. Proposal and decisions under `tmp/skills/tune-instructions/`.
+  table move, T4 verification sections, T5 Swagger and prune moves, T10 to T12 outside the project. Later the same
+  day: T7 (one branch and one PR per request, root and both masters) and E1 (`link.sh --worktree`, run by
+  `repo-rules/git-hooks/post-checkout`). Proposal and decisions under `tmp/skills/tune-instructions/`.
