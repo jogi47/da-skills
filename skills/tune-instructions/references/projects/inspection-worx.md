@@ -97,4 +97,5 @@ agent-test sessions and the manual `read-*-trace` skills.
   T8 (branch naming level with the masters), T9 (ticket doc names `writing-standard`). Not chosen yet: T3 enforcement
   table move, T4 verification sections, T5 Swagger and prune moves, T10 to T12 outside the project. Later the same
   day: T7 (one branch and one PR per request, root and both masters) and E1 (`link.sh --worktree`, run by
-  `repo-rules/git-hooks/post-checkout`). Proposal and decisions under `tmp/skills/tune-instructions/`.
+  `repo-rules/git-hooks/post-checkout`), then T10 (memory note names `writing-standard`) and T11 (zsh `$O` trap in
+  the `ado-work-items` recipes). Proposal and decisions under `tmp/skills/tune-instructions/`.

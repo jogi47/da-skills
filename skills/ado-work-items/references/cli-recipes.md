@@ -12,6 +12,7 @@ Mined from about 4,300 `az` calls in past Clubmatch and Inspection Worx sessions
 | `could not convert string to float` | comments API version `7.1-preview.N` or `7.0-preview.N` | `--api-version 7.1-preview` |
 | `The requested version ...` on comments | plain `7.1` | `7.1-preview` |
 | `Before you can run Azure DevOps commands, you need to run the login command` | no `--org`, and no CLI default | pass `--org https://dev.azure.com/Tappable` on every call |
+| `unrecognized arguments: --org https://… --project …` | several flags kept in one string (`O="--org … --project …"`) and passed as `$O`: zsh does not split it, so `az` gets one argument | write the flags out, or use an array: `O=(--org https://dev.azure.com/Tappable --project "Inspection Worx")`, then `az … $O` |
 | `The specified iteration path does not exist` | guessed sprint path (`Inspection Worx\Iteration\1.5`) | read it from `az boards iteration team list --timeframe current` |
 | `Expecting constant value ... «SELECT»` | WIQL `[System.Parent] IN (SELECT ...)`: no sub-queries | read children from `--expand relations` (or `ado.py show`) |
 | `The expand parameter can not be used with the fields parameter` | `--expand` with `--fields` | one or the other; the batch API has the same rule |
