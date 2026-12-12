@@ -70,7 +70,7 @@ PROFILES = {
         "qa": "mark@tappable.co.uk",
         "qa_name": "Mark",
         "blocked_types": {"Bug", "Product Backlog Item", "Story Bug", "Infrastructure Change", "Task"},
-        "folder_hint": "erik-platform",
+        "folder_hint": "erik-workspace",
     },
 }
 PROJECT_TO_PROFILE = {p["project"]: k for k, p in PROFILES.items()}

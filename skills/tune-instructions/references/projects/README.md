@@ -37,4 +37,4 @@ Applies to: `<workspace folder>`, `<repo folder>`
 - [clubmatch.md](clubmatch.md): ClubMatch, the `clubmatch-workspace` workspace and its six repos.
 - [inspection-worx.md](inspection-worx.md): Inspection Worx (Veridate), the `inspection-worx-space` workspace with
   the backend and frontend repos.
-- [erik.md](erik.md): ERIK, the single `erik-platform` repository.
+- [erik.md](erik.md): ERIK, the `erik-workspace` workspace with the `erik-platform` repository inside it.

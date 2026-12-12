@@ -19,7 +19,7 @@ relative to the workspace root, the folder holding `.claude/`.
 ```json
 "upkeep": {
   "issues": "docs/issues-info-docs",
-  "issues_write": "Tracked in the product repo: write in a worktree tmp/worktrees/upkeep/erik-platform on claude/upkeep cut from origin/jp-dev, commit, then land on jp-dev and push in one step",
+  "issues_write": "Workspace repo: add the rows in place, commit on main and push origin main",
   "agent_test": "erik",
   "agent_test_watch": ["apps/api/src/auth", "apps/api/.env.example"],
   "agent_dev": {"repo": "../agent-dev", "project": "erik"},

@@ -9,10 +9,13 @@ decisions: `docs/requirements/decisions.md`
 types: FN, UX, TL
 ```
 
-- **Root:** `~/tappable-repos/erik-platform`, one pnpm monorepo (`apps/api`, `apps/web`, `packages/`).
-  Folder: `docs/issues-info-docs/`, tracked in the product repo itself (Azure DevOps `Tappable/ERIK`). Base
-  branch: `origin/jp-dev`, the working branch every fix lands on first (it runs ahead of `dev` until the next
-  pull request), so fetch and read `origin/jp-dev`: `stale <folder> --base origin/jp-dev`.
+- **Root:** `~/tappable-repos/erik-workspace`, the person's workspace repo, which holds every ERIK doc. The
+  code is the pnpm monorepo checked out inside it at `erik-platform/` (`apps/api`, `apps/web`, `packages/`;
+  Azure DevOps `Tappable/ERIK`), and code paths in rows are relative to that folder. Folder:
+  `docs/issues-info-docs/` in the workspace, edited in place and committed on `main`. The code's base branch is
+  `origin/jp-dev`, the working branch every fix lands on first (it runs ahead of `dev` until the next pull
+  request): fetch it in `erik-platform/`, then from the workspace root run
+  `stale docs/issues-info-docs --base origin/jp-dev --repo erik-platform`.
 - **Types:** UX `UX-`, functional `FN-`, tooling `TL-` (seed data, kept scenarios, the feature map, agent skills,
   agent-test and agent-dev profiles; `project-upkeep` writes most of these rows). Security and access problems are
   functional and always High (the folder's README says so); keep that rule unless the person asks for a security
@@ -22,14 +25,14 @@ types: FN, UX, TL
 - **Repo column:** not used (one repo); name the app (`apps/web`, `apps/api`) inside Finding.
 - **Source:** the backlogs have no Source column, so a row's source goes at the end of Finding in brackets,
   for example `(bug-hunt:today-features-2026-12-09#BUG-003)`.
-- **Glossary for Area:** `GLOSSARY.md` at the repo root.
+- **Glossary for Area:** `GLOSSARY.md` at the workspace root.
 - **Decisions:** product decisions in `docs/requirements/decisions.md`; a decision needed from the client
   (Juniper) marks the row Blocked and adds the question to `docs/requirements/open-questions.md`.
 - **Tickets:** Azure DevOps project ERIK; read states with `ado.py show <ids...>` (profile `erik`).
-- **Extra sources:** `jogi-docs/`, plans in `docs/implementation-plans/` (bugfix plans list their
+- **Extra sources:** `docs/agents-context/`, plans in `docs/implementation-plans/` (bugfix plans list their
   found-but-not-fixed items), and feature map Traps marked "found broken". `docs/traps/register.json` is not a
   source: traps stay there (see `sources.md`).
 - **Known state (10 Dec 2026):** both backlogs lack frontmatter and FN-019 to FN-021 sit after FN-022; the
   first Sweep fixes both.
 - **Writing check:** `check_writing.py` with no `--product`.
-- **Commits:** follow the repo's `CLAUDE.local.md` and commitlint rules.
+- **Commits:** on the workspace's `main`, as its `CLAUDE.md` says; push `origin main`.

@@ -183,8 +183,10 @@ class ErikHandoff(unittest.TestCase):
 
     def test_erik_profile_from_project_and_folder(self):
         self.assertEqual(ado.profile_for(item(1, "Bug", project="ERIK")), "erik")
-        with mock.patch("os.getcwd", return_value="/Users/x/tappable-repos/erik-platform"):
-            self.assertEqual(ado.profile_for(None, None), "erik")
+        for cwd in ("/Users/x/tappable-repos/erik-workspace",
+                    "/Users/x/tappable-repos/erik-workspace/erik-platform/tmp/worktrees/fix/erik-platform"):
+            with mock.patch("os.getcwd", return_value=cwd):
+                self.assertEqual(ado.profile_for(None, None), "erik")
 
     def test_erik_link_uses_item_sprint(self):
         it = item(29090, "Bug", project="ERIK", iteration=self.S3)
