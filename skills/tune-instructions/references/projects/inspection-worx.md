@@ -18,9 +18,8 @@ client's project, holding docs, `.claude/rules/`, `repo-rules/git-hooks/`, `tool
 - Repo and folder rules: nine files in the workspace's `.claude/rules/`, one per repo (`inspection-worx-be.md`,
   `inspection-worx-fe.md`) and one per project or app folder (`inspection-worx-be-api.md`, `inspection-worx-fe-web.md`
   and the rest). Each loads by its `paths:` globs once an agent reads a file under that folder, in the main checkout
-  and under `tmp/worktrees/*/` alike. Nothing for agents sits inside a product repo: no `CLAUDE.local.md` and no
-  link. `repo-rules/` holds only the git hooks.
-- The committed `CLAUDE.md` files on `dev`, `staging` and `main` are stale; `jp-dev` holds none.
+  and under `tmp/worktrees/*/` alike. `repo-rules/git-hooks/` holds the local git hooks.
+- The committed `CLAUDE.md` files on `dev`, `staging` and `main` are stale.
   `repo-rules/git-hooks/install.sh`, run by the `post-checkout` hook on every
   checkout and `git worktree add`, marks them skip-worktree and deletes the working copy when it matches the
   committed one. A checkout made with the hook off can bring one back. Check for reappeared copies on every pass.
@@ -63,8 +62,7 @@ standalone `inspection-worx-be` and `inspection-worx-fe` folders. Markers: `link
 
 - The root file's "Standing rules (repeated in every repo, restated here so they hold from this folder too)" section
   repeats the repo rules on purpose. Flag it only when a restatement differs from its rule file.
-- Agent instructions and plans stay out of the product repos: `jp-dev` holds no `CLAUDE.md` and no plan;
-  the other branches lose theirs when `jp-dev` reaches them.
+- Agent instructions and plans live in the workspace (`.claude/rules/`, `docs/implementation-plans/`).
 - The enforcement table lives in the guide's "Enforcement table", with a two-line pointer
   in the root; do not propose moving it back or out again.
 - `inspection-worx-be/.mcp.json` holds only `postgres-dev` (the `copy-drift` finding): the root file says so.

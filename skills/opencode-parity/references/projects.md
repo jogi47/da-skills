@@ -62,7 +62,6 @@ No `opencode.json`. Route: `write`. `erik-platform` has no rule files of its own
 
 - 6 PreToolUse hooks, all in the tracked `.claude/settings.json` (`block-raw-pr.mjs`,
   `main-checkout-clean.py` twice, `block-discard.mjs`, `claude-branch-git.py`,
-  `worktree-finish-guard.py`). ERIK keeps no `settings.local.json`: a `SessionStart` hook folds any
-  new one into `settings.json`.
+  `worktree-finish-guard.py`).
 - The ask and deny rules (force pushes, worktree removal, `agent-test` clean-ups) are in the same
   `.claude/settings.json`; `write` converts them with the skill rules.

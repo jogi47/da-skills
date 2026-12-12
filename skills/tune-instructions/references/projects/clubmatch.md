@@ -16,7 +16,7 @@ website and CI/CD. Worktrees go under `tmp/worktrees/<topic>/<repo>`.
 - Root `CLAUDE.md` (the workspace rules) and `docs/readme-docs/` (explainers, indexed in its `README.md`).
 - Repo rules: `.claude/rules/<repo>.md` in the workspace, one per repo, loaded by its `paths:` front matter
   (`<repo>/**` and `tmp/worktrees/*/<repo>/**`) once an agent reads a file there, in the main checkout and every
-  worktree alike. Nothing is linked into a repo and no repo holds a `CLAUDE.local.md`.
+  worktree alike.
   `clubmatch-cicd` has none. `Clubmatch-webiste/AGENTS.md` is a short committed file of the website repo's own.
 - "Knowledge flows one way": a repo rule file may never name the workspace, its docs or its conventions. It can
   therefore only drop text the root already carries; it cannot point to the root.
@@ -79,8 +79,7 @@ rules).
 ## Project checks
 
 - Worktrees under `tmp/worktrees/<topic>/<repo>` get the repo rules through the `tmp/worktrees/*/<repo>/**` glob in
-  each rule file's `paths:`. Check that worktree sessions show the rule file loading before their first edit, and
-  that no worktree holds a `CLAUDE.local.md` or a committed `CLAUDE.md`.
+  each rule file's `paths:`. Check that worktree sessions show the rule file loading before their first edit.
 - Pass 2 dropped from the rule files the plan steps, exemptions, destructive-operations and approval blocks the root
   carries, and the backend's MongoDB server list and dated cron count. Watch for restated blocks creeping back.
 - The six repo settings copies lacked the workspace's `worktree-finish-guard.py` hook on 12 December (`hook-gap`).

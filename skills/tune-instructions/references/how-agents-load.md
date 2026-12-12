@@ -26,9 +26,8 @@ Consequences:
 - A git worktree contains only tracked files. Whether an agent there gets a git-ignored rules file depends on where
   that file sits: in a folder above the worktree, the folder walk still finds it; inside the main checkout's repo
   folder, beside the worktree rather than above it, it is missing. So `<workspace>/tmp/worktrees/<topic>/<repo>` loads
-  the workspace `CLAUDE.md` but never a `<repo>/CLAUDE.local.md` in the main checkout. This is why ClubMatch and
-  Inspection Worx keep repo rules in the workspace's `.claude/rules/`, with `paths:` globs that also match
-  `tmp/worktrees/*/<repo>/**`. A new worktree also checks out committed `CLAUDE.md` files that the main checkout hides
+  the workspace `CLAUDE.md` and every workspace `.claude/rules/` file whose `paths:` glob matches it, such as
+  `tmp/worktrees/*/<repo>/**`; ClubMatch and Inspection Worx keep their repo rules there for that reason. A new worktree also checks out committed `CLAUDE.md` files that the main checkout hides
   with skip-worktree.
 - Sessions often start in one folder and edit another by absolute path. Which rules an edit was made under follows
   from the start folder and the files the agent read, not from the transcript folder's name.

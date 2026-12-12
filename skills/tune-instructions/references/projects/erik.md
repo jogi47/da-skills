@@ -20,8 +20,7 @@ use `edits_by_area`.
 - `CLAUDE.md` at the workspace root is the only instruction file. It holds the working rules, the safety rules and
   a "Private working notes" section, and is committed to the workspace repo only.
 - Project skills, hooks and `launch.json` are in the workspace's `.claude/`. Every permission rule and hook lives in
-  the tracked `.claude/settings.json`; there is no `settings.local.json` (a `SessionStart` hook folds any new one into
-  `settings.json`, and `scripts/settings.test.mjs` fails while one exists).
+  the tracked `.claude/settings.json`.
 - `main-checkout-clean.py` reads commands literally: `git -C "$W" add` or `cd "$W" && git add` is refused as a change
   to the product checkout. Write the worktree path out in full.
 - `docs/agents-context/` holds agent-only notes; agents may create files there freely. Raw client material is in
