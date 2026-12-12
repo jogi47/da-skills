@@ -1,6 +1,6 @@
 # Skill status
 
-Checked on 11 December 2026. This repository is the single source for every skill below. A skill is
+Checked on 12 December 2026. This repository is the single source for every skill below. A skill is
 installed globally when `~/.claude/skills/<name>` and `~/.agents/skills/<name>` are symlinks to its
 folder here.
 
@@ -18,7 +18,7 @@ retired and archived skill is manual, so none can load by itself if it is ever l
 Skills used by one project live in that project's workspace, not here. `onesignal-email-templates`
 lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 
-## Installed (63)
+## Installed (64)
 
 | Skill | Status | Global | `~/.claude/skills` | `~/.agents/skills` | Model can load |
 | --- | --- | --- | --- | --- | --- |
@@ -54,6 +54,7 @@ lives in clubmatch-workspace and `app-insights-kql` in inspection-worx-space.
 | `maintain-formal-verification-skill` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-issue-docs` | Installed (both) | yes | yes | yes | no (manual) |
 | `maintain-verification-skill-advanced` | Installed (both) | yes | yes | yes | no (manual) |
+| `opencode-parity` | Installed (both) | yes | yes | yes | no (manual) |
 | `orchestrate` | Installed (both) | yes | yes | yes | no (manual) |
 | `plan-work` | Installed (both) | yes | yes | yes | yes |
 | `principle-fix-root-causes` | Installed (both) | yes | yes | yes | no (manual) |
